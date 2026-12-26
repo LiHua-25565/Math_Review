@@ -99,7 +99,7 @@ $$\begin{gathered}
 
 | 损失 $\ell(\theta,a)$ | 最优估计（最小后验风险） | 推导要点 |
 |---|---|---|
-| 平方损失 $(\theta-a)^{2}$ | **后验均值** $E\lbrack \theta\vert x\rbrack$ | $E\lbrack (\theta-a)^{2}\vert x\rbrack =\operatorname{Var}+ (a-E\theta)^{2}$，对 a 最小 |
+| 平方损失 $(\theta-a)^{2}$ | **后验均值** $E\lbrack \theta\vert x\rbrack$ | $E\lbrack (\theta-a)^{2}\vert x\rbrack =\mathrm{Var}+ (a-E\theta)^{2}$，对 a 最小 |
 | 绝对损失 $\vert \theta-a\vert$ | **后验中位数** | 对 a 求次导 / 分位数；任何中位数 |
 | 0–1 损失 $1\lbrace \vert \theta-a\vert >\epsilon\rbrace$（ε→0） | **MAP**（后验密度的众数） | 最小化错误概率⇔最大化后验密度 |
 | 离散 0–1 损失 | **最大后验（MAP）** $argmax P(\Theta=t\_j\vert x)$ | 同上 |
@@ -164,13 +164,13 @@ E\lbrack {\hat{f}}_h(x)\rbrack  = f(x) + (h^{2}/2)\cdot\mu_2(K)\cdot f''(x) + o(
 Bias({\hat{f}}_h(x)) \approx (h^{2}/2)\cdot\mu_2(K)\cdot f''(x) ,
 \end{gathered}$$
 
-$$\operatorname{Var}({\hat{f}}_h(x)) \approx f(x)\cdot R(K)/(n h) .$$
+$$\mathrm{Var}({\hat{f}}_h(x)) \approx f(x)\cdot R(K)/(n h) .$$
 
 
 因此
 
 $$\begin{gathered}
-MSE(x) = Bias^{2} + \operatorname{Var} \\
+MSE(x) = Bias^{2} + \mathrm{Var} \\
 \approx (\mu_2(K)^{2} \lbrack f''(x)\rbrack ^{2} / 4)\cdot h^{4} + f(x)R(K)/(n h) .
 \end{gathered}$$
 
@@ -191,7 +191,7 @@ $$h_{\mathrm{opt}} \asymp n^{-1/5} .$$
 
 ## 7. Nadaraya–Watson 核回归
 
-模型 $Y\_i=m(X\_i)+\epsilon\_i$， $m(x)=E\lbrack Y|X=x\rbrack$（不假定线性）；`g` 为 X 的密度， $\sigma^{2}(x)=\operatorname{Var}(Y|X=x)$。
+模型 $Y\_i=m(X\_i)+\epsilon\_i$， $m(x)=E\lbrack Y|X=x\rbrack$（不假定线性）；`g` 为 X 的密度， $\sigma^{2}(x)=\mathrm{Var}(Y|X=x)$。
 
 估计：
 
@@ -207,12 +207,12 @@ $$\begin{gathered}
 
 $$\begin{gathered}
 Bias({\hat{m}}_h(x)) \approx (h^{2}/2)\mu_2(K)\cdot\lbrack  m''(x) + 2 m'(x) g'(x)/g(x) \rbrack  , \\
-\operatorname{Var}({\hat{m}}_h(x)) \approx \sigma^{2}(x)\cdot R(K) / (n h g(x)) , \\
+\mathrm{Var}({\hat{m}}_h(x)) \approx \sigma^{2}(x)\cdot R(K) / (n h g(x)) , \\
 MSE \approx A h^{4} + B/(n h) \quad \Rightarrow \quad h_{\mathrm{opt}} \asymp n^{-1/5} .
 \end{gathered}$$
 
 
-- 与 KDE 比较：都 $Bias=O(h^{2})$、 $\operatorname{Var}=O((nh)^{-1})$、 $h\_{\mathrm{opt}}\asymp n^{-1/5}$；KDE 偏差含 `f″`，回归偏差含 `m″+2m′g′/g`（因为分母也要估计）；回归方差多 $\sigma^{2}/g$。
+- 与 KDE 比较：都 $Bias=O(h^{2})$、 $\mathrm{Var}=O((nh)^{-1})$、 $h\_{\mathrm{opt}}\asymp n^{-1/5}$；KDE 偏差含 `f″`，回归偏差含 `m″+2m′g′/g`（因为分母也要估计）；回归方差多 $\sigma^{2}/g$。
 - 局部多项式回归（若课程提及）：比 NW 边界偏差更好；本课重点 NW。
 
 ## 8. 留一交叉验证（LOOCV）
@@ -315,9 +315,9 @@ T(0)=5.4/1.510=3.576 > t_{3,0.975}=3.182 \Rightarrow \text{拒绝} \beta=0\text{
 
 ## 11. 多元线性回归（矩阵形式）
 
-模型 $Y = X\beta + \epsilon$， $X\in R^{n\times p}$ 列满秩（ $\operatorname{rank} X=p$）， $\epsilon\sim N\_n(0,\sigma^{2}I)$。
+模型 $Y = X\beta + \epsilon$， $X\in R^{n\times p}$ 列满秩（ $\mathrm{rank}\thinspace  X=p$）， $\epsilon\sim N\_n(0,\sigma^{2}I)$。
 
-- OLS/MLE： ${\hat{\beta}}=(X^{T}X)^{-1}X^{T}Y$；无偏 $E {\hat{\beta}}=\beta$， $\operatorname{Cov}({\hat{\beta}})=\sigma^{2}(X^{T}X)^{-1}$。
+- OLS/MLE： ${\hat{\beta}}=(X^{T}X)^{-1}X^{T}Y$；无偏 $E {\hat{\beta}}=\beta$， $\mathrm{Cov}({\hat{\beta}})=\sigma^{2}(X^{T}X)^{-1}$。
 - 残差 $e=Y-X{\hat{\beta}}$， $RSS=e^{T}e$； $RSS/\sigma^{2}\sim \chi^{2}(n-p)$； $s^{2}=RSS/(n-p)$ 无偏。
 - 单个系数检验： $T\_j$ 用 $s\cdot\sqrt{(X^{T}X)^{-1}}\_{jj}$；CI： ${\hat{\beta}}\_j \pm t\_{n-p,1-\delta/2}\cdot s\cdot\sqrt{(X^{T}X)^{-1}}\_{jj}$。
 - ${\hat{\beta}}$ 分布： ${\hat{\beta}}\sim N\_p(\beta,\sigma^{2}(X^{T}X)^{-1})$；线性组合 $c^{T}{\hat{\beta}}$ 用 $c^{T}(X^{T}X)^{-1}c$。
@@ -325,7 +325,7 @@ T(0)=5.4/1.510=3.576 > t_{3,0.975}=3.182 \Rightarrow \text{拒绝} \beta=0\text{
 ## 12. 回归常见易错点
 
 - 自由度： $n-2$（一元）、 $n-p$（多元）；别写 n。
-- $RSS/\sigma^{2}\sim \chi^{2}(n-p)$ 需要正态误差；OLS 无偏只需 $E\epsilon=0, \operatorname{Var}\epsilon=\sigma^{2}I$（Gauss–Markov）。
+- $RSS/\sigma^{2}\sim \chi^{2}(n-p)$ 需要正态误差；OLS 无偏只需 $E\epsilon=0, \mathrm{Var}\thinspace \epsilon=\sigma^{2}I$（Gauss–Markov）。
 - $s^{2}$ 与 ${\hat{\sigma}}^{2}\_{\mathrm{ML}}=RSS/n$ 区别； $s^{2}$ 无偏、 ${\hat{\sigma}}^{2}\_{\mathrm{ML}}$ 有偏但一致。
 - $SE({\hat{\beta}})=s/\sqrt{S}\_{\mathrm{xx}}$； $sqrt(s^{2}/S\_{\mathrm{xx}})$ 不要漏平方根。
 - 把“不拒绝 H0”说成“接受 H0”不严谨。
@@ -405,7 +405,7 @@ $$I(\theta)=E\lbrack (2U-1)^{2}\rbrack =\int_0^1(2u-1)^{2}du = 1/3 .$$
 
 
 （ $4/3-2+1=1/3$。）n 个样本 $I\_n=n/3$。
-- CRLB： $\operatorname{Var}({\hat{\theta}})\ge3/n$；MLE 渐近达到：
+- CRLB： $\mathrm{Var}({\hat{\theta}})\ge3/n$；MLE 渐近达到：
 
 $$\sqrt{n}({\hat{\theta}}_n-\theta) \to_D N(0,3) , \quad {\hat{\theta}}_n \approx N(\theta, 3/n) ,$$
 
@@ -447,7 +447,7 @@ $$\sqrt{n}({\hat{\theta}}_n-\theta) \to_D N(0,3) , \quad {\hat{\theta}}_n \appro
 3. 精度： $w\_0=1/4$， $w\_x=9/4=2.25$， $w=2.5$， $\mu\_n=(0\cdot0.25+2\cdot2.25)/2.5=1.8$， $\tau\_n^{2}=0.4$。
 4. 均值/中位数/MAP；偏态时三者不同（右偏：MAP<中位数<均值 常见；左偏相反；无必然排序但通常）。
 5. 概率解释不同：置信区间是样本重复下的频率覆盖；可信区间是给定数据下的后验概率。
-6. $Bias=(h^{2}/2)\mu\_{2f}''$， $\operatorname{Var}=fR/(nh)$， $MSE\approx C h^{4}+D/(nh)$， $h\_{\mathrm{opt}}∝n^{-1/5}$；h 小方差大，h 大偏差大。
+6. $Bias=(h^{2}/2)\mu\_{2f}''$， $\mathrm{Var}=fR/(nh)$， $MSE\approx C h^{4}+D/(nh)$， $h\_{\mathrm{opt}}∝n^{-1/5}$；h 小方差大，h 大偏差大。
 7. ${\hat{m}}=\Sigma K Y/\Sigma K$；KDE 偏差 $(h^{2}/2)\mu\_{2f}''$；NW 偏差 $(h^{2}/2)\mu\_2\lbrack m''+2m'g'/g\rbrack$；NW 方差 $\sigma^{2}R/(nhg)$。
 8. 见 §8；代 `E[CV]` 展开得 $MISE-\int f^{2}$。
 9. $s^{2}=22.8, s\approx4.775, SE=1.510, t=3.576>3.182$ 拒绝；CI `(0.595,10.205)`。

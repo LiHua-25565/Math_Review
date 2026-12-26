@@ -27,9 +27,9 @@
 ## 1. 估计量的评价准则
 
 - **无偏**： $E\_\theta\lbrack Y\rbrack =\theta$（ $Y=u(X\_1,\ldots,X\_n)$）。
-- **均方误差**： $MSE\_\theta(Y)=E\_\theta\lbrack (Y-\theta)^{2}\rbrack  = \operatorname{Var}\_\theta(Y) + \lbrack Bias\_\theta(Y)\rbrack ^{2}$， $Bias=E\_\theta Y-\theta$。
+- **均方误差**： $MSE\_\theta(Y)=E\_\theta\lbrack (Y-\theta)^{2}\rbrack  = \mathrm{Var}\_\theta(Y) + \lbrack Bias\_\theta(Y)\rbrack ^{2}$， $Bias=E\_\theta Y-\theta$。
   - 无偏时 MSE=Var，故“无偏 + 方差最小”是常见最优准则。
-- **UMVUE（一致最小方差无偏估计）**：`Y*` 无偏，且对所有 $\theta, \text{所有无偏} Y$ 有 $\operatorname{Var}\_\theta(Y\ast )\le\operatorname{Var}\_\theta(Y)$。
+- **UMVUE（一致最小方差无偏估计）**：`Y*` 无偏，且对所有 $\theta, \text{所有无偏} Y$ 有 $\mathrm{Var}\_\theta(Y\ast )\le\mathrm{Var}\_\theta(Y)$。
   - 达到 CRLB 的无偏估计必为 UMVUE；反之 UMVUE 未必达到 CRLB。
 - 存在性：不一定存在（需推导）；找法：先找完备充分统计量，再构造其无偏函数。
 
@@ -103,19 +103,19 @@ $$\phi(U) = E_\theta\lbrack Y | U\rbrack  .$$
 
 1. $\phi(U)$ 是统计量（条件期望不依赖 θ，因 U 充分）；
 2. $E\_\theta\lbrack \phi(U)\rbrack  = E\_\theta\lbrack Y\rbrack  = \theta$（无偏，全期望公式）；
-3. $\operatorname{Var}\_\theta(\phi(U)) \le \operatorname{Var}\_\theta(Y)$，且除非 `Y` 几乎必然是 U 的函数，一般严格小。
+3. $\mathrm{Var}\_\theta(\phi(U)) \le \mathrm{Var}\_\theta(Y)$，且除非 `Y` 几乎必然是 U 的函数，一般严格小。
 
 **证明**：
 
 - 全方差公式：
 
 $$\begin{gathered}
-\operatorname{Var}(Y) = E\lbrack  \operatorname{Var}(Y|U) \rbrack  + \operatorname{Var}( E\lbrack Y|U\rbrack  ) \\
-= E\lbrack  \operatorname{Var}(Y|U) \rbrack  + \operatorname{Var}( \phi(U) )
+\mathrm{Var}(Y) = E\lbrack  \mathrm{Var}(Y|U) \rbrack  + \mathrm{Var}( E\lbrack Y|U\rbrack  ) \\
+= E\lbrack  \mathrm{Var}(Y|U) \rbrack  + \mathrm{Var}( \phi(U) )
 \end{gathered}$$
 
 
-第一项 $E\lbrack \operatorname{Var}(Y|U)\rbrack  \ge 0$，故 $\operatorname{Var}(\phi(U))\le\operatorname{Var}(Y)$；等号 ⇔ $\operatorname{Var}(Y|U)=0$ a.s. ⇔ Y 是 U 的确定性函数。
+第一项 $E\lbrack \mathrm{Var}(Y|U)\rbrack  \ge 0$，故 $\mathrm{Var}(\phi(U))\le\mathrm{Var}(Y)$；等号 ⇔ $\mathrm{Var}(Y|U)=0$ a.s. ⇔ Y 是 U 的确定性函数。
 
 **用法**：给定一个粗糙的无偏估计 Y，对充分统计量条件化即可降方差。例：
 
@@ -183,10 +183,10 @@ $$\sum_{u=0}^n \lbrack h(u)C(n,u)\rbrack  t^u=0, \forall t>0 .$$
 
 **证明**：设 `Y` 是任意无偏估计（二阶矩有限）。
 
-1. 由 Rao–Blackwell， $E\lbrack Y|U\rbrack$ 无偏且 $\operatorname{Var}(E\lbrack Y|U\rbrack )\le\operatorname{Var}(Y)$；
+1. 由 Rao–Blackwell， $E\lbrack Y|U\rbrack$ 无偏且 $\mathrm{Var}(E\lbrack Y|U\rbrack )\le\mathrm{Var}(Y)$；
 2. $E\lbrack Y|U\rbrack$ 与 $\phi(U)$ 都是 U 的无偏函数，故 $E\_\theta\lbrack E\lbrack Y|U\rbrack -\phi(U)\rbrack =0 \forall\theta$；
 3. 由 U 完备性， $E\lbrack Y|U\rbrack -\phi(U)=0$ a.s. ⇒ $E\lbrack Y|U\rbrack =\phi(U)$ a.s.；
-4. 故 $\operatorname{Var}(\phi(U))\le\operatorname{Var}(Y)$ 对所有无偏 Y 成立；且若另一个 UMVUE，由唯一性也 p=φ。
+4. 故 $\mathrm{Var}(\phi(U))\le\mathrm{Var}(Y)$ 对所有无偏 Y 成立；且若另一个 UMVUE，由唯一性也 p=φ。
 
 **掌握要求**：会“找完备充分统计量 → 构造其无偏函数”。两个高频模型：
 
@@ -204,8 +204,8 @@ $$\int_0^\theta h(y)\cdot n y^{n-1}/\theta^n dy=0 \quad \Rightarrow \quad \int_0
 $$\phi(X_{n}) = (n+1)/n \cdot X_{n} \quad \text{无偏} \Rightarrow UMVUE .$$
 
 
-- 方差： $\operatorname{Var}(X\_{n})= n\theta^{2}/((n+1)^{2}(n+2))$， $\operatorname{Var}(\phi)=\theta^{2}/(n(n+2))$。
-- 比较： $2X\_1$ 无偏，方差 $4\operatorname{Var}(X\_1)=4\cdot\theta^{2}/12=\theta^{2}/3$；大于 $\theta^{2}/\lbrack n(n+2)\rbrack$（n≥2 时）；RB 会把 $2X\_1$ 变为 UMVUE（计算 $E\lbrack 2X\_1|X\_{n}\rbrack$ 得 $(n+1)X\_{n}/n$）。
+- 方差： $\mathrm{Var}(X\_{n})= n\theta^{2}/((n+1)^{2}(n+2))$， $\mathrm{Var}(\phi)=\theta^{2}/(n(n+2))$。
+- 比较： $2X\_1$ 无偏，方差 $4\mathrm{Var}(X\_1)=4\cdot\theta^{2}/12=\theta^{2}/3$；大于 $\theta^{2}/\lbrack n(n+2)\rbrack$（n≥2 时）；RB 会把 $2X\_1$ 变为 UMVUE（计算 $E\lbrack 2X\_1|X\_{n}\rbrack$ 得 $(n+1)X\_{n}/n$）。
 
 ### 5.2 指数分布（率 λ 或均值 θ）
 

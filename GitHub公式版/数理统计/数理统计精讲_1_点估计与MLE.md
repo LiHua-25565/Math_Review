@@ -124,10 +124,10 @@ $$0 = \partial_\theta E\lbrack s_\theta\rbrack  = E\lbrack \partial_\theta s_\th
 
 **Fisher 信息（单观测）**：
 
-$$I(\theta) = E_\theta\lbrack s_\theta(X)^{2}\rbrack  = \operatorname{Var}_\theta(s_\theta(X)) = -E_\theta\lbrack \ell''(X;\theta)\rbrack  .$$
+$$I(\theta) = E_\theta\lbrack s_\theta(X)^{2}\rbrack  = \mathrm{Var}_\theta(s_\theta(X)) = -E_\theta\lbrack \ell''(X;\theta)\rbrack  .$$
 
 
-n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\_n=0$、 $\operatorname{Var} U\_n=nI(\theta)$， $E\lbrack -\ell''\_n\rbrack =nI(\theta)$。
+n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\_n=0$、 $\mathrm{Var}\thinspace  U\_n=nI(\theta)$， $E\lbrack -\ell''\_n\rbrack =nI(\theta)$。
 
 ### 2.2 常见 Fisher 信息（必背）
 
@@ -137,7 +137,7 @@ n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\
 | $Poisson(\lambda)$ | λ | $1/\lambda$ |
 | $N(\mu,\sigma^{2})$ | μ（σ² 已知） | $1/\sigma^{2}$ |
 | $N(\mu,\sigma^{2})$ | σ²（μ 已知） | $1/(2\sigma^{4})$ |
-| $N(\mu,\sigma^{2})$ | (μ,σ²) 联合 | $\operatorname{diag}(1/\sigma^{2}, 1/(2\sigma^{4}))$ |
+| $N(\mu,\sigma^{2})$ | (μ,σ²) 联合 | $\mathrm{diag}(1/\sigma^{2}, 1/(2\sigma^{4}))$ |
 | $Exp(mean \theta)$ | θ | $1/\theta^{2}$ |
 | $Exp(rate \lambda)$ | λ | $1/\lambda^{2}$ |
 | $Beta(\theta,1)$ | θ | $1/\theta^{2}$ |
@@ -149,7 +149,7 @@ n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\
 $$\begin{gathered}
 \ell(\theta)=x \ln \theta+(1-x)\ln(1-\theta) , \\
 s_\theta(x)=x/\theta-(1-x)/(1-\theta)=(x-\theta)/\lbrack \theta(1-\theta)\rbrack  , \\
-I(\theta)=\operatorname{Var}(X)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =\theta(1-\theta)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =1/\lbrack \theta(1-\theta)\rbrack  .
+I(\theta)=\mathrm{Var}(X)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =\theta(1-\theta)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =1/\lbrack \theta(1-\theta)\rbrack  .
 \end{gathered}$$
 
 
@@ -157,12 +157,12 @@ I(\theta)=\operatorname{Var}(X)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =\theta(
 
 设 $X\_1,\ldots,X\_n$ i.i.d.，正则； $Y=u(X\_1,\ldots,X\_n)$ 是统计量， $E\_\theta\lbrack Y\rbrack =k(\theta)$ 可导， $E Y^{2}<\infty$。则
 
-$$\operatorname{Var}_\theta(Y) \ge \lbrack k'(\theta)\rbrack ^{2} / (n I(\theta)) .$$
+$$\mathrm{Var}_\theta(Y) \ge \lbrack k'(\theta)\rbrack ^{2} / (n I(\theta)) .$$
 
 
 无偏时 $k(\theta)=\theta$：
 
-$$\operatorname{Var}_\theta(Y) \ge 1 / (n I(\theta)) .$$
+$$\mathrm{Var}_\theta(Y) \ge 1 / (n I(\theta)) .$$
 
 
 **证明（一维）**：
@@ -172,17 +172,17 @@ $$\operatorname{Var}_\theta(Y) \ge 1 / (n I(\theta)) .$$
 $$k'(\theta) = \int u \cdot (\sum_i s_\theta(x_i)) \prod f_\theta dx = E\lbrack Y\cdot U_n(\theta)\rbrack  .$$
 
 
-而 $E U\_n=0$，故 $\operatorname{Cov}(Y,U\_n)=E\lbrack Y U\_n\rbrack -E Y\cdot0=k'(\theta)$。
+而 $E U\_n=0$，故 $\mathrm{Cov}(Y,U\_n)=E\lbrack Y U\_n\rbrack -E Y\cdot0=k'(\theta)$。
 - 由 Cauchy–Schwarz：
 
-$$(k'(\theta))^{2} = \operatorname{Cov}(Y,U_n)^{2} \le \operatorname{Var}(Y)\cdot\operatorname{Var}(U_n)=\operatorname{Var}(Y)\cdot nI(\theta) .$$
+$$(k'(\theta))^{2} = \mathrm{Cov}(Y,U_n)^{2} \le \mathrm{Var}(Y)\cdot\mathrm{Var}(U_n)=\mathrm{Var}(Y)\cdot nI(\theta) .$$
 
 
-- 得 $\operatorname{Var}(Y)\ge(k')^{2}/(nI)$。
+- 得 $\mathrm{Var}(Y)\ge(k')^{2}/(nI)$。
 
 **等号条件**： $Y-k(\theta)$ 与 $U\_n$ 完全线性相关（Cauchy–Schwarz 取等）： $Y-k(\theta)=c(\theta)U\_n$ a.s.，等价于分布为指数族（ $\prod f\_\theta(x\_i)$ 是指数族）时才有可能。**若一个无偏估计达到 CRLB，则它就是 UMVUE**；但 UMVUE 不一定能达到 CRLB。
 
-**效率**：无偏估计 `Y` 的 $e(Y)=CRLB/\operatorname{Var}(Y)\in\lbrack 0,1\rbrack$（`Y` 达到下界时 $e=1$，称**有效**）。
+**效率**：无偏估计 `Y` 的 $e(Y)=CRLB/\mathrm{Var}(Y)\in\lbrack 0,1\rbrack$（`Y` 达到下界时 $e=1$，称**有效**）。
 
 ### 2.4 MLE 渐近正态（定理 6.2.2，必考陈述+证明思路）
 
@@ -231,27 +231,27 @@ E_\theta\lbrack S_\theta\rbrack =0 .
 $$I(\theta) = E_\theta\lbrack S_\theta S_\theta^{T}\rbrack  = -E_\theta\lbrack  \nabla^{2}_\theta \log f_\theta(X) \rbrack  .$$
 
 
-n 个样本： $U\_n=\Sigma S\_\theta(X\_i)$， $\operatorname{Cov}(U\_n)=nI(\theta)$。
+n 个样本： $U\_n=\Sigma S\_\theta(X\_i)$， $\mathrm{Cov}(U\_n)=nI(\theta)$。
 
 **矩阵 CRLB**： $T=T(X\_1,\ldots,X\_n)$ 是 $E T=\theta$ 的无偏向量估计，`Cov(T)` 有限，则
 
-$$\operatorname{Cov}(T) \succcurlyeq (1/n)\cdot I(\theta)^{-1} ,$$
+$$\mathrm{Cov}(T) \succcurlyeq (1/n)\cdot I(\theta)^{-1} ,$$
 
 
-即对任意非零向量 $c\in R^p$： $\operatorname{Var}(c^{T}T) \ge (1/n)c^{T} I(\theta)^{-1} c$；特别
+即对任意非零向量 $c\in R^p$： $\mathrm{Var}(c^{T}T) \ge (1/n)c^{T} I(\theta)^{-1} c$；特别
 
-$$\operatorname{Var}(T_j) \ge (1/n)\cdot(I(\theta)^{-1})_{jj} \quad \text{（注意：不是} 1/(n I_{jj}) \text{！）}$$
+$$\mathrm{Var}(T_j) \ge (1/n)\cdot(I(\theta)^{-1})_{jj} \quad \text{（注意：不是} 1/(n I_{jj}) \text{！）}$$
 
 
-**证明（矩阵 C-S）**：令 $T-\theta$ 与 $U\_n$； $\operatorname{Cov}(T,U\_n)=E\lbrack (T-\theta)U\_n^{T}\rbrack =\nabla\_\theta E\lbrack T\rbrack ^{T} = I\_p$（对每行求导得到）。考虑联合协方差矩阵
+**证明（矩阵 C-S）**：令 $T-\theta$ 与 $U\_n$； $\mathrm{Cov}(T,U\_n)=E\lbrack (T-\theta)U\_n^{T}\rbrack =\nabla\_\theta E\lbrack T\rbrack ^{T} = I\_p$（对每行求导得到）。考虑联合协方差矩阵
 
 $$\begin{gathered}
-\operatorname{Cov}(\lbrack \lbrack T\rbrack ,\lbrack U_n\rbrack \rbrack ) = \lbrack \lbrack  \operatorname{Cov}(T), I_p \rbrack , \\
+\mathrm{Cov}(\lbrack \lbrack T\rbrack ,\lbrack U_n\rbrack \rbrack ) = \lbrack \lbrack  \mathrm{Cov}(T), I_p \rbrack , \\
 \lbrack  I_p, \quad n I(\theta) \rbrack \rbrack  \succcurlyeq 0 .
 \end{gathered}$$
 
 
-其 Schur 补 $\operatorname{Cov}(T) - I\_p (nI)^{-1} I\_p \succcurlyeq 0$，故 $\operatorname{Cov}(T) \succcurlyeq (1/n) I(\theta)^{-1}$。
+其 Schur 补 $\mathrm{Cov}(T) - I\_p (nI)^{-1} I\_p \succcurlyeq 0$，故 $\mathrm{Cov}(T) \succcurlyeq (1/n) I(\theta)^{-1}$。
 
 **等号条件**： $T-\theta$ 是 $U\_n$ 的线性函数（指数族），如 $T={\hat{\theta}}$ 且指数族。
 
@@ -284,22 +284,22 @@ $$\begin{gathered}
 故
 
 $$\begin{gathered}
-I(\mu,v) = E\lbrack -\nabla^{2} \log f\rbrack  = \operatorname{diag}( 1/v , 1/(2v^{2}) ) , \\
-I^{-1} = \operatorname{diag}( v , 2v^{2} ) .
+I(\mu,v) = E\lbrack -\nabla^{2} \log f\rbrack  = \mathrm{diag}( 1/v , 1/(2v^{2}) ) , \\
+I^{-1} = \mathrm{diag}( v , 2v^{2} ) .
 \end{gathered}$$
 
 
 CRLB：
 
-$$\operatorname{Var}({\hat{\mu}}) \ge v/n , \quad \operatorname{Var}({\hat{v}}) \ge 2v^{2}/n .$$
+$$\mathrm{Var}({\hat{\mu}}) \ge v/n , \quad \mathrm{Var}({\hat{v}}) \ge 2v^{2}/n .$$
 
 
-- ${\bar{X}}$ 无偏且 $\operatorname{Var}({\bar{X}})=v/n$ 达到下界（无论 v 是否已知）。
+- ${\bar{X}}$ 无偏且 $\mathrm{Var}({\bar{X}})=v/n$ 达到下界（无论 v 是否已知）。
 - 无偏样本方差 $S^{2}=1/(n-1)\sum(X\_i-{\bar{X}})^{2}$ 的方差为 $2v^{2}/(n-1) > 2v^{2}/n$，不达到有限样本 CRLB；但它渐近达到（ $\approx2v^{2}/n$），且是 UMVUE。
 - MLE ${\hat{v}}=(1/n)\sum(X\_i-{\bar{X}})^{2}$ 有偏（期望 $(n-1)v/n$），但渐近无偏、渐近有效。
 - 联合渐近正态（MLE）：
 
-$$\sqrt{n} ( ({\bar{X}}, {\hat{v}}) - (\mu,v) ) \to_D N_2(0, \operatorname{diag}(v,2v^{2})) .$$
+$$\sqrt{n} ( ({\bar{X}}, {\hat{v}}) - (\mu,v) ) \to_D N_2(0, \mathrm{diag}(v,2v^{2})) .$$
 
 
 ### 3.3 多参数 Delta 与线性组合
@@ -309,7 +309,7 @@ $\sqrt{n}({\hat{\theta}}-\theta)\to\_D N\_p(0,I^{-1})$；若 $g(\theta)$ 可微�
 $$\sqrt{n}(g({\hat{\theta}})-g(\theta)) \to_D N(0, \nabla g^{T} I^{-1} \nabla g) .$$
 
 
-例： $g(\mu,v)=\mu+v$， $\nabla g=(1,1)$ ⇒ 渐近方差 $(1,1) \operatorname{diag}(v,2v^{2}) (1,1)^{T} = v+2v^{2}$。考试中若给 $I=\lbrack \lbrack a,c\rbrack ,\lbrack c,b\rbrack \rbrack$，先求逆 $I^{-1}=(1/(ab-c^{2}))\lbrack \lbrack b,-c\rbrack ,\lbrack -c,a\rbrack \rbrack$，再算 $c^{T} I^{-1} c$；非对角项相关时不能把方差相加（除非协方差为 0）。
+例： $g(\mu,v)=\mu+v$， $\nabla g=(1,1)$ ⇒ 渐近方差 $(1,1) \mathrm{diag}(v,2v^{2}) (1,1)^{T} = v+2v^{2}$。考试中若给 $I=\lbrack \lbrack a,c\rbrack ,\lbrack c,b\rbrack \rbrack$，先求逆 $I^{-1}=(1/(ab-c^{2}))\lbrack \lbrack b,-c\rbrack ,\lbrack -c,a\rbrack \rbrack$，再算 $c^{T} I^{-1} c$；非对角项相关时不能把方差相加（除非协方差为 0）。
 
 ### 3.4 多参数常见题型
 
@@ -380,7 +380,7 @@ T_{S,n} = U_n({\tilde{\theta}}_n)^{2} / \lbrack  n I({\tilde{\theta}}_n) \rbrack
 $$\sqrt{n}({\bar{X}}_n-a)/a \to_D Z \sim \quad N(0,1) ,$$
 
 
-因为指数 $\operatorname{Var}(X)=a^{2}$，由 CLT。将 $T\_{LR}$ 在 1 附近展开： $h(1+u)=u^{2}/2+O(u^{3})$，所以当 ${\bar{X}}\_n<a$（即 $Z<0$）时 $T\_{LR}=2n h({\bar{X}}/a)\approx n({\bar{X}}-a)^{2}/a^{2}=Z^{2}$。故
+因为指数 $\mathrm{Var}(X)=a^{2}$，由 CLT。将 $T\_{LR}$ 在 1 附近展开： $h(1+u)=u^{2}/2+O(u^{3})$，所以当 ${\bar{X}}\_n<a$（即 $Z<0$）时 $T\_{LR}=2n h({\bar{X}}/a)\approx n({\bar{X}}-a)^{2}/a^{2}=Z^{2}$。故
 
 $$\theta=a: T_{LR,n} , T_{W,n} , T_{S,n} \to_D Z^{2}\cdot1\{Z<0\} .$$
 
@@ -424,7 +424,7 @@ $$c_\alpha = z_{1-\alpha}^{2} ,$$
 
 ## 5. 高频易错点
 
-1. **$\operatorname{Var}(T\_j)$ 下界用 $(I^{-1})\_{jj}$**，不是 $1/(n I\_{jj})$。
+1. **$\mathrm{Var}(T\_j)$ 下界用 $(I^{-1})\_{jj}$**，不是 $1/(n I\_{jj})$。
 2. **MLE 不唯一/在边界**： $U(0,\theta)$ 不能令导数为 0；要点是 support 含 θ。
 3. **$I\_n(\theta)=nI(\theta)$**：单个观测 vs n 个样本别混。
 4. **CRLB 只适用于正则模型**： $U(0,\theta)$ 的支撑依赖 θ，不能用该公式（`I` 公式失效）；需要单独用其他方法。

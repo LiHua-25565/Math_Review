@@ -127,7 +127,7 @@ c=\cos\theta, s=\sin\theta \text{满足} (c,s) \text{由} \tan2\theta \text{确�
 $$\begin{gathered}
 A = U \Sigma V^{T} , \\
 U\in R^{m\times m} \text{正交}, V\in R^{n\times n} \text{正交}, \\
-\Sigma = \operatorname{diag}(\sigma_1,\ldots,\sigma_r) \text{块（}r=\operatorname{rank} A\text{；其余零）}, \sigma_1\ge\sigma_2\ge\ldots\ge\sigma_r>0 .
+\Sigma = \mathrm{diag}(\sigma_1,\ldots,\sigma_r) \text{块（}r=\mathrm{rank}\, A\text{；其余零）}, \sigma_1\ge\sigma_2\ge\ldots\ge\sigma_r>0 .
 \end{gathered}$$
 
 
