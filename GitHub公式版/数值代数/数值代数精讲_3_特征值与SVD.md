@@ -10,13 +10,13 @@
 ### 1.1 基本概念与敏感性
 
 - 特征方程 $\det(\lambda I-A)=0$；代数重数/几何重数；可对角化条件（几何重数=代数重数，或最小多项式无重根）；Jordan 标准形。
-- **条件数**：设 λ 为单特征值，右特征向量 $Ax=\lambda x$、左特征向量 $y\ast A=\lambda y\ast $。扰动 `A+E` 的特征值变化一阶：
+- **条件数**：设 λ 为单特征值，右特征向量 $Ax=\lambda x$、左特征向量 $y\ast A=\lambda y\ast$。扰动 `A+E` 的特征值变化一阶：
 
 $$\delta\lambda \approx (y\ast Ex)/(y\ast x) \Rightarrow |\delta\lambda| \le ||E||_2 / ( |y\ast x|/(||y||_2||x||_2) ) .$$
 
 
 - **对称/正规矩阵**：可取正交特征向量， $|y\ast x|/(||y||||x||)=1$，特征值条件数 =1（良态；绝对误差 ≤||E||₂）。
-- **非正规矩阵**可能极敏感：如 $A=[[1, 10^6],[0,1]]$， $\delta A$ 小可使特征值大幅移动；Jordan 块 $J\_m(\lambda)$ 的扰动开 `m` 次方根 $O(\epsilon^{1/m})$。
+- **非正规矩阵**可能极敏感：如 $A=\lbrack \lbrack 1, 10^6\rbrack ,\lbrack 0,1\rbrack \rbrack$， $\delta A$ 小可使特征值大幅移动；Jordan 块 $J\_m(\lambda)$ 的扰动开 `m` 次方根 $O(\epsilon^{1/m})$。
 - 特征值扰动定理（Bauer–Fike 了解）：若 `A` 可对角化 $A=X\Lambda X^{-1}$，则 $|\lambda\_i(A+E)-\lambda\_i(A)|\le\kappa\_2(X)||E||\_2$ 某匹配。
 
 ### 1.2 幂法（Power method）
@@ -134,7 +134,7 @@ U\in R^{m\times m} \text{正交}, V\in R^{n\times n} \text{正交}, \\
 - $\sigma\_i$ 为奇异值， $\sigma\_i^{2} = \lambda\_i(A^{T}A)$（非零特征值）；`A` 的 2-范数 $||A||\_2=\sigma\_1$，Frobenius $||A||\_F=\sqrt{\sum\sigma\_i^{2}}$， $cond\_2(A)=\sigma\_1/\sigma\_r$（满秩时）。
 - 列/行空间： $u\_i$（A 的左奇异向量）张成列空间 `R(A)`， $v\_i$ 张成行空间；零空间由剩余 $v\_i$ 张成。
 - 若 A 对称半正定：SVD 与特征分解一致（ $\lambda\_i$= $\sigma\_i$）；一般矩阵特征值 ≠ 奇异值（如非正规矩阵）。
-- **与对称特征值关系**： $[[0,A],[A^{T},0]]$ 的特征值为 ± $\sigma\_i$（及零），是求 SVD 的一个途径（但不高效）。
+- **与对称特征值关系**： $\lbrack \lbrack 0,A\rbrack ,\lbrack A^{T},0\rbrack \rbrack$ 的特征值为 ± $\sigma\_i$（及零），是求 SVD 的一个途径（但不高效）。
 
 ### 3.2 计算
 
@@ -151,7 +151,7 @@ $$A_k = \sum_{i=1}^k \sigma_i u_i v_i^{T}$$
 
 ### 3.3 例子
 
-$A=[[1,1],[0,0]]$： $A^{T}A=[[1,1],[1,1]]$，特征值 2,0 ⇒ $\sigma\_1=\sqrt{2}, \sigma\_2=0$； $v\_1=(1,1)/\sqrt{2}$, $v\_2=(1,-1)/\sqrt{2}$； $u\_1=Av\_1/\sigma\_1=(\sqrt{2},0)/\sqrt{2}=(1,0)$，可补 $u\_2=(0,1)$； $A=\sigma\_1u\_1v\_1^{T}$；rank1， $A^{+}=V\Sigma^{+}U^{T}=[[1/2,0],[1/2,0]]$。
+$A=\lbrack \lbrack 1,1\rbrack ,\lbrack 0,0\rbrack \rbrack$： $A^{T}A=\lbrack \lbrack 1,1\rbrack ,\lbrack 1,1\rbrack \rbrack$，特征值 2,0 ⇒ $\sigma\_1=\sqrt{2}, \sigma\_2=0$； $v\_1=(1,1)/\sqrt{2}$, $v\_2=(1,-1)/\sqrt{2}$； $u\_1=Av\_1/\sigma\_1=(\sqrt{2},0)/\sqrt{2}=(1,0)$，可补 $u\_2=(0,1)$； $A=\sigma\_1u\_1v\_1^{T}$；rank1， $A^{+}=V\Sigma^{+}U^{T}=\lbrack \lbrack 1/2,0\rbrack ,\lbrack 1/2,0\rbrack \rbrack$。
 
 ### 3.4 SVD 常见题型
 
@@ -165,7 +165,7 @@ $A=[[1,1],[0,0]]$： $A^{T}A=[[1,1],[1,1]]$，特征值 2,0 ⇒ $\sigma\_1=\sqrt
 
 ## 4. 综合自测（第 4–7 章）
 
-1. 写 Jacobi/G–S/SOR 迭代矩阵和收敛判别； $A=[[4,1],[1,3]]$ 求 $\rho\_J, \rho\_{\mathrm{GS}}$。
+1. 写 Jacobi/G–S/SOR 迭代矩阵和收敛判别； $A=\lbrack \lbrack 4,1\rbrack ,\lbrack 1,3\rbrack \rbrack$ 求 $\rho\_J, \rho\_{\mathrm{GS}}$。
 2. 证明严格对角占优 ⇒ Jacobi 收敛；A SPD ⇒ G–S 收敛。
 3. SOR 最优 ω： $\rho\_J=0.8$ 时 $\omega\_{\mathrm{opt}}$ 与 $\rho(G\_\omega opt)$。
 4. CG：证明 $p\_k$ 的 A-共轭性与 $r\_k$ 的正交性；对 2×2 SPD 做两步。

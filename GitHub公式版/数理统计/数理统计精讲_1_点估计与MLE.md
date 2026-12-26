@@ -57,7 +57,7 @@ MLE：ℓ_n(θ) 最大化
 | $Uniform(\theta,2\theta)$ 等 | 均匀 | 依赖 $X\_{1},X\_{n}$ | 求 $L=\theta^{-n}$ 的可行范围最大值 |
 | 平移均匀/位置族 | — | 常是次序统计量 | 画 support 讨论参数范围 |
 | `Logistic` 位置 | 见精讲（三） | 数值解（严格凹，唯一） | $I(\theta)=1/3$ |
-| $Laplace(0,\beta)$ | 双指数 | ${\hat{\beta}} = (1/n)\sum\vert x\_i\vert $（若 θ=0 已知） | 不可微处需单独看 |
+| $Laplace(0,\beta)$ | 双指数 | ${\hat{\beta}} = (1/n)\sum\vert x\_i\vert$（若 θ=0 已知） | 不可微处需单独看 |
 | `Double exponential` 位置 | — | 样本中位数 | 不可微，似然方程不适用 |
 
 **计算模板（连续 i.i.d.）**：
@@ -84,15 +84,15 @@ $$L_n(\theta)=\theta^{-n}\cdot1\{ \theta \ge X_{n} \} \quad \text{（还需} X_{
 $$A_n + B_n X_n \to_D a + bX .$$
 
 
-用途：把 $\sqrt{n}({\hat{\theta}}-\theta)$ 写成“ $-[\ell''\_n(\theta)/n]^{-1} \cdot [\ell'\_n(\theta)/\sqrt{n}]$”，分别求依概率极限与分布极限后拼起来。
+用途：把 $\sqrt{n}({\hat{\theta}}-\theta)$ 写成“ $-\lbrack \ell''\_n(\theta)/n\rbrack ^{-1} \cdot \lbrack \ell'\_n(\theta)/\sqrt{n}\rbrack$”，分别求依概率极限与分布极限后拼起来。
 
 - **Delta 方法（一维）**： $\sqrt{n}(T\_n-\theta)\to\_D N(0,\sigma^{2})$，g 在 θ 可微且 $g'(\theta)\ne0$，则
 
-$$\sqrt{n}(g(T_n)-g(\theta)) \to_D N(0, [g'(\theta)]^{2}\cdot\sigma^{2}) .$$
+$$\sqrt{n}(g(T_n)-g(\theta)) \to_D N(0, \lbrack g'(\theta)\rbrack ^{2}\cdot\sigma^{2}) .$$
 
 
 证明：一阶 Taylor $g(T\_n)=g(\theta)+g'(\theta)(T\_n-\theta)+o\_P(|T\_n-\theta|)$，用 Slutsky。
-  - 例（Bernoulli logit）： $\sqrt{n}(\log({\hat{p}}/(1-{\hat{p}}))-\log(p/(1-p)))\to\_D N(0, 1/[p(1-p)])$（ $g'(p)=1/[p(1-p)]$， $\sigma^{2}=p(1-p)$）。
+  - 例（Bernoulli logit）： $\sqrt{n}(\log({\hat{p}}/(1-{\hat{p}}))-\log(p/(1-p)))\to\_D N(0, 1/\lbrack p(1-p)\rbrack )$（ $g'(p)=1/\lbrack p(1-p)\rbrack$， $\sigma^{2}=p(1-p)$）。
 - **Delta（多参数）**： $\sqrt{n}({\hat{\theta}}-\theta)\to\_D N\_p(0,\Sigma)$，g: $R^p$→ $R^q$ 可微 ⇒
 
 $$\sqrt{n}(g({\hat{\theta}})-g(\theta)) \to_D N_q(0, \nabla g(\theta)^{T} \Sigma \nabla g(\theta)) .$$
@@ -112,28 +112,28 @@ $$\sqrt{n}(g({\hat{\theta}})-g(\theta)) \to_D N_q(0, \nabla g(\theta)^{T} \Sigma
 
 在正则条件下：
 
-$$E_\theta[s_\theta(X)] = 0 ,$$
+$$E_\theta\lbrack s_\theta(X)\rbrack  = 0 ,$$
 
 
-证明： $\int f\_\theta=1$ 对 θ 求导： $\int\partial\_\theta f\_\theta = \int f\_\theta\cdot\partial\_\theta \log f\_\theta = E[s\_\theta]=0$。
+证明： $\int f\_\theta=1$ 对 θ 求导： $\int\partial\_\theta f\_\theta = \int f\_\theta\cdot\partial\_\theta \log f\_\theta = E\lbrack s\_\theta\rbrack =0$。
 
 再对 θ 求导：
 
-$$0 = \partial_\theta E[s_\theta] = E[\partial_\theta s_\theta] + E[s_\theta^{2}] \quad \Rightarrow \quad I(\theta):=E[s_\theta^{2}]=-E[\partial_\theta^{2} \log f_\theta] .$$
+$$0 = \partial_\theta E\lbrack s_\theta\rbrack  = E\lbrack \partial_\theta s_\theta\rbrack  + E\lbrack s_\theta^{2}\rbrack  \quad \Rightarrow \quad I(\theta):=E\lbrack s_\theta^{2}\rbrack =-E\lbrack \partial_\theta^{2} \log f_\theta\rbrack  .$$
 
 
 **Fisher 信息（单观测）**：
 
-$$I(\theta) = E_\theta[s_\theta(X)^{2}] = \operatorname{Var}_\theta(s_\theta(X)) = -E_\theta[\ell''(X;\theta)] .$$
+$$I(\theta) = E_\theta\lbrack s_\theta(X)^{2}\rbrack  = \operatorname{Var}_\theta(s_\theta(X)) = -E_\theta\lbrack \ell''(X;\theta)\rbrack  .$$
 
 
-n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\_n=0$、 $\operatorname{Var} U\_n=nI(\theta)$， $E[-\ell''\_n]=nI(\theta)$。
+n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\_n=0$、 $\operatorname{Var} U\_n=nI(\theta)$， $E\lbrack -\ell''\_n\rbrack =nI(\theta)$。
 
 ### 2.2 常见 Fisher 信息（必背）
 
 | 分布 | 参数 | $I(\theta)$ |
 |---|---|---|
-| `Bernoulli(p)` | p | $1/[p(1-p)]$ |
+| `Bernoulli(p)` | p | $1/\lbrack p(1-p)\rbrack$ |
 | $Poisson(\lambda)$ | λ | $1/\lambda$ |
 | $N(\mu,\sigma^{2})$ | μ（σ² 已知） | $1/\sigma^{2}$ |
 | $N(\mu,\sigma^{2})$ | σ²（μ 已知） | $1/(2\sigma^{4})$ |
@@ -148,16 +148,16 @@ n 个 i.i.d. 样本： $I\_n(\theta)=nI(\theta)$， $U\_n=\ell'\_n$ 满足 $E U\
 
 $$\begin{gathered}
 \ell(\theta)=x \ln \theta+(1-x)\ln(1-\theta) , \\
-s_\theta(x)=x/\theta-(1-x)/(1-\theta)=(x-\theta)/[\theta(1-\theta)] , \\
-I(\theta)=\operatorname{Var}(X)/[\theta^{2}(1-\theta)^{2}]=\theta(1-\theta)/[\theta^{2}(1-\theta)^{2}]=1/[\theta(1-\theta)] .
+s_\theta(x)=x/\theta-(1-x)/(1-\theta)=(x-\theta)/\lbrack \theta(1-\theta)\rbrack  , \\
+I(\theta)=\operatorname{Var}(X)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =\theta(1-\theta)/\lbrack \theta^{2}(1-\theta)^{2}\rbrack =1/\lbrack \theta(1-\theta)\rbrack  .
 \end{gathered}$$
 
 
 ### 2.3 Cramér–Rao 不等式（定理 6.2.1）
 
-设 $X\_1,\ldots,X\_n$ i.i.d.，正则； $Y=u(X\_1,\ldots,X\_n)$ 是统计量， $E\_\theta[Y]=k(\theta)$ 可导， $E Y^{2}<\infty$。则
+设 $X\_1,\ldots,X\_n$ i.i.d.，正则； $Y=u(X\_1,\ldots,X\_n)$ 是统计量， $E\_\theta\lbrack Y\rbrack =k(\theta)$ 可导， $E Y^{2}<\infty$。则
 
-$$\operatorname{Var}_\theta(Y) \ge [k'(\theta)]^{2} / (n I(\theta)) .$$
+$$\operatorname{Var}_\theta(Y) \ge \lbrack k'(\theta)\rbrack ^{2} / (n I(\theta)) .$$
 
 
 无偏时 $k(\theta)=\theta$：
@@ -167,12 +167,12 @@ $$\operatorname{Var}_\theta(Y) \ge 1 / (n I(\theta)) .$$
 
 **证明（一维）**：
 
-- $E[Y]=\int\ldots\int u(x^n) \prod f\_\theta(x\_i) dx^n$，两边对 θ 求导（正则性保证可交换）：
+- $E\lbrack Y\rbrack =\int\ldots\int u(x^n) \prod f\_\theta(x\_i) dx^n$，两边对 θ 求导（正则性保证可交换）：
 
-$$k'(\theta) = \int u \cdot (\sum_i s_\theta(x_i)) \prod f_\theta dx = E[Y\cdot U_n(\theta)] .$$
+$$k'(\theta) = \int u \cdot (\sum_i s_\theta(x_i)) \prod f_\theta dx = E\lbrack Y\cdot U_n(\theta)\rbrack  .$$
 
 
-而 $E U\_n=0$，故 $\operatorname{Cov}(Y,U\_n)=E[Y U\_n]-E Y\cdot0=k'(\theta)$。
+而 $E U\_n=0$，故 $\operatorname{Cov}(Y,U\_n)=E\lbrack Y U\_n\rbrack -E Y\cdot0=k'(\theta)$。
 - 由 Cauchy–Schwarz：
 
 $$(k'(\theta))^{2} = \operatorname{Cov}(Y,U_n)^{2} \le \operatorname{Var}(Y)\cdot\operatorname{Var}(U_n)=\operatorname{Var}(Y)\cdot nI(\theta) .$$
@@ -182,7 +182,7 @@ $$(k'(\theta))^{2} = \operatorname{Cov}(Y,U_n)^{2} \le \operatorname{Var}(Y)\cdo
 
 **等号条件**： $Y-k(\theta)$ 与 $U\_n$ 完全线性相关（Cauchy–Schwarz 取等）： $Y-k(\theta)=c(\theta)U\_n$ a.s.，等价于分布为指数族（ $\prod f\_\theta(x\_i)$ 是指数族）时才有可能。**若一个无偏估计达到 CRLB，则它就是 UMVUE**；但 UMVUE 不一定能达到 CRLB。
 
-**效率**：无偏估计 `Y` 的 $e(Y)=CRLB/\operatorname{Var}(Y)\in[0,1]$（`Y` 达到下界时 $e=1$，称**有效**）。
+**效率**：无偏估计 `Y` 的 $e(Y)=CRLB/\operatorname{Var}(Y)\in\lbrack 0,1\rbrack$（`Y` 达到下界时 $e=1$，称**有效**）。
 
 ### 2.4 MLE 渐近正态（定理 6.2.2，必考陈述+证明思路）
 
@@ -197,7 +197,7 @@ $$\sqrt{n} ({\hat{\theta}}_n - \theta) \to_D N( 0, 1/I(\theta) ) ,$$
 
 $$\begin{gathered}
 0 = \ell'_n({\hat{\theta}}) = \ell'_n(\theta) + \ell''_n({\tilde{\theta}})({\hat{\theta}}-\theta) \\
-\Rightarrow \sqrt{n}({\hat{\theta}}-\theta) = - [ \ell'_n(\theta)/\sqrt{n} ] / [ \ell''_n({\tilde{\theta}})/n ] .
+\Rightarrow \sqrt{n}({\hat{\theta}}-\theta) = - \lbrack  \ell'_n(\theta)/\sqrt{n} \rbrack  / \lbrack  \ell''_n({\tilde{\theta}})/n \rbrack  .
 \end{gathered}$$
 
 
@@ -222,13 +222,13 @@ $${\hat{\theta}} \pm z_{1-\alpha/2} / \sqrt{ n\cdot I({\hat{\theta}}) } .$$
 
 $$\begin{gathered}
 S_\theta(X)=\nabla_\theta \log f_\theta(X) = (\partial_{\theta_1}\log f,\ldots,\partial_{\theta_p}\log f)^{T} , \\
-E_\theta[S_\theta]=0 .
+E_\theta\lbrack S_\theta\rbrack =0 .
 \end{gathered}$$
 
 
 **Fisher 信息矩阵**（单观测）：
 
-$$I(\theta) = E_\theta[S_\theta S_\theta^{T}] = -E_\theta[ \nabla^{2}_\theta \log f_\theta(X) ] .$$
+$$I(\theta) = E_\theta\lbrack S_\theta S_\theta^{T}\rbrack  = -E_\theta\lbrack  \nabla^{2}_\theta \log f_\theta(X) \rbrack  .$$
 
 
 n 个样本： $U\_n=\Sigma S\_\theta(X\_i)$， $\operatorname{Cov}(U\_n)=nI(\theta)$。
@@ -243,11 +243,11 @@ $$\operatorname{Cov}(T) \succcurlyeq (1/n)\cdot I(\theta)^{-1} ,$$
 $$\operatorname{Var}(T_j) \ge (1/n)\cdot(I(\theta)^{-1})_{jj} \quad \text{（注意：不是} 1/(n I_{jj}) \text{！）}$$
 
 
-**证明（矩阵 C-S）**：令 $T-\theta$ 与 $U\_n$； $\operatorname{Cov}(T,U\_n)=E[(T-\theta)U\_n^{T}]=\nabla\_\theta E[T]^{T} = I\_p$（对每行求导得到）。考虑联合协方差矩阵
+**证明（矩阵 C-S）**：令 $T-\theta$ 与 $U\_n$； $\operatorname{Cov}(T,U\_n)=E\lbrack (T-\theta)U\_n^{T}\rbrack =\nabla\_\theta E\lbrack T\rbrack ^{T} = I\_p$（对每行求导得到）。考虑联合协方差矩阵
 
 $$\begin{gathered}
-\operatorname{Cov}([[T],[U_n]]) = [[ \operatorname{Cov}(T), I_p ], \\
-[ I_p, \quad n I(\theta) ]] \succcurlyeq 0 .
+\operatorname{Cov}(\lbrack \lbrack T\rbrack ,\lbrack U_n\rbrack \rbrack ) = \lbrack \lbrack  \operatorname{Cov}(T), I_p \rbrack , \\
+\lbrack  I_p, \quad n I(\theta) \rbrack \rbrack  \succcurlyeq 0 .
 \end{gathered}$$
 
 
@@ -284,7 +284,7 @@ $$\begin{gathered}
 故
 
 $$\begin{gathered}
-I(\mu,v) = E[-\nabla^{2} \log f] = \operatorname{diag}( 1/v , 1/(2v^{2}) ) , \\
+I(\mu,v) = E\lbrack -\nabla^{2} \log f\rbrack  = \operatorname{diag}( 1/v , 1/(2v^{2}) ) , \\
 I^{-1} = \operatorname{diag}( v , 2v^{2} ) .
 \end{gathered}$$
 
@@ -309,7 +309,7 @@ $\sqrt{n}({\hat{\theta}}-\theta)\to\_D N\_p(0,I^{-1})$；若 $g(\theta)$ 可微�
 $$\sqrt{n}(g({\hat{\theta}})-g(\theta)) \to_D N(0, \nabla g^{T} I^{-1} \nabla g) .$$
 
 
-例： $g(\mu,v)=\mu+v$， $\nabla g=(1,1)$ ⇒ 渐近方差 $(1,1) \operatorname{diag}(v,2v^{2}) (1,1)^{T} = v+2v^{2}$。考试中若给 $I=[[a,c],[c,b]]$，先求逆 $I^{-1}=(1/(ab-c^{2}))[[b,-c],[-c,a]]$，再算 $c^{T} I^{-1} c$；非对角项相关时不能把方差相加（除非协方差为 0）。
+例： $g(\mu,v)=\mu+v$， $\nabla g=(1,1)$ ⇒ 渐近方差 $(1,1) \operatorname{diag}(v,2v^{2}) (1,1)^{T} = v+2v^{2}$。考试中若给 $I=\lbrack \lbrack a,c\rbrack ,\lbrack c,b\rbrack \rbrack$，先求逆 $I^{-1}=(1/(ab-c^{2}))\lbrack \lbrack b,-c\rbrack ,\lbrack -c,a\rbrack \rbrack$，再算 $c^{T} I^{-1} c$；非对角项相关时不能把方差相加（除非协方差为 0）。
 
 ### 3.4 多参数常见题型
 
@@ -322,17 +322,17 @@ $$\sqrt{n}(g({\hat{\theta}})-g(\theta)) \to_D N(0, \nabla g^{T} I^{-1} \nabla g)
 
 ## 4. 区间原假设的似然比检验（课件特色，必考）
 
-> 通常的 $H\_0: \theta=\theta\_0$ 下 $T\_{\mathrm{LR}}\to\chi^{2}\_1$；但若原假设是**区间** $\theta\in[a,b]$，边界处极限为“半 χ²”型！这是本课程反复强调的点。
+> 通常的 $H\_0: \theta=\theta\_0$ 下 $T\_{\mathrm{LR}}\to\chi^{2}\_1$；但若原假设是**区间** $\theta\in\lbrack a,b\rbrack$，边界处极限为“半 χ²”型！这是本课程反复强调的点。
 
 ### 4.1 设定与三个统计量
 
 以指数模型 $X\_i\sim Exp(mean \theta)$（密度 $(1/\theta)e^{-x/\theta}$）为例， ${\hat{\theta}}={\bar{X}}\_n$， $I(\theta)=1/\theta^{2}$。
 
-**原假设** $H\_0: \theta\in[a,b]$，备择 $H\_1: \theta\notin[a,b]$。
+**原假设** $H\_0: \theta\in\lbrack a,b\rbrack$，备择 $H\_1: \theta\notin\lbrack a,b\rbrack$。
 
 **约束 MLE**：
 
-$${\tilde{\theta}}_n = clip({\bar{X}}_n, [a,b]) = \{ a, {\bar{X}}_n<a; {\bar{X}}_n, a\le{\bar{X}}_n\le b; b, {\bar{X}}_n>b \} .$$
+$${\tilde{\theta}}_n = clip({\bar{X}}_n, \lbrack a,b\rbrack ) = \{ a, {\bar{X}}_n<a; {\bar{X}}_n, a\le{\bar{X}}_n\le b; b, {\bar{X}}_n>b \} .$$
 
 
 - 一般模型：约束 MLE 是在 $\ell\_n(\theta)$ 的凹性下把无约束最大值投影到区间（指数模型恰好是投影；一般用约束优化）。
@@ -340,8 +340,8 @@ $${\tilde{\theta}}_n = clip({\bar{X}}_n, [a,b]) = \{ a, {\bar{X}}_n<a; {\bar{X}}
 **似然比统计量**：
 
 $$\begin{gathered}
-\Lambda_n = \sup_{\theta\in[a,b]} L_n(\theta) / \sup_\theta L_n(\theta) = L_n({\tilde{\theta}}_n)/L_n({\hat{\theta}}_n) \le 1 , \\
-T_{LR,n} = -2 \log \Lambda_n = 2[ \ell_n({\hat{\theta}}_n) - \ell_n({\tilde{\theta}}_n) ] \ge 0 .
+\Lambda_n = \sup_{\theta\in\lbrack a,b\rbrack } L_n(\theta) / \sup_\theta L_n(\theta) = L_n({\tilde{\theta}}_n)/L_n({\hat{\theta}}_n) \le 1 , \\
+T_{LR,n} = -2 \log \Lambda_n = 2\lbrack  \ell_n({\hat{\theta}}_n) - \ell_n({\tilde{\theta}}_n) \rbrack  \ge 0 .
 \end{gathered}$$
 
 
@@ -351,7 +351,7 @@ T_{LR,n} = -2 \log \Lambda_n = 2[ \ell_n({\hat{\theta}}_n) - \ell_n({\tilde{\the
 - ${\bar{X}}\_n>b$： $T\_{LR}=2n\cdot h({\bar{X}}\_n/b)$；
 - $a\le{\bar{X}}\_n\le b$： $T=0$。
 
-（验算： ${\bar{x}}<a$ 时 $\ell\_n({\bar{x}})-\ell\_n(a)=n[\ln(a/{\bar{x}})-1+{\bar{x}}/a]=n[{\bar{x}}/a-1-\ln({\bar{x}}/a)]=n h({\bar{x}}/a)$。）
+（验算： ${\bar{x}}<a$ 时 $\ell\_n({\bar{x}})-\ell\_n(a)=n\lbrack \ln(a/{\bar{x}})-1+{\bar{x}}/a\rbrack =n\lbrack {\bar{x}}/a-1-\ln({\bar{x}}/a)\rbrack =n h({\bar{x}}/a)$。）
 
 **Wald 统计量**：
 
@@ -364,7 +364,7 @@ T_{W,n} = n I({\hat{\theta}}_n)\cdot({\hat{\theta}}_n - {\tilde{\theta}}_n)^{2} 
 **Score 统计量**：
 
 $$\begin{gathered}
-T_{S,n} = U_n({\tilde{\theta}}_n)^{2} / [ n I({\tilde{\theta}}_n) ]\text{，} \\
+T_{S,n} = U_n({\tilde{\theta}}_n)^{2} / \lbrack  n I({\tilde{\theta}}_n) \rbrack \text{，} \\
 \text{（指数模型} U_n(\theta)=n({\bar{X}}_n-\theta)/\theta^{2}\text{，}I=1/\theta^{2}\text{）}
 \end{gathered}$$
 
@@ -411,7 +411,7 @@ $$c_\alpha = z_{1-\alpha}^{2} ,$$
 - 渐近等价形式（用标准化）： $\sqrt{n}({\bar{X}}-a)/a < -z\_{1-\alpha}$ 或 $\sqrt{n}({\bar{X}}-b)/b > z\_{1-\alpha}$。
 - **直观解释**：若真实 θ 在边界 a， ${\bar{X}}$ 有一半概率小于 a（有信号 $T>0$），一半概率落在区间内（ $T=0$），所以拒绝域只取 χ² 分布的“一半”尾部；用通常的 $\chi^{2}\_1$ 临界值会太保守/不准确。原假设为单点 θ=a 时则两侧都存在？单点原假设下 $({\hat{\theta}}-\theta)^{2}$ 两侧都计，极限 $Z^{2}\sim \chi^{2}\_1$，尾概率两边都算，所以临界 $\chi^{2}\_{1,\alpha}$（即 $z\_{1-\alpha/2}^{2}$）。对比记忆。
 
-**渐近等价定理（定理 6.3.1）**：对任意 $\theta\in[a,b]$， $T\_{LR}-T\_W\to\_P 0$， $T\_W-T\_S\to\_P 0$；边界极限相同（ $Z^{2}1\{Z<0\}$ 或 $Z^{2}1\{Z>0\}$），内点均 →0。因此三者选哪个算统计量都可以（考试按题目要求）。
+**渐近等价定理（定理 6.3.1）**：对任意 $\theta\in\lbrack a,b\rbrack$， $T\_{LR}-T\_W\to\_P 0$， $T\_W-T\_S\to\_P 0$；边界极限相同（ $Z^{2}1\{Z<0\}$ 或 $Z^{2}1\{Z>0\}$），内点均 →0。因此三者选哪个算统计量都可以（考试按题目要求）。
 
 ### 4.3 答题模板（区间原假设）
 
@@ -439,7 +439,7 @@ $$c_\alpha = z_{1-\alpha}^{2} ,$$
 ## 6. 自测清单
 
 1. 推导 Bernoulli、Poisson、Exp、Beta(θ,1) 的 MLE 与 Fisher 信息。
-2. 证明 score 的均值为 0、 $I=E[s^{2}]=-E[\partial^{2}\log f]$。
+2. 证明 score 的均值为 0、 $I=E\lbrack s^{2}\rbrack =-E\lbrack \partial^{2}\log f\rbrack$。
 3. 证明一维 CRLB；说明等号条件。
 4. 用 Taylor+CLT+Slutsky 证明 MLE 渐近正态（写出每一步极限）。
 5. 正态 (μ,v) 求信息矩阵、逆、矩阵 CRLB，比较 $S^{2}$ 与 MLE ${\hat{v}}$。

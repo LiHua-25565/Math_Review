@@ -26,8 +26,8 @@
 
 ## 1. 估计量的评价准则
 
-- **无偏**： $E\_\theta[Y]=\theta$（ $Y=u(X\_1,\ldots,X\_n)$）。
-- **均方误差**： $MSE\_\theta(Y)=E\_\theta[(Y-\theta)^{2}] = \operatorname{Var}\_\theta(Y) + [Bias\_\theta(Y)]^{2}$， $Bias=E\_\theta Y-\theta$。
+- **无偏**： $E\_\theta\lbrack Y\rbrack =\theta$（ $Y=u(X\_1,\ldots,X\_n)$）。
+- **均方误差**： $MSE\_\theta(Y)=E\_\theta\lbrack (Y-\theta)^{2}\rbrack  = \operatorname{Var}\_\theta(Y) + \lbrack Bias\_\theta(Y)\rbrack ^{2}$， $Bias=E\_\theta Y-\theta$。
   - 无偏时 MSE=Var，故“无偏 + 方差最小”是常见最优准则。
 - **UMVUE（一致最小方差无偏估计）**：`Y*` 无偏，且对所有 $\theta, \text{所有无偏} Y$ 有 $\operatorname{Var}\_\theta(Y\ast )\le\operatorname{Var}\_\theta(Y)$。
   - 达到 CRLB 的无偏估计必为 UMVUE；反之 UMVUE 未必达到 CRLB。
@@ -73,7 +73,7 @@ $$L_\theta(x) / g( U(x) ; \theta ) \text{与} \theta \text{无关，}$$
 | $Poisson(\lambda)$ | $\sum X\_i$ | $e^{-n\lambda} \lambda^{\sum x}/\prod x\_i!$ |
 | $Exp(rate \lambda)$ | $\sum X\_i$ | $\lambda^n e^{-\lambda\sum x}$ |
 | $N(\mu,\sigma^{2})$，σ² 已知 | ${\bar{X}}$（或 $\sum X\_i$） | $\exp(-(n(\mu-{\bar{x}})^{2}+\sum(x\_i-{\bar{x}})^{2})/(2\sigma^{2}))$ |
-| $N(\mu,\sigma^{2})$，μ、σ² 未知 | $({\bar{X}}, \sum X\_i^{2})$（等价 $({\bar{X}}, S^{2})$） | $(\sigma^{2})^{-n/2}\exp(-[\sum x\_i^{2}-2\mu\sum x\_i+n\mu^{2}]/(2\sigma^{2}))$ |
+| $N(\mu,\sigma^{2})$，μ、σ² 未知 | $({\bar{X}}, \sum X\_i^{2})$（等价 $({\bar{X}}, S^{2})$） | $(\sigma^{2})^{-n/2}\exp(-\lbrack \sum x\_i^{2}-2\mu\sum x\_i+n\mu^{2}\rbrack /(2\sigma^{2}))$ |
 | $U(0,\theta)$ | $X\_{n}=\max X\_i$ | $L=\theta^{-n}\cdot1\{0\le X\_{1}, X\_{n}\le\theta\}$，示性函数含 θ 与 $X\_{n}$ |
 | $U(\theta,\theta+1)$（平移） | $X\_{1}$（或 $X\_{n}$） | 需示性函数范围 |
 | $U(\theta\_1,\theta\_2)$ | $(X\_{1},X\_{n})$ | 区间由两端决定 |
@@ -94,15 +94,15 @@ $$f_\theta(x) = h(x)\cdot\exp( \sum_{j=1}^k \eta_j(\theta) T_j(x) - A(\theta) ) 
 
 ## 3. Rao–Blackwell 定理（定理 7.3.1）
 
-**定理**：`U` 是 θ 的充分统计量，`Y` 是 θ 的无偏估计且 $E\_\theta[Y^{2}]<\infty$。令
+**定理**：`U` 是 θ 的充分统计量，`Y` 是 θ 的无偏估计且 $E\_\theta\lbrack Y^{2}\rbrack <\infty$。令
 
-$$\phi(U) = E_\theta[Y | U] .$$
+$$\phi(U) = E_\theta\lbrack Y | U\rbrack  .$$
 
 
 则：
 
 1. $\phi(U)$ 是统计量（条件期望不依赖 θ，因 U 充分）；
-2. $E\_\theta[\phi(U)] = E\_\theta[Y] = \theta$（无偏，全期望公式）；
+2. $E\_\theta\lbrack \phi(U)\rbrack  = E\_\theta\lbrack Y\rbrack  = \theta$（无偏，全期望公式）；
 3. $\operatorname{Var}\_\theta(\phi(U)) \le \operatorname{Var}\_\theta(Y)$，且除非 `Y` 几乎必然是 U 的函数，一般严格小。
 
 **证明**：
@@ -110,22 +110,22 @@ $$\phi(U) = E_\theta[Y | U] .$$
 - 全方差公式：
 
 $$\begin{gathered}
-\operatorname{Var}(Y) = E[ \operatorname{Var}(Y|U) ] + \operatorname{Var}( E[Y|U] ) \\
-= E[ \operatorname{Var}(Y|U) ] + \operatorname{Var}( \phi(U) )
+\operatorname{Var}(Y) = E\lbrack  \operatorname{Var}(Y|U) \rbrack  + \operatorname{Var}( E\lbrack Y|U\rbrack  ) \\
+= E\lbrack  \operatorname{Var}(Y|U) \rbrack  + \operatorname{Var}( \phi(U) )
 \end{gathered}$$
 
 
-第一项 $E[\operatorname{Var}(Y|U)] \ge 0$，故 $\operatorname{Var}(\phi(U))\le\operatorname{Var}(Y)$；等号 ⇔ $\operatorname{Var}(Y|U)=0$ a.s. ⇔ Y 是 U 的确定性函数。
+第一项 $E\lbrack \operatorname{Var}(Y|U)\rbrack  \ge 0$，故 $\operatorname{Var}(\phi(U))\le\operatorname{Var}(Y)$；等号 ⇔ $\operatorname{Var}(Y|U)=0$ a.s. ⇔ Y 是 U 的确定性函数。
 
 **用法**：给定一个粗糙的无偏估计 Y，对充分统计量条件化即可降方差。例：
 
 - $X\_1$ 是 `Bernoulli(p)` 的无偏估计（ $E X\_1=p$）；对 $U=\sum X\_i$ 条件化：
 
-$$E[X_1 | U=u] = u/n \Rightarrow \phi(U)=U/n={\bar{X}} .$$
+$$E\lbrack X_1 | U=u\rbrack  = u/n \Rightarrow \phi(U)=U/n={\bar{X}} .$$
 
 
 所以 ${\bar{X}}$ 比单个 $X\_1$ 方差小（ $p(1-p)/n$ vs $p(1-p)$）。
-- 指数 $Exp(\theta)$： $X\_1$ 无偏； $E[X\_1|\sum X]=(\sum X)/n={\bar{X}}$。
+- 指数 $Exp(\theta)$： $X\_1$ 无偏； $E\lbrack X\_1|\sum X\rbrack =(\sum X)/n={\bar{X}}$。
 
 **重要推论（定理 7.3.2）**：充分统计量的函数足以承载 MLE：若 `U` 充分，MLE ${\hat{\theta}}$（存在且唯一时）是 `U` 的函数（因为似然中只 $k\_1(U;\theta)$ 依赖 θ）。
 
@@ -137,7 +137,7 @@ $$E[X_1 | U=u] = u/n \Rightarrow \phi(U)=U/n={\bar{X}} .$$
 
 统计量 `U`（分布族 $\{P\_\theta\}$）称**完备**：对任意不依赖 θ 的（可测）函数 `h`，只要 $E\_\theta|h(U)|<\infty$ 对 θ 成立，且
 
-$$E_\theta[ h(U) ] = 0 \quad \forall\theta ,$$
+$$E_\theta\lbrack  h(U) \rbrack  = 0 \quad \forall\theta ,$$
 
 
 就有 $P\_\theta( h(U)=0 )=1, \forall\theta$。
@@ -155,7 +155,7 @@ $$\sum_{u=0}^n h(u) C(n,u) \theta^u (1-\theta)^{n-u}=0 .$$
 
 除以 $(1-\theta)^n$，令 $t=\theta/(1-\theta)\in(0,\infty)$：
 
-$$\sum_{u=0}^n [h(u)C(n,u)] t^u=0, \forall t>0 .$$
+$$\sum_{u=0}^n \lbrack h(u)C(n,u)\rbrack  t^u=0, \forall t>0 .$$
 
 
 关于 t 的多项式恒为 0 ⇒ 各系数 $h(u)C(n,u)=0$ ⇒ $h(u)=0$（u=0,…,n）。
@@ -168,12 +168,12 @@ $$\sum_{u=0}^n [h(u)C(n,u)] t^u=0, \forall t>0 .$$
 
 **反例/辨析（非完备统计量）**：
 
-- 取 $X\_1,X\_2\sim N(\theta,1)$ i.i.d.，统计量 $T=X\_1-X\_2\sim N(0,2)$，其分布与 θ 无关；令 $h(t)=t$，则 $E\_\theta[h(T)]=0$ 对一切 θ 成立，但 $h(T)=T\ne0$ a.e.，故 `T` 的分布族**不完备**（注意：`T` 也不是充分统计量）。
+- 取 $X\_1,X\_2\sim N(\theta,1)$ i.i.d.，统计量 $T=X\_1-X\_2\sim N(0,2)$，其分布与 θ 无关；令 $h(t)=t$，则 $E\_\theta\lbrack h(T)\rbrack =0$ 对一切 θ 成立，但 $h(T)=T\ne0$ a.e.，故 `T` 的分布族**不完备**（注意：`T` 也不是充分统计量）。
 - $U(0,\theta)$ 的分布族本身完备：若 $\int\_0^\theta h(x)dx=0 \forall\theta$，对 θ 求导得 $h=0$ a.e.。所以 $X\_{n}$ 完备； $X\_1$ 也完备但不充分，不能单靠它给出 UMVUE。
 
 ### 4.3 完备性 + 无偏 ⇒ 唯一（命题 7.4.1）
 
-若 `U` 完备， $\phi(U)$, $\psi(U)$ 都无偏（ $E\_\theta \phi(U)=E\_\theta \psi(U)=\theta$），则 $E\_\theta[\phi-\psi]=0 \forall\theta$ ⇒ $\phi(U)=\psi(U)$ a.s. 所以**完备统计量的无偏函数唯一**（不要求 U 充分）。
+若 `U` 完备， $\phi(U)$, $\psi(U)$ 都无偏（ $E\_\theta \phi(U)=E\_\theta \psi(U)=\theta$），则 $E\_\theta\lbrack \phi-\psi\rbrack =0 \forall\theta$ ⇒ $\phi(U)=\psi(U)$ a.s. 所以**完备统计量的无偏函数唯一**（不要求 U 充分）。
 
 ---
 
@@ -183,9 +183,9 @@ $$\sum_{u=0}^n [h(u)C(n,u)] t^u=0, \forall t>0 .$$
 
 **证明**：设 `Y` 是任意无偏估计（二阶矩有限）。
 
-1. 由 Rao–Blackwell， $E[Y|U]$ 无偏且 $\operatorname{Var}(E[Y|U])\le\operatorname{Var}(Y)$；
-2. $E[Y|U]$ 与 $\phi(U)$ 都是 U 的无偏函数，故 $E\_\theta[E[Y|U]-\phi(U)]=0 \forall\theta$；
-3. 由 U 完备性， $E[Y|U]-\phi(U)=0$ a.s. ⇒ $E[Y|U]=\phi(U)$ a.s.；
+1. 由 Rao–Blackwell， $E\lbrack Y|U\rbrack$ 无偏且 $\operatorname{Var}(E\lbrack Y|U\rbrack )\le\operatorname{Var}(Y)$；
+2. $E\lbrack Y|U\rbrack$ 与 $\phi(U)$ 都是 U 的无偏函数，故 $E\_\theta\lbrack E\lbrack Y|U\rbrack -\phi(U)\rbrack =0 \forall\theta$；
+3. 由 U 完备性， $E\lbrack Y|U\rbrack -\phi(U)=0$ a.s. ⇒ $E\lbrack Y|U\rbrack =\phi(U)$ a.s.；
 4. 故 $\operatorname{Var}(\phi(U))\le\operatorname{Var}(Y)$ 对所有无偏 Y 成立；且若另一个 UMVUE，由唯一性也 p=φ。
 
 **掌握要求**：会“找完备充分统计量 → 构造其无偏函数”。两个高频模型：
@@ -199,18 +199,18 @@ $$\int_0^\theta h(y)\cdot n y^{n-1}/\theta^n dy=0 \quad \Rightarrow \quad \int_0
 
 
 对 θ 求导 ⇒ $h(\theta)\theta^{n-1}=0$ a.e. ⇒ h=0。
-- 构造无偏函数： $E[X\_{n}]=n\theta/(n+1)$，所以
+- 构造无偏函数： $E\lbrack X\_{n}\rbrack =n\theta/(n+1)$，所以
 
 $$\phi(X_{n}) = (n+1)/n \cdot X_{n} \quad \text{无偏} \Rightarrow UMVUE .$$
 
 
 - 方差： $\operatorname{Var}(X\_{n})= n\theta^{2}/((n+1)^{2}(n+2))$， $\operatorname{Var}(\phi)=\theta^{2}/(n(n+2))$。
-- 比较： $2X\_1$ 无偏，方差 $4\operatorname{Var}(X\_1)=4\cdot\theta^{2}/12=\theta^{2}/3$；大于 $\theta^{2}/[n(n+2)]$（n≥2 时）；RB 会把 $2X\_1$ 变为 UMVUE（计算 $E[2X\_1|X\_{n}]$ 得 $(n+1)X\_{n}/n$）。
+- 比较： $2X\_1$ 无偏，方差 $4\operatorname{Var}(X\_1)=4\cdot\theta^{2}/12=\theta^{2}/3$；大于 $\theta^{2}/\lbrack n(n+2)\rbrack$（n≥2 时）；RB 会把 $2X\_1$ 变为 UMVUE（计算 $E\lbrack 2X\_1|X\_{n}\rbrack$ 得 $(n+1)X\_{n}/n$）。
 
 ### 5.2 指数分布（率 λ 或均值 θ）
 
 - $X\_i\sim Exp(rate \lambda)$： $U=\sum X\_i$ 充分； $U\sim Gamma(n,\lambda)$， $E U=n/\lambda$。
-  - 无偏： $\phi(U)=(n-1)/U$ 因为 $E[1/U] = \lambda/(n-1)$（ $U\sim Gamma(n,\lambda)$, $E[U^{-1}]=\lambda/(n-1)$）；
+  - 无偏： $\phi(U)=(n-1)/U$ 因为 $E\lbrack 1/U\rbrack  = \lambda/(n-1)$（ $U\sim Gamma(n,\lambda)$, $E\lbrack U^{-1}\rbrack =\lambda/(n-1)$）；
   - `U` 完备（Gamma 族完备）⇒ $(n-1)/\sum X\_i$ 是 UMVUE。
   - 注意 MLE 是 $n/\sum X\_i$（有偏）；UMVUE 与 MLE 不同。
 - 均值参数 θ（密度 $(1/\theta)e^{-x/\theta}$）： ${\bar{X}}$ 无偏（且是充分完备统计量的函数）⇒ ${\bar{X}}$ 是 UMVUE；MLE 也是 ${\bar{X}}$。
@@ -248,7 +248,7 @@ $$\phi(X_{n}) = (n+1)/n \cdot X_{n} \quad \text{无偏} \Rightarrow UMVUE .$$
 1. 用因子分解定理证明 $Poisson(\lambda)$ 的 $\Sigma X\_i$ 充分；并说明其完备性。
 2. 设 $X\_1,\ldots,X\_n \sim \quad U(0,\theta)$，求 $\theta$ 的 UMVUE 及方差；验证 $X\_{n}$ 完备。
 3. 设 $X\_i\sim Exp(rate \lambda)$，求 $\lambda$ 的 MLE、UMVUE；比较。
-4. 用 Rao–Blackwell 把 $2X\_1$ 改进为 $U(0,\theta)$ 的 UMVUE（计算 $E[2X\_1|X\_{n}]$）。
+4. 用 Rao–Blackwell 把 $2X\_1$ 改进为 $U(0,\theta)$ 的 UMVUE（计算 $E\lbrack 2X\_1|X\_{n}\rbrack$）。
 5. 判断 $T=X\_1-X\_2$（ $X\_i\sim N(\theta,1)$ 独立）是否完备统计量？说明。
 6. 正态 $N(\mu,\sigma^{2})$ 双参数：写充分统计量、UMVUE of $\sigma^{2}$；为什么 MLE 不是无偏。
 7. 证明：若 `U` 完备，则 `U` 的无偏函数（若存在）唯一。
@@ -256,11 +256,11 @@ $$\phi(X_{n}) = (n+1)/n \cdot X_{n} \quad \text{无偏} \Rightarrow UMVUE .$$
 **答案要点**：
 
 1. $L=\prod e^{-\lambda}\lambda^{x\_i}/x\_i! = e^{-n\lambda}\lambda^{\Sigma x\_i}/\prod x\_i!$，只通过 $\Sigma x\_i$ 依赖 θ；令 `h(U)` 满足 $E h(U)=0 \forall\lambda$，得幂级数恒等（乘 $e^{n\lambda}$）⇒ 系数全零 ⇒ h(u)=0；完备。
-2. 见 §5.1： $(n+1)X\_{n}/n$，方差 $\theta^{2}/[n(n+2)]$。
+2. 见 §5.1： $(n+1)X\_{n}/n$，方差 $\theta^{2}/\lbrack n(n+2)\rbrack$。
 3. MLE `n/U`，有偏（ $E n/U = n\lambda/(n-1)$）；UMVUE $(n-1)/U$（因 $E(1/U)=\lambda/(n-1)$）。
 4. 给定 $X\_{n}=m$ 时，最大值出现在哪一个位置是等可能的；其余 n−1 个观测条件独立同分布 `U(0,m)`（由对称性）。故
-   $E[X\_1 | X\_{n}=m] = (1/n)\cdot m + ((n-1)/n)\cdot(m/2) = (n+1)m/(2n)$，
-   从而 $E[2X\_1 | X\_{n}] = (n+1)X\_{n}/n$，即 $2X\_1$ 经条件化变为 $(n+1)X\_{n}/n$。
-5. `T~N(0,2)` 与 θ 无关； $E\_\theta[T]=0$ 但 T≠0，故分布族不完备。
+   $E\lbrack X\_1 | X\_{n}=m\rbrack  = (1/n)\cdot m + ((n-1)/n)\cdot(m/2) = (n+1)m/(2n)$，
+   从而 $E\lbrack 2X\_1 | X\_{n}\rbrack  = (n+1)X\_{n}/n$，即 $2X\_1$ 经条件化变为 $(n+1)X\_{n}/n$。
+5. `T~N(0,2)` 与 θ 无关； $E\_\theta\lbrack T\rbrack =0$ 但 T≠0，故分布族不完备。
 6. 充分 $({\bar{X}},\sum X\_i^{2})$ 或 $({\bar{X}},S^{2})$；无偏 $S^{2}=RSS/(n-1)$，完备充分（正态双参数指数族）⇒ UMVUE；MLE ${\hat{\sigma}}^{2}=RSS/n$， $E=(n-1)\sigma^{2}/n$，有偏。
 7. 见 §4.3。

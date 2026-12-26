@@ -34,7 +34,7 @@ $$2^{-n(H(X)+\epsilon)} \le p(x^n) \le 2^{-n(H(X)-\epsilon)} .$$
 
 **证明**：
 
-- 令 $Y\_i = -\log p(X\_i)$， $Y\_i$ i.i.d.， $E[Y\_i] = H(X)$。由弱大数定律：
+- 令 $Y\_i = -\log p(X\_i)$， $Y\_i$ i.i.d.， $E\lbrack Y\_i\rbrack  = H(X)$。由弱大数定律：
 
 $$-(1/n)\log p(X^n) = (1/n)\sum_{i=1}^n Y_i \quad \to_P \quad H(X) ,$$
 
@@ -66,7 +66,7 @@ $$|B| \ge (1-\delta-\epsilon)\cdot2^{n(H(X)-\epsilon)} .$$
 
 - **可达**：只对典型序列编码，需 $n(H+\epsilon)$ 比特；非典型序列直接报错（概率 ≤ ε）。
 - **逆命题**：任何可靠编码平均码长 $\ge n(H-\epsilon)$（否则高概率集大小不够）。
-- 数学表述： $\lim\_{n\to\infty} (1/n) E[L\_n] = H(X)$。
+- 数学表述： $\lim\_{n\to\infty} (1/n) E\lbrack L\_n\rbrack  = H(X)$。
 
 ### 1.6 典型集与“型”方法（了解，第 3 章习题可能涉及）
 
@@ -81,7 +81,7 @@ $$|B| \ge (1-\delta-\epsilon)\cdot2^{n(H(X)-\epsilon)} .$$
 $$(p(X_1,\ldots,X_n))^{1/n} \text{的极限。}$$
 
 
-解：取对数 $(1/n)\ln p(X^n) = (1/n)\sum \ln p(X\_i) \to E[\ln p(X)] = -h(X)$（弱大数定律，设 $E|\ln p(X)|<\infty$）。由连续映射定理：
+解：取对数 $(1/n)\ln p(X^n) = (1/n)\sum \ln p(X\_i) \to E\lbrack \ln p(X)\rbrack  = -h(X)$（弱大数定律，设 $E|\ln p(X)|<\infty$）。由连续映射定理：
 
 $$(p(X^n))^{1/n} \to e^{-h(X)} .$$
 
@@ -161,8 +161,8 @@ $$H(X_n|X_{n-1}) = \sum_i \mu_i H(P_{i\cdot}) .$$
 **例（两状态链）**：状态 `{0,1}`，转移矩阵
 
 $$\begin{gathered}
-P = [[1-\alpha, \alpha], \\
-[\beta, 1-\beta]]
+P = \lbrack \lbrack 1-\alpha, \alpha\rbrack , \\
+\lbrack \beta, 1-\beta\rbrack \rbrack 
 \end{gathered}$$
 
 
@@ -173,7 +173,7 @@ $$\mu = ( \beta/(\alpha+\beta), \alpha/(\alpha+\beta) ) .$$
 
 熵率
 
-$$H(X) = [\beta/(\alpha+\beta)]\cdot h_b(\alpha) + [\alpha/(\alpha+\beta)]\cdot h_b(\beta) .$$
+$$H(X) = \lbrack \beta/(\alpha+\beta)\rbrack \cdot h_b(\alpha) + \lbrack \alpha/(\alpha+\beta)\rbrack \cdot h_b(\beta) .$$
 
 
 若 α=β，则 μ 均匀， $H(X)=h\_b(\alpha)$。α=0 或 1（确定切换）给 0。
@@ -228,7 +228,7 @@ $$H(X) = h_b(p) .$$
 ### 3.1 编码的基本概念
 
 - 信源字母表 `A`，码字母表 `{0,1}`（一般 D 元同理）。
-- 码 $C: A \to \{0,1\}\ast $，`l(x)` 为码字长度；码字不要求等长。
+- 码 $C: A \to \{0,1\}\ast$，`l(x)` 为码字长度；码字不要求等长。
 - **唯一可译（UD）**：任意长串码字拼接能唯一恢复原符号串。
 - **前缀码（即时码）**：没有码字是另一个码字的前缀；解码时无需看后续即可输出。前缀码一定唯一可译。
 
@@ -302,7 +302,7 @@ $$H(p) \le L\ast  < H(p) + 1 ,$$
 
 **性质**：
 
-- Huffman 码是最优前缀码： $L(Huffman) = L\ast $。
+- Huffman 码是最优前缀码： $L(Huffman) = L\ast$。
 - 最优性证明思路（交换论证）：在某个最优树中，最深的叶子必为兄弟（可调整使然）；且概率最小的两个符号可取作这 deepest 的一对兄弟。把它们缩并成概率和，对 m−1 个符号归纳。
 - 码长满足 $L\ast  < H+1$；Huffman 的平均码长可能等于 `H`（二进分布）也可能大于 `H`。
 - 注意：Huffman 树的形状不唯一（合并次序、0/1 分配可不同），但最小平均码长唯一。
@@ -310,9 +310,9 @@ $$H(p) \le L\ast  < H(p) + 1 ,$$
 **例 1（二元 Huffman 计算）**： $p = (0.4, 0.2, 0.2, 0.1, 0.1)$。
 
 $$\begin{gathered}
-\text{合并} 0.1+0.1=0.2 \to \text{概率} [0.4, 0.2, 0.2, 0.2] \\
-\text{合并} 0.2+0.2=0.4 \to [0.4, 0.4, 0.2] \\
-\text{合并} 0.2+0.4=0.6 \to [0.4, 0.6] \\
+\text{合并} 0.1+0.1=0.2 \to \text{概率} \lbrack 0.4, 0.2, 0.2, 0.2\rbrack  \\
+\text{合并} 0.2+0.2=0.4 \to \lbrack 0.4, 0.4, 0.2\rbrack  \\
+\text{合并} 0.2+0.4=0.6 \to \lbrack 0.4, 0.6\rbrack  \\
 \text{合并} 0.4+0.6=1
 \end{gathered}$$
 
@@ -349,7 +349,7 @@ $$L = (28\times6 + 72\times7)/100 = (168+504)/100 = 6.72 \,\text{bit} ,$$
 
 - **Shannon 码**： $l\_i = ⌈\log(1/p\_i)⌉$ 可达 $L<H+1$。
 - **Shannon–Fano–Elias 码**：取累积概率区间中点 $F\_i = \sum\_{j<i} p\_j + p\_i/2$ 的二进制展开前 $l\_i=⌈\log(1/p\_i)⌉+1$ 位；可证明 $L < H+2$；它是算术编码的“单符号版”。
-- **算术编码**：把整个消息 $x^n$ 映射到累积概率区间 $[F(x^n), F(x^n)+p(x^n))$ 中的二进制小数；用约 $⌈-\log p(x^n)⌉+2$ 位表示；对长块达到 `H(X)` 附近，是块编码的实用实现。
+- **算术编码**：把整个消息 $x^n$ 映射到累积概率区间 $\lbrack F(x^n), F(x^n)+p(x^n))$ 中的二进制小数；用约 $⌈-\log p(x^n)⌉+2$ 位表示；对长块达到 `H(X)` 附近，是块编码的实用实现。
 - **Lempel–Ziv（LZ）**：基于重复片段的字典压缩（LZ77/LZ78），对平稳信源渐近最优；了解思想即可。
 
 ### 3.7 块编码与信源编码定理

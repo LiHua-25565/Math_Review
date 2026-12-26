@@ -37,11 +37,11 @@ $$\begin{gathered}
 \end{gathered}$$
 
 
-- 后验均值： $E[\theta|x]=(\alpha+s)/(\alpha+\beta+n)$ = 先验均值 $\alpha/(\alpha+\beta)$ 与样本比例 `s/n` 的加权平均（权重 $(\alpha+\beta)$ 与 n）。
+- 后验均值： $E\lbrack \theta|x\rbrack =(\alpha+s)/(\alpha+\beta+n)$ = 先验均值 $\alpha/(\alpha+\beta)$ 与样本比例 `s/n` 的加权平均（权重 $(\alpha+\beta)$ 与 n）。
 - MAP：当 $\alpha>1,\beta>1$ 时 $(\alpha+s-1)/(\alpha+\beta+n-2)$。
 - 后验预测（下一次成功）：
 
-$$P(X_{\mathrm{new}}=1|x)=E[\theta|x]=(\alpha+s)/(\alpha+\beta+n) .$$
+$$P(X_{\mathrm{new}}=1|x)=E\lbrack \theta|x\rbrack =(\alpha+s)/(\alpha+\beta+n) .$$
 
 
 （更一般：给出 `x` 与 $\theta$ 时 $X\_{\mathrm{new}} \perp x$，故预测概率是后验均值；Beta-Binomial 预测分布。）
@@ -67,7 +67,7 @@ $$\begin{gathered}
 $$P(X_{\mathrm{new}}=k|x)=\int e^{-\lambda}\lambda^k/k! \cdot \pi(\lambda|x)d\lambda$$
 
 
-为负二项（Gamma–Poisson 混合）；预测均值 $E[X\_{\mathrm{new}}|x]=E[\lambda|x]=(\alpha+s)/(\beta+n)$。
+为负二项（Gamma–Poisson 混合）；预测均值 $E\lbrack X\_{\mathrm{new}}|x\rbrack =E\lbrack \lambda|x\rbrack =(\alpha+s)/(\beta+n)$。
 
 ### (3) Normal–Normal（方差已知）
 
@@ -85,7 +85,7 @@ w_n = w_0 + w_x = 1/\tau_0^{2} + n/\sigma^{2} , \\
 等价地：
 
 $$\begin{gathered}
-\mu_n = [ (n/\sigma^{2}){\bar{x}} + (1/\tau_0^{2})\mu_0 ] / [ n/\sigma^{2} + 1/\tau_0^{2} ] , \\
+\mu_n = \lbrack  (n/\sigma^{2}){\bar{x}} + (1/\tau_0^{2})\mu_0 \rbrack  / \lbrack  n/\sigma^{2} + 1/\tau_0^{2} \rbrack  , \\
 1/\tau_n^{2} = n/\sigma^{2} + 1/\tau_0^{2} .
 \end{gathered}$$
 
@@ -99,8 +99,8 @@ $$\begin{gathered}
 
 | 损失 $\ell(\theta,a)$ | 最优估计（最小后验风险） | 推导要点 |
 |---|---|---|
-| 平方损失 $(\theta-a)^{2}$ | **后验均值** $E[\theta\vert x]$ | $E[(\theta-a)^{2}\vert x]=\operatorname{Var}+ (a-E\theta)^{2}$，对 a 最小 |
-| 绝对损失 $\vert \theta-a\vert $ | **后验中位数** | 对 a 求次导 / 分位数；任何中位数 |
+| 平方损失 $(\theta-a)^{2}$ | **后验均值** $E\lbrack \theta\vert x\rbrack$ | $E\lbrack (\theta-a)^{2}\vert x\rbrack =\operatorname{Var}+ (a-E\theta)^{2}$，对 a 最小 |
+| 绝对损失 $\vert \theta-a\vert$ | **后验中位数** | 对 a 求次导 / 分位数；任何中位数 |
 | 0–1 损失 $1\{\vert \theta-a\vert >\epsilon\}$（ε→0） | **MAP**（后验密度的众数） | 最小化错误概率⇔最大化后验密度 |
 | 离散 0–1 损失 | **最大后验（MAP）** $argmax P(\Theta=t\_j\vert x)$ | 同上 |
 
@@ -160,7 +160,7 @@ K\ge0, \quad \int K(u)du=1, \quad \int uK(u)du=0\text{（对称）}, \\
 当 $h\to0$， $nh\to\infty$，f 充分光滑：
 
 $$\begin{gathered}
-E[{\hat{f}}_h(x)] = f(x) + (h^{2}/2)\cdot\mu_2(K)\cdot f''(x) + o(h^{2}) , \\
+E\lbrack {\hat{f}}_h(x)\rbrack  = f(x) + (h^{2}/2)\cdot\mu_2(K)\cdot f''(x) + o(h^{2}) , \\
 Bias({\hat{f}}_h(x)) \approx (h^{2}/2)\cdot\mu_2(K)\cdot f''(x) ,
 \end{gathered}$$
 
@@ -171,13 +171,13 @@ $$\operatorname{Var}({\hat{f}}_h(x)) \approx f(x)\cdot R(K)/(n h) .$$
 
 $$\begin{gathered}
 MSE(x) = Bias^{2} + \operatorname{Var} \\
-\approx (\mu_2(K)^{2} [f''(x)]^{2} / 4)\cdot h^{4} + f(x)R(K)/(n h) .
+\approx (\mu_2(K)^{2} \lbrack f''(x)\rbrack ^{2} / 4)\cdot h^{4} + f(x)R(K)/(n h) .
 \end{gathered}$$
 
 
 **最优点态窗宽**（对 x 或积分 AMSE）：
 
-$$h_{\mathrm{opt}}(x) = \{ f(x)R(K) / ( \mu_2(K)^{2} [f''(x)]^{2} ) \}^{1/5} \cdot n^{-1/5} ,$$
+$$h_{\mathrm{opt}}(x) = \{ f(x)R(K) / ( \mu_2(K)^{2} \lbrack f''(x)\rbrack ^{2} ) \}^{1/5} \cdot n^{-1/5} ,$$
 
 
 即量级
@@ -187,16 +187,16 @@ $$h_{\mathrm{opt}} \asymp n^{-1/5} .$$
 
 - 直观：`h` 小 → 偏差小、方差大（毛刺）；`h` 大 → 方差小、偏差大（过平滑）；牺牲偏差/方差以最小化 MSE 的平衡给出 $n^{-1/5}$。
 - 若 f″=0（如均匀密度内部）或 f″ 变号，局部最优常数变化；实际用 CV 选 h。
-- **逐点均方相合（定理 1.1）**：K 满足条件、f 在 x 有界连续、 $h\_n\to0$、 $n h\_n\to\infty$ ⇒ $E[({\hat{f}}\_{h\_n}(x)-f(x))^{2}]\to0$，从而依概率收敛。
+- **逐点均方相合（定理 1.1）**：K 满足条件、f 在 x 有界连续、 $h\_n\to0$、 $n h\_n\to\infty$ ⇒ $E\lbrack ({\hat{f}}\_{h\_n}(x)-f(x))^{2}\rbrack \to0$，从而依概率收敛。
 
 ## 7. Nadaraya–Watson 核回归
 
-模型 $Y\_i=m(X\_i)+\epsilon\_i$， $m(x)=E[Y|X=x]$（不假定线性）；`g` 为 X 的密度， $\sigma^{2}(x)=\operatorname{Var}(Y|X=x)$。
+模型 $Y\_i=m(X\_i)+\epsilon\_i$， $m(x)=E\lbrack Y|X=x\rbrack$（不假定线性）；`g` 为 X 的密度， $\sigma^{2}(x)=\operatorname{Var}(Y|X=x)$。
 
 估计：
 
 $$\begin{gathered}
-{\hat{m}}_h(x) = [ \sum_i K((x-X_i)/h) Y_i ] / [ \sum_i K((x-X_i)/h) ] \\
+{\hat{m}}_h(x) = \lbrack  \sum_i K((x-X_i)/h) Y_i \rbrack  / \lbrack  \sum_i K((x-X_i)/h) \rbrack  \\
 = \sum_i w_i(x) Y_i , \quad w_i(x)=K((x-X_i)/h)/\sum_{\mathrm{jK}}((x-X_j)/h) ,
 \end{gathered}$$
 
@@ -206,7 +206,7 @@ $$\begin{gathered}
 **偏差/方差**（内点，f 充分光滑）：
 
 $$\begin{gathered}
-Bias({\hat{m}}_h(x)) \approx (h^{2}/2)\mu_2(K)\cdot[ m''(x) + 2 m'(x) g'(x)/g(x) ] , \\
+Bias({\hat{m}}_h(x)) \approx (h^{2}/2)\mu_2(K)\cdot\lbrack  m''(x) + 2 m'(x) g'(x)/g(x) \rbrack  , \\
 \operatorname{Var}({\hat{m}}_h(x)) \approx \sigma^{2}(x)\cdot R(K) / (n h g(x)) , \\
 MSE \approx A h^{4} + B/(n h) \quad \Rightarrow \quad h_{\mathrm{opt}} \asymp n^{-1/5} .
 \end{gathered}$$
@@ -227,16 +227,16 @@ $$CV_f(h) = \int {\hat{f}}_h^{2}(x) dx - (2/n) \sum_{i=1}^n {\hat{f}}_{-i,h}(X_i
 **命题 4.1**：
 
 $$\begin{gathered}
-E[CV_f(h)] = MISE(h) - \int f^{2}(x)dx , \\
+E\lbrack CV_f(h)\rbrack  = MISE(h) - \int f^{2}(x)dx , \\
 \text{其中} MISE(h)=E\int({\hat{f}}_h(x)-f(x))^{2}dx .
 \end{gathered}$$
 
 
-（证明：展开 $MISE(h)=E\int{\hat{f}}\_h^{2} - 2E\int{\hat{f}}\_h f + \int f^{2}$。对每个 i， $E[{\hat{f}}\_{-i,h}(X\_i)] = E\int{\hat{f}}\_h(x)f(x)dx$（留一估计与 $X\_i$ 独立，用两独立样本的期望核实），故 $E[CV\_f(h)] = E\int{\hat{f}}\_h^{2} - 2E\int{\hat{f}}\_h f = MISE(h) - \int f^{2}$；即 `E[CV]` 与 MISE 只差与 h 无关的常数，最小化位置相同。）
+（证明：展开 $MISE(h)=E\int{\hat{f}}\_h^{2} - 2E\int{\hat{f}}\_h f + \int f^{2}$。对每个 i， $E\lbrack {\hat{f}}\_{-i,h}(X\_i)\rbrack  = E\int{\hat{f}}\_h(x)f(x)dx$（留一估计与 $X\_i$ 独立，用两独立样本的期望核实），故 $E\lbrack CV\_f(h)\rbrack  = E\int{\hat{f}}\_h^{2} - 2E\int{\hat{f}}\_h f = MISE(h) - \int f^{2}$；即 `E[CV]` 与 MISE 只差与 h 无关的常数，最小化位置相同。）
 
 ### 8.2 回归 CV
 
-$$CV_m(h) = (1/n) \sum_{i=1}^n [ Y_i - {\hat{m}}_{-i,h}(X_i) ]^{2} .$$
+$$CV_m(h) = (1/n) \sum_{i=1}^n \lbrack  Y_i - {\hat{m}}_{-i,h}(X_i) \rbrack ^{2} .$$
 
 
 - 必须把 $(X\_i,Y\_i)$ 整对删掉（若只删 $Y\_i$ 不删 $X\_i$，仍用 $X\_i$ 的核权重，会有信息泄漏、偏乐观）。
@@ -290,7 +290,7 @@ $${\hat{\beta}} = S_{\mathrm{xy}}/S_{\mathrm{xx}} , \quad {\hat{\alpha}} = {\bar
 - ${\hat{\beta}} \sim \quad N(\beta, \sigma^{2}/S\_{\mathrm{xx}})$， ${\hat{\alpha}} \sim \quad N(\alpha, \sigma^{2}(1/n + {\bar{x}}^{2}/S\_{\mathrm{xx}}))$；
 - ${\hat{\beta}}$ 与 `RSS` 独立（正态线性模型的正交分解）：
 
-$$RSS/\sigma^{2} \sim \quad \chi^{2}(n-2) \Rightarrow E[RSS]=(n-2)\sigma^{2} \Rightarrow E[s^{2}]=\sigma^{2} .$$
+$$RSS/\sigma^{2} \sim \quad \chi^{2}(n-2) \Rightarrow E\lbrack RSS\rbrack =(n-2)\sigma^{2} \Rightarrow E\lbrack s^{2}\rbrack =\sigma^{2} .$$
 
 
 - 斜率 t 统计量：
@@ -375,7 +375,7 @@ $$\ell''_n(t)=-2\sum p_i(t)(1-p_i(t)) < 0 .$$
 
 
 故 $\ell\_n$ 严格凹。又 $t\to-\infty$ 时 $p\_i(t)\to1$， $Z\_n\to n>0$； $t\to+\infty$ 时 $p\_i(t)\to0$， $Z\_n\to-n<0$。因 $Z\_n=\ell'\_n$ 严格递减， $Z\_n(t)=0$ 在 `R` 中有唯一根，即 MLE。
-（也可定位根在 $[\min x\_i, \max x\_i]$： $t=\min x\_i$ 时 $t\le x\_i$， $p\_i=F\_t(x\_i)\ge F\_t(t)=1/2 \Rightarrow Z\_n\ge0$； $t=\max x\_i$ 时 $p\_i\le1/2 \Rightarrow Z\_n\le0$。）
+（也可定位根在 $\lbrack \min x\_i, \max x\_i\rbrack$： $t=\min x\_i$ 时 $t\le x\_i$， $p\_i=F\_t(x\_i)\ge F\_t(t)=1/2 \Rightarrow Z\_n\ge0$； $t=\max x\_i$ 时 $p\_i\le1/2 \Rightarrow Z\_n\le0$。）
 - MLE ${\hat{\theta}}\_n$ 为 $Z\_n(t)=0$ 唯一根（在 [min $x\_i$, max $x\_i$]）；严格凹保证全局最大。
 - 等价方程： $\Sigma e^{\theta-x\_i}/(1+e^{\theta-x\_i}) = n/2$ 或 $\Sigma p\_i(\theta)=n/2$.
 
@@ -383,7 +383,7 @@ $$\ell''_n(t)=-2\sum p_i(t)(1-p_i(t)) < 0 .$$
 
 $$\begin{gathered}
 t_{k+1}=t_k - Z_n(t_k)/\ell''_n(t_k) \\
-= t_k + Z_n(t_k) / [2\sum p_i(t_k)(1-p_i(t_k))] .
+= t_k + Z_n(t_k) / \lbrack 2\sum p_i(t_k)(1-p_i(t_k))\rbrack  .
 \end{gathered}$$
 
 
@@ -401,7 +401,7 @@ s_\theta(x) = 1 - 2\cdot e^{-(x-\theta)}/(1+e^{-(x-\theta)}) \\
 
 - $U=F\_\theta(X)\sim Uniform(0,1)$（概率积分变换，因 F 连续严格增）；故
 
-$$I(\theta)=E[(2U-1)^{2}]=\int_0^1(2u-1)^{2}du = 1/3 .$$
+$$I(\theta)=E\lbrack (2U-1)^{2}\rbrack =\int_0^1(2u-1)^{2}du = 1/3 .$$
 
 
 （ $4/3-2+1=1/3$。）n 个样本 $I\_n=n/3$。
@@ -435,20 +435,20 @@ $$\sqrt{n}({\hat{\theta}}_n-\theta) \to_D N(0,3) , \quad {\hat{\theta}}_n \appro
 5. 可信区间与置信区间的本质区别。
 6. 写 KDE 偏差、方差、MSE 主项；求最优 h 阶；解释 h 过大过小。
 7. 写 NW 估计；与 KDE 的偏差/方差公式差在哪。
-8. 写密度 CV 与回归 CV 公式；证明 $E[CV\_f]=MISE-\int f^{2}$。
+8. 写密度 CV 与回归 CV 公式；证明 $E\lbrack CV\_f\rbrack =MISE-\int f^{2}$。
 9. 一元回归：给 $n=5, S\_{\mathrm{xx}}=10, {\hat{\beta}}=5.4, RSS=68.4$，求 $s^{2}$、 $SE({\hat{\beta}})$、t 检验、95% CI。
 10. 多元回归： ${\hat{\beta}}$ 分布、 $RSS/\sigma^{2}$ 分布；自由度 $n-p$。
 11. Logistic：求 score/Hessian、证明唯一 MLE；Fisher 信息 1/3；渐近分布；Newton 公式。
 
 ### 答案要点
 
-1. 后验 $Beta(\alpha+s,\beta+n-s)$；均值 $(\alpha+s)/(\alpha+\beta+n)$；MAP $(\alpha+s-1)/(\alpha+\beta+n-2)$（ $\alpha,\beta>1$）；预测 $E[\theta|x]=(\alpha+s)/(\alpha+\beta+n)$。
+1. 后验 $Beta(\alpha+s,\beta+n-s)$；均值 $(\alpha+s)/(\alpha+\beta+n)$；MAP $(\alpha+s-1)/(\alpha+\beta+n-2)$（ $\alpha,\beta>1$）；预测 $E\lbrack \theta|x\rbrack =(\alpha+s)/(\alpha+\beta+n)$。
 2. 后验 $Gamma(\alpha+s, rate \beta+n)$；均值 $(\alpha+s)/(\beta+n)$；预测均值相同。
 3. 精度： $w\_0=1/4$， $w\_x=9/4=2.25$， $w=2.5$， $\mu\_n=(0\cdot0.25+2\cdot2.25)/2.5=1.8$， $\tau\_n^{2}=0.4$。
 4. 均值/中位数/MAP；偏态时三者不同（右偏：MAP<中位数<均值 常见；左偏相反；无必然排序但通常）。
 5. 概率解释不同：置信区间是样本重复下的频率覆盖；可信区间是给定数据下的后验概率。
 6. $Bias=(h^{2}/2)\mu\_{2f}''$， $\operatorname{Var}=fR/(nh)$， $MSE\approx C h^{4}+D/(nh)$， $h\_{\mathrm{opt}}∝n^{-1/5}$；h 小方差大，h 大偏差大。
-7. ${\hat{m}}=\Sigma K Y/\Sigma K$；KDE 偏差 $(h^{2}/2)\mu\_{2f}''$；NW 偏差 $(h^{2}/2)\mu\_2[m''+2m'g'/g]$；NW 方差 $\sigma^{2}R/(nhg)$。
+7. ${\hat{m}}=\Sigma K Y/\Sigma K$；KDE 偏差 $(h^{2}/2)\mu\_{2f}''$；NW 偏差 $(h^{2}/2)\mu\_2\lbrack m''+2m'g'/g\rbrack$；NW 方差 $\sigma^{2}R/(nhg)$。
 8. 见 §8；代 `E[CV]` 展开得 $MISE-\int f^{2}$。
 9. $s^{2}=22.8, s\approx4.775, SE=1.510, t=3.576>3.182$ 拒绝；CI `(0.595,10.205)`。
 10. ${\hat{\beta}}\sim N\_p(\beta,\sigma^{2}(X^{T}X)^{-1})$； $RSS/\sigma^{2}\sim \chi^{2}(n-p)$；s²=RSS/(n−p)。
