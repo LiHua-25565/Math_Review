@@ -1,17 +1,20 @@
-# 仅同步笔记源码与 LaTeX 版成品 PDF，不上传教材/课件/图片等二进制资料
+# 仓库只公开成品：根目录 README（目录页）、目录 PDF、GitHub公式版 md、LaTeX版 PDF
+# 其余本地工作文件（源笔记、LaTeX 源码、构建脚本、NOTES.md、教材/课件等）一律不公开
 *
 !*/
-!*.md
-!*.tex
-!*.py
-!*.txt
-!*.bat
-!*.m
 !.gitignore
+!/README.md
+!/00_全部笔记目录.pdf
+!/GitHub公式版/**/*.md
+!/LaTeX版/**/*.pdf
 
-# 全部笔记目录及其链接的 30 份 LaTeX 版 PDF
-!00_全部笔记目录.pdf
-!LaTeX版/*/*.pdf
+# 本地工具与说明文件（维护用，不入库）
+/GitHub公式版/README.md
+/GitHub公式版/build_github_md.py
+/LaTeX版/README.md
+/LaTeX版/build_latex.py
+/LaTeX版/build_all.bat
+/NOTES.md
 
 # 内部配置与项目记忆
 .workbuddy/
