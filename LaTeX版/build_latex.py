@@ -10,7 +10,7 @@ from pathlib import Path
 
 OUT_ROOT = Path(__file__).resolve().parent
 ROOT = OUT_ROOT.parent
-EXCLUDE_DIRS = {".workbuddy", "LaTeX版", ".vscode", "程序作业7_参考代码"}
+EXCLUDE_DIRS = {".workbuddy", "LaTeX版", ".vscode", "程序作业7_参考代码", "GitHub公式版"}
 
 ESC = {
     "\\": r"\textbackslash{}",
