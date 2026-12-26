@@ -1,7 +1,7 @@
 # 数理统计精讲（一）：极大似然、Fisher 信息与似然检验
 
 > **对应课件**：`chapter6_mle_beamer_cs_revised.pdf`、`chapter6_4_multiparameter_short.pdf`、`chapter6_tests_interval_v10.pdf`。
-> **教材**：Hogg–McKean–Craig, *Introduction to Mathematical Statistics* (8e) 第 6 章。
+> **教材**：Hogg–McKean–Craig, \*Introduction to Mathematical Statistics\* (8e) 第 6 章。
 > **约定**： $\theta$ 可为向量； $f\_\theta(x)$ 为单个观测密度/概率； $\ell\_n(\theta)=\log\prod\_{i=1}^n f\_\theta(x\_i)$（自然对数）； $s\_\theta(x)=\partial\_\theta \log f\_\theta(x)$。
 
 ---

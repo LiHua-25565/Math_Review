@@ -201,7 +201,7 @@ $$\begin{gathered}
 \end{gathered}$$
 
 
-（若 θ̂_0(x)=∑K/ (nh)，则 ${\hat{m}}\_h = \sum K Y / \sum K$，注意归一化）。
+（若 θ̂\_0(x)=∑K/ (nh)，则 ${\hat{m}}\_h = \sum K Y / \sum K$，注意归一化）。
 
 **偏差/方差**（内点，f 充分光滑）：
 
