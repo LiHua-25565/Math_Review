@@ -101,7 +101,7 @@ $$\begin{gathered}
 |---|---|---|
 | 平方损失 $(\theta-a)^{2}$ | **后验均值** $E\lbrack \theta\vert x\rbrack$ | $E\lbrack (\theta-a)^{2}\vert x\rbrack =\operatorname{Var}+ (a-E\theta)^{2}$，对 a 最小 |
 | 绝对损失 $\vert \theta-a\vert$ | **后验中位数** | 对 a 求次导 / 分位数；任何中位数 |
-| 0–1 损失 $1\{\vert \theta-a\vert >\epsilon\}$（ε→0） | **MAP**（后验密度的众数） | 最小化错误概率⇔最大化后验密度 |
+| 0–1 损失 $1\lbrace \vert \theta-a\vert >\epsilon\rbrace$（ε→0） | **MAP**（后验密度的众数） | 最小化错误概率⇔最大化后验密度 |
 | 离散 0–1 损失 | **最大后验（MAP）** $argmax P(\Theta=t\_j\vert x)$ | 同上 |
 
 **注意**：连续情形 MAP 是“后验密度的最大值点”，不是后验均值；后验偏态时两者差异明显。

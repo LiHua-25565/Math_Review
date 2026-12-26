@@ -74,7 +74,7 @@ $$L_\theta(x) / g( U(x) ; \theta ) \text{与} \theta \text{无关，}$$
 | $Exp(rate \lambda)$ | $\sum X\_i$ | $\lambda^n e^{-\lambda\sum x}$ |
 | $N(\mu,\sigma^{2})$，σ² 已知 | ${\bar{X}}$（或 $\sum X\_i$） | $\exp(-(n(\mu-{\bar{x}})^{2}+\sum(x\_i-{\bar{x}})^{2})/(2\sigma^{2}))$ |
 | $N(\mu,\sigma^{2})$，μ、σ² 未知 | $({\bar{X}}, \sum X\_i^{2})$（等价 $({\bar{X}}, S^{2})$） | $(\sigma^{2})^{-n/2}\exp(-\lbrack \sum x\_i^{2}-2\mu\sum x\_i+n\mu^{2}\rbrack /(2\sigma^{2}))$ |
-| $U(0,\theta)$ | $X\_{n}=\max X\_i$ | $L=\theta^{-n}\cdot1\{0\le X\_{1}, X\_{n}\le\theta\}$，示性函数含 θ 与 $X\_{n}$ |
+| $U(0,\theta)$ | $X\_{n}=\max X\_i$ | $L=\theta^{-n}\cdot1\lbrace 0\le X\_{1}, X\_{n}\le\theta\rbrace$，示性函数含 θ 与 $X\_{n}$ |
 | $U(\theta,\theta+1)$（平移） | $X\_{1}$（或 $X\_{n}$） | 需示性函数范围 |
 | $U(\theta\_1,\theta\_2)$ | $(X\_{1},X\_{n})$ | 区间由两端决定 |
 | 指数族 $f\_\theta(x)=\exp(\sum\eta\_j(\theta)T\_j(x)-A(\theta)+B(x))$ | $(\sum T\_1(X\_i),\ldots,\sum T\_p(X\_i))$ | 指数族标准结论 |
@@ -135,7 +135,7 @@ $$E\lbrack X_1 | U=u\rbrack  = u/n \Rightarrow \phi(U)=U/n={\bar{X}} .$$
 
 ### 4.1 定义（定义 7.4.1）
 
-统计量 `U`（分布族 $\{P\_\theta\}$）称**完备**：对任意不依赖 θ 的（可测）函数 `h`，只要 $E\_\theta|h(U)|<\infty$ 对 θ 成立，且
+统计量 `U`（分布族 $\lbrace P\_\theta\rbrace$）称**完备**：对任意不依赖 θ 的（可测）函数 `h`，只要 $E\_\theta|h(U)|<\infty$ 对 θ 成立，且
 
 $$E_\theta\lbrack  h(U) \rbrack  = 0 \quad \forall\theta ,$$
 
@@ -192,7 +192,7 @@ $$\sum_{u=0}^n \lbrack h(u)C(n,u)\rbrack  t^u=0, \forall t>0 .$$
 
 ### 5.1 $U(0,\theta)$ 的 UMVUE
 
-- $X\_{n}=\max X\_i$ 充分（因子分解： $L=\theta^{-n}\cdot1\{0\le X\_{1}, X\_{n}\le\theta\}$）；
+- $X\_{n}=\max X\_i$ 充分（因子分解： $L=\theta^{-n}\cdot1\lbrace 0\le X\_{1}, X\_{n}\le\theta\rbrace$）；
 - $X\_{n}$ 完备：其密度 $f\_{X\_{n}}(y)=n y^{n-1}/\theta^n$， $0<y<\theta$。若函数 h 满足 $E\_\theta h(X\_{n})=0 \forall\theta$：
 
 $$\int_0^\theta h(y)\cdot n y^{n-1}/\theta^n dy=0 \quad \Rightarrow \quad \int_0^\theta h(y)y^{n-1}dy=0 \forall\theta$$

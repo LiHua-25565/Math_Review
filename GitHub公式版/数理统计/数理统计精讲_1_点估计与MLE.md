@@ -395,7 +395,7 @@ $$\to_D Z^{2}\cdot1\{Z>0\} .$$
 $${\bar{X}}_n \in (a,b) \text{以概率}\to1 \Rightarrow T_{LR}=T_W=T_S=0 \text{（依概率）}.$$
 
 
-**尾概率与临界值**：对 $T=Z^{2}1\{Z<0\}$，
+**尾概率与临界值**：对 $T=Z^{2}1\lbrace Z<0\rbrace$，
 
 $$P(T>c) = P(Z<-\sqrt{c}) = 1-\Phi(\sqrt{c}) .$$
 
@@ -411,13 +411,13 @@ $$c_\alpha = z_{1-\alpha}^{2} ,$$
 - 渐近等价形式（用标准化）： $\sqrt{n}({\bar{X}}-a)/a < -z\_{1-\alpha}$ 或 $\sqrt{n}({\bar{X}}-b)/b > z\_{1-\alpha}$。
 - **直观解释**：若真实 θ 在边界 a， ${\bar{X}}$ 有一半概率小于 a（有信号 $T>0$），一半概率落在区间内（ $T=0$），所以拒绝域只取 χ² 分布的“一半”尾部；用通常的 $\chi^{2}\_1$ 临界值会太保守/不准确。原假设为单点 θ=a 时则两侧都存在？单点原假设下 $({\hat{\theta}}-\theta)^{2}$ 两侧都计，极限 $Z^{2}\sim \chi^{2}\_1$，尾概率两边都算，所以临界 $\chi^{2}\_{1,\alpha}$（即 $z\_{1-\alpha/2}^{2}$）。对比记忆。
 
-**渐近等价定理（定理 6.3.1）**：对任意 $\theta\in\lbrack a,b\rbrack$， $T\_{LR}-T\_W\to\_P 0$， $T\_W-T\_S\to\_P 0$；边界极限相同（ $Z^{2}1\{Z<0\}$ 或 $Z^{2}1\{Z>0\}$），内点均 →0。因此三者选哪个算统计量都可以（考试按题目要求）。
+**渐近等价定理（定理 6.3.1）**：对任意 $\theta\in\lbrack a,b\rbrack$， $T\_{LR}-T\_W\to\_P 0$， $T\_W-T\_S\to\_P 0$；边界极限相同（ $Z^{2}1\lbrace Z<0\rbrace$ 或 $Z^{2}1\lbrace Z>0\rbrace$），内点均 →0。因此三者选哪个算统计量都可以（考试按题目要求）。
 
 ### 4.3 答题模板（区间原假设）
 
 1. 写无约束 MLE ${\hat{\theta}}$ 与约束 MLE ${\tilde{\theta}}$（投影/约束优化）。
 2. 写三个统计量公式（LR： $2(\ell({\hat{\theta}})-\ell({\tilde{\theta}}))$；Wald： $({\hat{\theta}}-{\tilde{\theta}})^{2}/se({\hat{\theta}})^{2}$；Score： $U\_n({\tilde{\theta}})^{2}/(nI({\tilde{\theta}}))$）。
-3. 分析边界：在 $\theta=a$/ $\theta=b$ 用 CLT+Taylor 得 $Z^{2}\cdot1\{\ldots\}$；求尾概率 $\alpha=1-\Phi(\sqrt{c})$；给出临界 $z\_{1-\alpha}^{2}$。
+3. 分析边界：在 $\theta=a$/ $\theta=b$ 用 CLT+Taylor 得 $Z^{2}\cdot1\lbrace \ldots\rbrace$；求尾概率 $\alpha=1-\Phi(\sqrt{c})$；给出临界 $z\_{1-\alpha}^{2}$。
 4. 结论：拒绝域、p 值、渐近等价。
 
 ---
@@ -443,6 +443,6 @@ $$c_\alpha = z_{1-\alpha}^{2} ,$$
 3. 证明一维 CRLB；说明等号条件。
 4. 用 Taylor+CLT+Slutsky 证明 MLE 渐近正态（写出每一步极限）。
 5. 正态 (μ,v) 求信息矩阵、逆、矩阵 CRLB，比较 $S^{2}$ 与 MLE ${\hat{v}}$。
-6. 写 Wald/Score/LR 三个区间检验统计量；证边界 $Z^{2}1\{Z<0\}$ 极限；求临界值。
+6. 写 Wald/Score/LR 三个区间检验统计量；证边界 $Z^{2}1\lbrace Z<0\rbrace$ 极限；求临界值。
 7. 做一次 Delta： ${\hat{p}}$ 的 logit 渐近分布； $g(p)=p(1-p)$ 的渐近分布。
 8. 判断：`T` 达到 CRLB 是否必为 UMVUE？反过来呢？
