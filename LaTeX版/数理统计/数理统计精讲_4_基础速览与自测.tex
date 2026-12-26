@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{数理统计精讲（四）：早期基础速览（抽样分布、区间、检验、模拟）}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应课件}：\texttt{概率6-1.pdf}、\texttt{概率6-2.pdf}、\texttt{4.1 notes}–\texttt{4.3 beamer}、\texttt{4.5-4.10.pdf}（及旧版概率 7 PPT 主题）。\\
+\textbf{定位}：这些内容多为期中前基础；期末若考，多是“套公式 + 一节步骤”的送分题。用本文件快速把公式与典型例捡起来。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 抽样分布}
+\subsection{1.1 统计量与样本矩}
+样本 \(X_1,…,X_n\) i.i.d. 来自总体分布：
+\[
+\begin{gathered}
+\text{样本均值} \quad {\bar{X}} = (1/n)∑X_i , \\
+\text{样本方差} \quad S^{2} = (1/(n-1))∑(X_i-{\bar{X}})^{2} , \\
+\text{样本} k \text{阶原点矩} A_k = (1/n)∑X_i^k .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(E {\bar{X}}=μ\)，\(\operatorname{Var}({\bar{X}})=σ^{2}/n\)；\(E S^{2}=σ^{2}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(E[({\bar{X}}-μ)^{2}]=σ^{2}/n\)；\texttt{MSE} 等概念（见精讲二）。\par
+\subsection{1.2 三大分布}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{χ²(n)}：\(Z_1,…,Z_n\) i.i.d. \texttt{N(0,1)} ⇒ \(∑Z_i^{2} \sim \quad χ^{2}(n)\)。均值 \texttt{n}，方差 \texttt{2n}；可加：\(χ^{2}(m)+χ^{2}(n)=χ^{2}(m+n)\)（独立）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{t(n)}：\texttt{Z\textasciitilde{}N(0,1)}，\(U\sim χ^{2}(n)\) 独立 ⇒ \(Z/\sqrt{U/n} \sim \quad t(n)\)；对称、厚尾；\(t(1)=Cauchy\)；\texttt{n} 大时趋于 N(0,1)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{F(m,n)}：\(U\sim χ^{2}(m)\)、\(V\sim χ^{2}(n)\) 独立 ⇒ \(F=(U/m)/(V/n) \sim \quad F(m,n)\)。性质 \texttt{1/\allowbreak{}F \textasciitilde{} F(n,m)}；\(t(n)^{2} = F(1,n)\)。\par
+\subsection{1.3 正态总体的抽样定理（核心）}
+\(X_1,…,X_n\) i.i.d. \(N(μ,σ^{2})\)：
+\[
+\begin{gathered}
+(1) {\bar{X}} \sim \quad N(μ, σ^{2}/n) ; \\
+(2) (n-1)S^{2}/σ^{2} \sim \quad χ^{2}(n-1) ; \\
+(3) {\bar{X}} \text{与} S^{2} \text{相互独立} ; \\
+(4) \sqrt{n}({\bar{X}}-μ)/S \sim \quad t(n-1) .
+\end{gathered}
+\]
+推导思路：令 \(Z_i=(X_i-μ)/σ\) i.i.d. N(0,1)；\((n-1)S^{2}/σ^{2}=∑Z_i^{2}-{\bar{Z}}^{2}\) 正交分解；正交变换后 \({\bar{Z}}\) 独立于其余 n−1 个标准正态平方和 ⇒ (2)(3)。再由 \(Z=({\bar{X}}-μ)/(σ/\sqrt{n})\sim N(0,1)\) 与 \(U=(n-1)S^{2}/σ^{2}\sim χ^{2}(n-1)\) 独立，按 t 定义得 (4)。
+\textbf{两样本}（\(X\sim N(μ_1,σ^{2})\)，\(Y\sim N(μ_2,σ^{2})\) 独立，共同方差未知）：
+\[
+\begin{gathered}
+S_p^{2} = [ (m-1)S_1^{2} + (n-1)S_2^{2} ]/(m+n-2) , \\
+T = ({\bar{X}}-{\bar{Y}}-(μ_1-μ_2)) / [ S_p\sqrt{1/m+1/n} ] \sim \quad t(m+n-2) .
+\end{gathered}
+\]
+方差比：\((S_1^{2}/S_2^{2})/(σ_1^{2}/σ_2^{2}) \sim \quad F(m-1,n-1)\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 区间估计（枢轴量法）}
+\textbf{方法}：找含待估参数的枢轴量 \(T(X;θ)\)，其分布已知且与 θ 无关 → 解概率不等式 \(P(c_1≤T≤c_2)=1-α\) → 化为 \texttt{[L,U]}。
+\subsection{2.1 正态总体}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+目标 & 条件 & \(1-α\) 置信区间 \\
+\hline
+\endhead
+\(μ\) & σ 已知 & \({\bar{X}} ± z_{α/2}·σ/\sqrt{n}\) \\
+\(μ\) & σ 未知 & \({\bar{X}} ± t_{n-1,α/2}·S/\sqrt{n}\) \\
+\(σ^{2}\) & μ 未知 & \([(n-1)S^{2}/χ^{2}_{n-1,1-α/2}, (n-1)S^{2}/χ^{2}_{n-1,α/2}]\) \\
+\(σ^{2}\) & μ 已知 & \([∑(X_i-μ)^{2}/χ^{2}_{n,1-α/2}, ∑(X_i-μ)^{2}/χ^{2}_{n,α/2}]\) \\
+\(μ_1-μ_2\)（σ 已知） & 独立 & \(({\bar{X}}-{\bar{Y}}) ± z_{α/2}\sqrt{σ_1^{2}/m+σ_2^{2}/n}\) \\
+\(μ_1-μ_2\)（σ 未知相等） & 独立 & \(({\bar{X}}-{\bar{Y}}) ± t_{m+n-2,α/2}·S_p\sqrt{1/m+1/n}\) \\
+\(σ_1^{2}/σ_2^{2}\) & 独立 & \([ (S_1^{2}/S_2^{2})/F_{m-1,n-1,α/2} , (S_1^{2}/S_2^{2})/F_{m-1,n-1,1-α/2} ]\) \\
+\hline
+\end{longtable}
+\textbf{例 4.2.1}：\(n=20, {\bar{x}}=81.2, s=\sqrt{25.6}≈5.06\)（题面方差 25.6；不要误用 26.5）：
+\[
+\begin{gathered}
+t_{19,0.05}=1.729, t_{19,0.025}=2.093, t_{19,0.005}=2.861 . \\
+90\% CI: 81.2 ± 1.729×5.06/\sqrt{20} = 81.2 ± 1.956 ; \\
+95\% CI: ± 2.093×1.132 ≈ ±2.370 ; \\
+99\% CI: ± 2.861×1.132 ≈ ±3.239 .
+\end{gathered}
+\]
+置信度越高，区间越长。
+\subsection{2.2 比例与精确区间}
+\par\noindent\hspace*{0.0em}\textbullet\ 大样本 Wald：\({\hat{p}} ± z_{α/2}\sqrt{{\hat{p}}(1-{\hat{p}})/n}\)（n 大、np̂ 与 n(1−p̂) 都不太小）；更好的 Wilson/\allowbreak{}Agresti 区间加伪计数。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 精确（二项/\allowbreak{}Poisson）：用分布函数反解：\(P_p(X≤x_{\mathrm{obs}}) ≥ α/2\) 等（Clopper-Pearson）；\texttt{4.3 notes} 的定理 4.2.A。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 两个比例差、Poisson 均值同理（正态近似或精确数值）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 假设检验}
+\subsection{3.1 基本框架}
+\(H_0: θ∈ω_0\) vs \(H_1: θ∈ω_1\)；拒绝域 \texttt{C}；功效 \texttt{γ(θ)=P\_\allowbreak{}θ(统计量∈C)}；水平 \(α=\max_{θ∈ω_0}γ(θ)\)；两类错误：
+\[
+\begin{gathered}
+\text{弃真概率} = α\text{（第一类）} , \quad \text{取伪概率} = β(θ)=P_θ(\text{不拒绝}|θ∈ω_1) ; \quad \text{功效}=1-β . \\
+p \text{值：在} H_0 \text{下，得到不低于观测统计量极端程度的概率；}p<α ⇒ \text{拒绝。}
+\end{gathered}
+\]
+\textbf{做法}：构造检验统计量 → \(H_0\) 下分布 → 查分位数定拒绝域 → 算 p 值/\allowbreak{}比较分位 → 结论（“不拒绝 \(H_0\)”不是“接受 \(H_0\) 为真”）。
+\subsection{3.2 常见检验}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax}}
+\hline
+场景 & 假设 & 统计量及 H0 分布 & 拒绝域（水平 α） \\
+\hline
+\endhead
+单样本均值 σ 已知 & \(H_{0}:μ=μ_{0}\) & \(Z=({\bar{X}}-μ_{0})/(σ/\sqrt{n})\sim N(0,1)\) & \(|Z|>z_{α/2}\) \\
+单样本均值 σ 未知 & 同上 & \(T=({\bar{X}}-μ_{0})/(S/\sqrt{n})\sim t(n-1)\) & \(|T|>t_{n-1,α/2}\) \\
+两样本均值（共同方差未知） & \(μ_{1}=μ_{2}\) & \(T=({\bar{X}}-{\bar{Y}})/(S_p\sqrt{1/m+1/n})\sim t(m+n-2)\) & \(|T|>t_{...}\) \\
+配对样本 & \(μ_d=0\) & 对差 \(D_i\) 做单样本 t & 同上（自由度 n−1） \\
+方差 & \(σ^{2}=σ_0^{2}\) & \((n-1)S^{2}/σ_0^{2}\sim χ^{2}(n-1)\) & \(>χ^{2}_{n-1,α/2}\) 或 \(<χ^{2}_{n-1,1-α/2}\) \\
+方差比 & \(σ_{1}^{2}=σ_{2}^{2}\) & \(F=S_1^{2}/S_2^{2}\sim F(m-1,n-1)\) & 双侧分位数 \\
+大样本比例 & \(p=p_{0}\) & \(Z=({\hat{p}}-p_{0})/\sqrt{p_{0}(1-p_{0})/n}\) & \(|Z|>z_{α/2}\) \\
+\hline
+\end{longtable}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{检验与置信区间对偶（定理 4.6.3）}：\(H_{0}:θ=θ_{0}\) 在水平 α 不拒绝 ⇔ \(θ_{0}\) 落在 \(1-α\) 置信区间内。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{单侧 vs 双侧}：\(H_{1}:θ>θ_{0}\) 拒绝域取上尾；\(H_{1}:θ≠θ_{0}\) 取双尾（分位 \(α/2\)）；单侧检验用 \(α\) 分位。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{功效函数}：给定拒绝域，\texttt{γ(θ)=P\_\allowbreak{}θ(拒绝)}；水平就是 \(\sup_{H_{0}}γ\)。Neyman–Pearson（简单对简单）用似然比拒绝域可最大功效（了解）。\par
+\subsection{3.3 卡方检验（Pearson，§4.7）}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{拟合优度}：k 个类，观测 \(O_i\)，\texttt{H0} 下概率 \(p_i({\hat{θ}})\)（r 个参数用样本估计），\(E_i=n p_i({\hat{θ}})\)：\par
+\[
+\begin{gathered}
+Q = ∑_{i=1}^k (O_i-E_i)^{2}/E_i \quad ≈ χ^{2}(k-1-r) \text{（}H_{0} \text{下近似）}, \\
+\text{拒绝} H_{0} \text{当} Q>χ^{2}_{k-1-r,α} .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{独立性（列联表 r×c）}：\(E_{ij}=O_{i·}O_{·j}/n\)，\(Q=∑_{i,j}(O_{ij}-E_{ij})^{2}/E_{ij} ≈ χ^{2}((r-1)(c-1))\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 要求各 \(E_{ij}\) 不太小（约 ≥5），否则合并类别或精确检验。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 例（2×2）：\(O=[[20,10],[10,20]]\)，行列和 30，n=60；\(E_{\mathrm{ij}}=15\)；\(Q=(25/15)*4=6.667\)；df=1；\(χ^{2}_{1,0.05}=3.84\) ⇒ 拒绝独立。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 蒙特卡洛与随机模拟}
+\subsection{4.1 逆变换法与常见生成}
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \texttt{U\textasciitilde{}U(0,1)}，\texttt{F} 连续严格增，则 \(X=F^{-1}(U)\) 分布函数为 F。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 指数（率 λ）：\(X=-(1/λ)\log U\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ Logistic（位置 θ、尺度 1）：\(X=θ+\log(U/(1-U))\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 正态用 Box–Muller 或 \(F^{-1}\) 数值。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Box–Muller}：\(U_1,U_2\) i.i.d. U(0,1)：\par
+\[
+Z_1=\sqrt{-2 \log U_1}·\cos(2πU_2) , \quad Z_2=\sqrt{-2 \log U_1}·\sin(2πU_2)
+\]
+独立 \texttt{N(0,1)}。
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{接受–拒绝}：提议密度 g（易抽样），常数 c 满足 \(f(x)≤c g(x)\)；抽 \texttt{Y\textasciitilde{}g}，以概率 \texttt{f(Y)/\allowbreak{}(c g(Y))} 接受；接受者的密度为 f；接受率 \texttt{1/\allowbreak{}c}（需 c 有效、接受率不低）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 其它：离散逆变换（累计概率分段）、Box–Muller 的极坐标版本。\par
+\subsection{4.2 蒙特卡洛积分}
+\[
+\begin{gathered}
+E_f[g(X)] ≈ (1/N)∑_{i=1}^N g(X_i) , X_i i.i.d.\sim f ; \\
+\text{误差} ≈ \sqrt{ \operatorname{Var}_f(g(X)) / N } = O(N^{-1/2}) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 计算置信误差用样本标准差 \(s_g/\sqrt{N}\)（中心极限定理）；方差缩减（控制变量、对偶变量、重要性抽样，若课提及）：重要性抽样公式 \(E_f[g]=E_h[g(X) f(X)/h(X)]\)（h 的支撑覆盖 f）。\par
+\subsection{4.3 Bootstrap}
+\par\noindent\hspace*{0.0em}\textbullet\ 经验分布 \({\hat{F}}_n(x)=(1/n)∑1\{X_i≤x\}\)；从 F̂\_\allowbreak{}n 有放回抽 n 个得 \(X_1^*,…,X_n^*\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 某统计量 \(T_n=T(X_1,…,X_n)\) 的分布用其 bootstrap 版本 \(T_n^*=T(X_1^*,…,X_n^*)\)（给定样本重复 B 次）近似。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{bootstrap 标准误}：\(se_B = \sqrt{ (1/(B-1))∑(T_b^*-{\bar{T}}^*)^{2} }\)；B 通常 ≥ 1000。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{百分位置信区间}：取 bootstrap 分布的 \(α/2,1-α/2\) 分位数；\textbf{bootstrap-t} 用枢轴化；偏差修正（BCa）了解。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 条件思想：\(E(T_n^*|X)=...\) 的条件分布；当 \({\hat{F}}_n\) 一致收敛 F、T 连续泛函时 bootstrap 一致（了解）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 例：样本均值用 bootstrap 得到的 se 接近 \(S/\sqrt{n}\)；中位数、相关系数等无简单公式时 bootstrap 尤其有用。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 容忍限（§4.10，了解公式）}
+\textbf{问题}：要找一个区间 \texttt{[L,U]}，使至少比例 \texttt{p} 的总体落在其间，置信度 \(1-α\)（分布无关）。
+\par\noindent\hspace*{0.0em}\textbullet\ 分布无关容忍区间用次序统计量 \([X_{r}, X_{s}]\)；覆盖概率\par
+\[
+P_F( X_{r} ≤ X ≤ X_{s} ) = F(X_{s}) - F(X_{r-1}) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(F(X_{j})\) 的分布为 \(Beta(j, n+1-j)\)（因 \(F(X_i)\sim U(0,1)\)，次序统计量分布）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 选最小的 r,s 使 \(P( F(X_{s})-F(X_{r-1}) ≥ p ) ≥ 1-α\)（Beta 分布函数查表/\allowbreak{}数值）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 例：全样本极差 \([X_{1},X_{n}]\) 覆盖概率 \(F(X_{n})-F(X_{1})\)；使覆盖 ≥p 的概率 ≥1−α 的样本量 n 可由 Beta 分布求。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 自测（思考+要点）}
+\par\noindent\hspace*{0.0em}1.\ 证明 \((n-1)S^{2}/σ^{2}\sim χ^{2}(n-1)\) 并说明 \({\bar{X}}⊥S^{2}\)。\par
+\par\noindent\hspace*{0.0em}2.\ 已知 σ 与未知 σ 的均值置信区间有何不同？为什么用 t？\par
+\par\noindent\hspace*{0.0em}3.\ 推导两样本合并方差 \(S_p^{2}\) 与 t 统计量分布。\par
+\par\noindent\hspace*{0.0em}4.\ 同一个 \(H_{0}:μ=μ_{0}\) 的 t 检验与 95\% CI 对偶，怎么验证？\par
+\par\noindent\hspace*{0.0em}5.\ \(n=20, {\bar{x}}=81.2, s=5.06\)：算 90\%、95\% CI。\par
+\par\noindent\hspace*{0.0em}6.\ 2×2 表独立性检验：写 \(E_{\mathrm{ij}}\)、Q、df、结论。\par
+\par\noindent\hspace*{0.0em}7.\ 如何用 U(0,1) 生成 Logistic、指数、正态随机数？\par
+\par\noindent\hspace*{0.0em}8.\ 说明蒙特卡洛误差阶；为什么重要性抽样可能降低方差？\par
+\par\noindent\hspace*{0.0em}9.\ Bootstrap 标准误的步骤；何时比 \(S/\sqrt{n}\) 更有用？\par
+\par\noindent\hspace*{0.0em}10.\ 容忍区间和置信区间区别？\par
+\end{document}

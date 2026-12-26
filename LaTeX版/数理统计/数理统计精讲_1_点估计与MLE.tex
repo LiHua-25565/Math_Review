@@ -1,0 +1,408 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{数理统计精讲（一）：极大似然、Fisher 信息与似然检验}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应课件}：\texttt{chapter6\_\allowbreak{}mle\_\allowbreak{}beamer\_\allowbreak{}cs\_\allowbreak{}revised.pdf}、\texttt{chapter6\_\allowbreak{}4\_\allowbreak{}multiparameter\_\allowbreak{}short.pdf}、\texttt{chapter6\_\allowbreak{}tests\_\allowbreak{}interval\_\allowbreak{}v10.pdf}。\\
+\textbf{教材}：Hogg–McKean–Craig, *Introduction to Mathematical Statistics* (8e) 第 6 章。\\
+\textbf{约定}：\(θ\) 可为向量；\(f_θ(x)\) 为单个观测密度/\allowbreak{}概率；\(ℓ_n(θ)=\log∏_{i=1}^n f_θ(x_i)\)（自然对数）；\(s_θ(x)=∂_θ \log f_θ(x)\)。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{0. 本章地图}
+\begin{mdpseudo}
+\noindent\hspace*{0.00em}\(MLE\text{：}ℓ_n(θ)\ \text{最大化}\)\par
+\noindent\hspace*{1.10em}\(\text{├─}\ \text{似然方程}\ ℓ′_n(θ)=0\text{（必要非充分，要查全局}/\text{边界}/\text{二阶导）}\)\par
+\noindent\hspace*{1.10em}\(\text{├─}\ \text{不变性：}g(θ)\ \text{的}\ MLE\ =\ g({\hat{θ}})\)\par
+\noindent\hspace*{1.10em}\(\text{└─}\ \text{大样本三件套：}O_P\ /\ Slutsky\ /\ Delta\ \text{方法}\)\par
+\par
+\noindent\hspace*{0.00em}\(\text{单个参数：}\)\par
+\noindent\hspace*{1.10em}\(score\ s_θ,\ Fisher\ \text{信息}\ I(θ)=E[s^{2}]=-E[ℓ″]\)\par
+\noindent\hspace*{1.10em}\(→\ CRLB\text{：无偏估计方差下界}\ 1/(nI)\text{；达到者}=\text{有效估计}\)\par
+\noindent\hspace*{1.10em}\(→\ MLE\ \text{渐近正态：}\sqrt{n}({\hat{θ}}-θ)→N(0,1/I)\text{，达到}\ CRLB\ \text{渐近}\)\par
+\par
+\noindent\hspace*{0.00em}\(\text{多个参数：}\)\par
+\noindent\hspace*{1.10em}\(score\ \text{向量、信息矩阵}\ I(θ)\text{、矩阵}\ CRLB\text{（用}\ I^{-1}\ \text{的对角元！）}\)\par
+\noindent\hspace*{1.10em}\(→\ \text{联合渐近正态}\ N_p(0,\ I^{-1})\)\par
+\par
+\noindent\hspace*{0.00em}\(\text{约束检验（区间原假设}\ H_{0}:\ θ∈[a,b]\text{）：}\)\par
+\noindent\hspace*{1.10em}\(\text{约束}\ MLE\text{（投影）、}LR\text{、}Wald\text{、}Score\)\par
+\noindent\hspace*{1.10em}\(→\ \text{边界}\ \tfrac{1}{2}χ^{2}\ \text{极限；临界值}\ z_{1-α}^{2}\text{；三个统计量渐近等价}\)\par
+\end{mdpseudo}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 极大似然估计（MLE）}
+\subsection{1.1 定义与基本事实}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{似然函数}：样本联合密度视为 θ 的函数 \(L_n(θ)=∏_{i=1}^n f_θ(x_i)\)；\textbf{对数似然} \(ℓ_n(θ)=∑ \log f_θ(x_i)\)（最大化 ℓ 等价于最大化 L，因 log 单调增；且数值更稳）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{MLE}：\({\hat{θ}}_n ∈ argmax_θ ℓ_n(θ)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Score}：\(s_θ(x)=∂_θ \log f_θ(x)\)（单观测），样本 score \(U_n(θ)=ℓ′_n(θ)=∑_i s_θ(x_i)\)。内部可微最大点满足\textbf{似然方程} \(U_n({\hat{θ}})=0\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 注意：\(U_n({\hat{θ}})=0\) 只是必要条件（若 θ̂ 在边界、或 ℓ 不可微则不适用；如 \(U(0,θ)\) 的 MLE 是 \(X_{n}\)，靠边界/\allowbreak{}单调性求）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 若 ℓ 严格凹（如指数族、Logistic），驻点即全局最大。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{不变性（定理 6.1.2）}：若 \({\hat{θ}}\) 是 θ 的 MLE，\(η=g(θ)\)（g 不必一一），则 \({\hat{η}}=g({\hat{θ}})\) 是 η 的 MLE（若 η 的最大值存在；按定义 \(\sup L_η\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{模型识别（R0）}：不同 θ 给出不同分布；否则 MLE/\allowbreak{}信息不可定义。\par
+\subsection{1.2 必背的 MLE 例子}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax}}
+\hline
+模型（i.i.d.） & 密度 /\allowbreak{} 概率 & MLE & 备注 \\
+\hline
+\endhead
+\texttt{Bernoulli(p)} & \(p^x(1-p)^{1-x}\) & \({\hat{p}} = {\bar{X}}\) & \(ℓ=s \log p +(n-s)\log(1-p)\)，得分方程 \(s/p-(n-s)/(1-p)=0\) \\
+\(Poisson(λ)\) & \(e^{-λ}λ^x/x!\) & \({\hat{λ}} = {\bar{X}}\) & 得分 \(-n+Σx_i/λ=0\) \\
+\(N(μ,σ^{2})\)，μ、σ² 未知 & 正态 & \({\hat{μ}} = {\bar{X}}\)，\({\hat{σ}}^{2} = (1/n)∑(x_i-{\bar{X}})^{2}\) & MLE 的 \({\hat{σ}}^{2}\) 有偏；无偏用 \(S^{2}=1/(n-1)∑(x_i-{\bar{X}})^{2}\) \\
+\(N(μ,σ^{2})\)，σ² 已知 & 位置 & \({\hat{μ}} = {\bar{X}}\) & \(σ^{2}\) 已知时用 \({\bar{X}}\)，也是 UMVUE \\
+指数（均值 θ/\allowbreak{}率 θ） & \(f=(1/θ)e^{-x/θ}\) & \({\hat{θ}} = {\bar{X}}\) & 率参数 λ=1/\allowbreak{}θ 时 \({\hat{λ}}=1/{\bar{X}}\) \\
+指数（率 λ） & \(λe^{-λx}\) & \({\hat{λ}} = 1/{\bar{X}}\) & 由不变性 \\
+\(Beta(θ,1)\) & \(θ x^{θ-1}, 0<x<1\) & \({\hat{θ}} = -n/∑\log x_i\) & 得分 \(n/θ+Σ\ln x_i=0\) \\
+\(U(0,θ)\) & 均匀 & \({\hat{θ}} = X_{n}=\max X_i\) & 边界最大；不是导数法 \\
+\(Uniform(θ,2θ)\) 等 & 均匀 & 依赖 \(X_{1},X_{n}\) & 求 \(L=θ^{-n}\) 的可行范围最大值 \\
+平移均匀/\allowbreak{}位置族 & — & 常是次序统计量 & 画 support 讨论参数范围 \\
+\texttt{Logistic} 位置 & 见精讲（三） & 数值解（严格凹，唯一） & \(I(θ)=1/3\) \\
+\(Laplace(0,β)\) & 双指数 & \({\hat{β}} = (1/n)∑|x_i|\)（若 θ=0 已知） & 不可微处需单独看 \\
+\texttt{Double exponential} 位置 & — & 样本中位数 & 不可微，似然方程不适用 \\
+\hline
+\end{longtable}
+\textbf{计算模板（连续 i.i.d.）}：
+\par\noindent\hspace*{0.0em}1.\ 写出联合密度 \(∏ f_θ(x_i)\)（注意示性函数/\allowbreak{}support 是否含 θ）；\par
+\par\noindent\hspace*{0.0em}2.\ 取对数 \(ℓ_n(θ)\)；\par
+\par\noindent\hspace*{0.0em}3.\ 求导（或分情况讨论边界）；\par
+\par\noindent\hspace*{0.0em}4.\ 解方程、验二阶导数/\allowbreak{}端点；\par
+\par\noindent\hspace*{0.0em}5.\ 用不变性得 \(g(θ)\) 的 MLE。\par
+\textbf{不可微例（必须会）}：\(X_i\sim U(0,θ)\)：
+\[
+L_n(θ)=θ^{-n}·1\{ θ ≥ X_{n} \} \quad \text{（还需} X_{1}≥0 \text{）}
+\]
+θ 越小 L 越大，但必须 \(θ≥X_{n}\)，故 \({\hat{θ}} = X_{n}\)。其期望 \(E X_{n}= nθ/(n+1)\)，有偏；无偏修正 \((n+1)X_{n}/n\)（见精讲二）。
+\subsection{1.3 大样本工具（非坐标化速查）}
+\par\noindent\hspace*{0.0em}\textbullet\ \(O_P(1)\)：随机序列依概率有界（任给 ε 存在 M 使 \(P(|X_n|>M)<ε\)）；\(o_P(1)\)：\(→_P 0\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(→_D\) ⇒ \(O_P(1)\)；\(→_P\) ⇒ \(O_P(1)\)；\(O_P(1)·o_P(1)=o_P(1)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Slutsky（定理）}：\(X_n→_D X\)，\(A_n→_P a\)，\(B_n→_P b\) ⇒\par
+\[
+A_n + B_n X_n →_D a + bX .
+\]
+用途：把 \(\sqrt{n}({\hat{θ}}-θ)\) 写成“\(-[ℓ″_n(θ)/n]^{-1} · [ℓ′_n(θ)/\sqrt{n}]\)”，分别求依概率极限与分布极限后拼起来。
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Delta 方法（一维）}：\(\sqrt{n}(T_n-θ)→_D N(0,σ^{2})\)，g 在 θ 可微且 \(g′(θ)≠0\)，则\par
+\[
+\sqrt{n}(g(T_n)-g(θ)) →_D N(0, [g′(θ)]^{2}·σ^{2}) .
+\]
+证明：一阶 Taylor \(g(T_n)=g(θ)+g′(θ)(T_n-θ)+o_P(|T_n-θ|)\)，用 Slutsky。
+\par\noindent\hspace*{0.6em}\textbullet\ 例（Bernoulli logit）：\(\sqrt{n}(\log({\hat{p}}/(1-{\hat{p}}))-\log(p/(1-p)))→_D N(0, 1/[p(1-p)])\)（\(g′(p)=1/[p(1-p)]\)，\(σ^{2}=p(1-p)\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Delta（多参数）}：\(\sqrt{n}({\hat{θ}}-θ)→_D N_p(0,Σ)\)，g:\(R^p\)→\(R^q\) 可微 ⇒\par
+\[
+\sqrt{n}(g({\hat{θ}})-g(θ)) →_D N_q(0, ∇g(θ)^{T} Σ ∇g(θ)) .
+\]
+特别 \(g(θ)=c^{T}θ\)（线性）：方差 \(c^{T}Σc\)；正态/\allowbreak{}信息矩阵中 \(Σ=I(θ)^{-1}\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. Fisher 信息与 Cramér–Rao 下界}
+\subsection{2.1 正则条件（R0–R4，知道含义）}
+\par\noindent\hspace*{0.0em}\textbullet\ 支撑集不依赖 θ（否则积分号下求导可能失效）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 参数内点（开区间）；\(f_θ(x)>0\) 于支撑；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 关于 θ 二次可微，积分与求导可交换（控制收敛等）。\par
+在正则条件下：
+\[
+E_θ[s_θ(X)] = 0 ,
+\]
+证明：\(∫f_θ=1\) 对 θ 求导：\(∫∂_θ f_θ = ∫ f_θ·∂_θ \log f_θ = E[s_θ]=0\)。
+再对 θ 求导：
+\[
+0 = ∂_θ E[s_θ] = E[∂_θ s_θ] + E[s_θ^{2}] \quad ⇒ \quad I(θ):=E[s_θ^{2}]=-E[∂_θ^{2} \log f_θ] .
+\]
+\textbf{Fisher 信息（单观测）}：
+\[
+I(θ) = E_θ[s_θ(X)^{2}] = \operatorname{Var}_θ(s_θ(X)) = -E_θ[ℓ″(X;θ)] .
+\]
+n 个 i.i.d. 样本：\(I_n(θ)=nI(θ)\)，\(U_n=ℓ′_n\) 满足 \(E U_n=0\)、\(\operatorname{Var} U_n=nI(θ)\)，\(E[-ℓ″_n]=nI(θ)\)。
+\subsection{2.2 常见 Fisher 信息（必背）}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+分布 & 参数 & \(I(θ)\) \\
+\hline
+\endhead
+\texttt{Bernoulli(p)} & p & \(1/[p(1-p)]\) \\
+\(Poisson(λ)\) & λ & \(1/λ\) \\
+\(N(μ,σ^{2})\) & μ（σ² 已知） & \(1/σ^{2}\) \\
+\(N(μ,σ^{2})\) & σ²（μ 已知） & \(1/(2σ^{4})\) \\
+\(N(μ,σ^{2})\) & (μ,σ²) 联合 & \(\operatorname{diag}(1/σ^{2}, 1/(2σ^{4}))\) \\
+\(Exp(mean θ)\) & θ & \(1/θ^{2}\) \\
+\(Exp(rate λ)\) & λ & \(1/λ^{2}\) \\
+\(Beta(θ,1)\) & θ & \(1/θ^{2}\) \\
+\texttt{Logistic(位置 θ)} & θ & \texttt{1/\allowbreak{}3} \\
+\(U(0,θ)\) & θ & 正则条件不成立（支撑依赖 θ），不能用 CRLB 公式！ \\
+\hline
+\end{longtable}
+\textbf{算例}：Bernoulli
+\[
+\begin{gathered}
+ℓ(θ)=x \ln θ+(1-x)\ln(1-θ) , \\
+s_θ(x)=x/θ-(1-x)/(1-θ)=(x-θ)/[θ(1-θ)] , \\
+I(θ)=\operatorname{Var}(X)/[θ^{2}(1-θ)^{2}]=θ(1-θ)/[θ^{2}(1-θ)^{2}]=1/[θ(1-θ)] .
+\end{gathered}
+\]
+\subsection{2.3 Cramér–Rao 不等式（定理 6.2.1）}
+设 \(X_1,…,X_n\) i.i.d.，正则；\(Y=u(X_1,…,X_n)\) 是统计量，\(E_θ[Y]=k(θ)\) 可导，\(E Y^{2}<∞\)。则
+\[
+\operatorname{Var}_θ(Y) ≥ [k′(θ)]^{2} / (n I(θ)) .
+\]
+无偏时 \(k(θ)=θ\)：
+\[
+\operatorname{Var}_θ(Y) ≥ 1 / (n I(θ)) .
+\]
+\textbf{证明（一维）}：
+\par\noindent\hspace*{0.0em}\textbullet\ \(E[Y]=∫…∫ u(x^n) ∏ f_θ(x_i) dx^n\)，两边对 θ 求导（正则性保证可交换）：\par
+\[
+k′(θ) = ∫ u · (∑_i s_θ(x_i)) ∏ f_θ dx = E[Y·U_n(θ)] .
+\]
+而 \(E U_n=0\)，故 \(\operatorname{Cov}(Y,U_n)=E[Y U_n]-E Y·0=k′(θ)\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 由 Cauchy–Schwarz：\par
+\[
+(k′(θ))^{2} = \operatorname{Cov}(Y,U_n)^{2} ≤ \operatorname{Var}(Y)·\operatorname{Var}(U_n)=\operatorname{Var}(Y)·nI(θ) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 得 \(\operatorname{Var}(Y)≥(k′)^{2}/(nI)\)。\par
+\textbf{等号条件}：\(Y-k(θ)\) 与 \(U_n\) 完全线性相关（Cauchy–Schwarz 取等）：\(Y-k(θ)=c(θ)U_n\) a.s.，等价于分布为指数族（\(∏f_θ(x_i)\) 是指数族）时才有可能。\textbf{若一个无偏估计达到 CRLB，则它就是 UMVUE}；但 UMVUE 不一定能达到 CRLB。
+\textbf{效率}：无偏估计 \texttt{Y} 的 \(e(Y)=CRLB/\operatorname{Var}(Y)∈[0,1]\)（\texttt{Y} 达到下界时 \(e=1\)，称\textbf{有效}）。
+\subsection{2.4 MLE 渐近正态（定理 6.2.2，必考陈述+证明思路）}
+在正则条件（另加 R5：\(f_θ\) 两次可微、积分可交换等）下，\({\hat{θ}}_n\) 是似然方程的一致解且 \(0<I(θ)<∞\)，则
+\[
+\sqrt{n} ({\hat{θ}}_n - θ) →_D N( 0, 1/I(θ) ) ,
+\]
+即 \({\hat{θ}}_n ≈ N(θ, 1/(nI(θ)))\)。MLE 是\textbf{渐近有效}的（渐近方差 = CRLB 的 1/\allowbreak{}n 项）。
+\textbf{证明四行}：将 \(ℓ′_n({\hat{θ}})=0\) 在真值 θ 处 Taylor 展开（中值点 \({\tilde{θ}}\) 在 θ 与 θ̂ 之间）：
+\[
+\begin{gathered}
+0 = ℓ′_n({\hat{θ}}) = ℓ′_n(θ) + ℓ″_n({\tilde{θ}})({\hat{θ}}-θ) \\
+⇒ \sqrt{n}({\hat{θ}}-θ) = - [ ℓ′_n(θ)/\sqrt{n} ] / [ ℓ″_n({\tilde{θ}})/n ] .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ CLT：\(ℓ′_n(θ)/\sqrt{n} = (1/\sqrt{n})∑s_θ(X_i) →_D N(0,I(θ))\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 大数律：\(-ℓ″_n({\tilde{θ}})/n = -(1/n)∑∂^{2} \log f_{\tilde{θ}}(X_i) →_P I(θ)\)（需 θ̂ 一致性/\allowbreak{}连续）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ Slutsky：\(\sqrt{n}({\hat{θ}}-θ)→_D N(0,1/I(θ)) / 1 = N(0,1/I(θ))\)。\par
+\textbf{渐近置信区间}（\({\hat{θ}}\) 一致）：
+\[
+{\hat{θ}} ± z_{1-α/2} / \sqrt{ n·I({\hat{θ}}) } .
+\]
+（若参数变换 \(g(θ)\)，用 Delta 或直接代入；如 Beta(θ,1)：\({\hat{θ}}≈N(θ,θ^{2}/n)\)，区间 \({\hat{θ}}±z_{1-α/2}{\hat{θ}}/\sqrt{n}\)。）
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 多参数情形（\texttt{chapter6\_\allowbreak{}4\_\allowbreak{}multiparameter\_\allowbreak{}short.pdf}）}
+\subsection{3.1 信息矩阵与矩阵 CRLB}
+参数 \(θ=(θ_1,…,θ_p)^{T}\)；score 向量
+\[
+\begin{gathered}
+S_θ(X)=∇_θ \log f_θ(X) = (∂_{θ_1}\log f,…,∂_{θ_p}\log f)^{T} , \\
+E_θ[S_θ]=0 .
+\end{gathered}
+\]
+\textbf{Fisher 信息矩阵}（单观测）：
+\[
+I(θ) = E_θ[S_θ S_θ^{T}] = -E_θ[ ∇^{2}_θ \log f_θ(X) ] .
+\]
+n 个样本：\(U_n=Σ S_θ(X_i)\)，\(\operatorname{Cov}(U_n)=nI(θ)\)。
+\textbf{矩阵 CRLB}：\(T=T(X_1,…,X_n)\) 是 \(E T=θ\) 的无偏向量估计，\texttt{Cov(T)} 有限，则
+\[
+\operatorname{Cov}(T) ≽ (1/n)·I(θ)^{-1} ,
+\]
+即对任意非零向量 \(c∈R^p\)：\(\operatorname{Var}(c^{T}T) ≥ (1/n)c^{T} I(θ)^{-1} c\)；特别
+\[
+\operatorname{Var}(T_j) ≥ (1/n)·(I(θ)^{-1})_{jj} \quad \text{（注意：不是} 1/(n I_{jj}) \text{！）}
+\]
+\textbf{证明（矩阵 C-S）}：令 \(T-θ\) 与 \(U_n\)；\(\operatorname{Cov}(T,U_n)=E[(T-θ)U_n^{T}]=∇_θ E[T]^{T} = I_p\)（对每行求导得到）。考虑联合协方差矩阵
+\[
+\begin{gathered}
+\operatorname{Cov}([[T],[U_n]]) = [[ \operatorname{Cov}(T), I_p ], \\
+[ I_p, \quad n I(θ) ]] ≽ 0 .
+\end{gathered}
+\]
+其 Schur 补 \(\operatorname{Cov}(T) - I_p (nI)^{-1} I_p ≽ 0\)，故 \(\operatorname{Cov}(T) ≽ (1/n) I(θ)^{-1}\)。
+\textbf{等号条件}：\(T-θ\) 是 \(U_n\) 的线性函数（指数族），如 \(T={\hat{θ}}\) 且指数族。
+\subsection{3.2 正态模型（μ, v）的完整例子（必考）}
+\(X_i \sim \quad N(μ,v)\) i.i.d.，\(θ=(μ,v)\)，\(v=σ^{2}>0\)。
+单个观测对数密度：
+\[
+\log f(x;μ,v) = -\tfrac{1}{2}\log(2π) - \tfrac{1}{2}\log v - (x-μ)^{2}/(2v) .
+\]
+Score：
+\[
+\begin{gathered}
+∂_μ \log f = (x-μ)/v , \\
+∂_v \log f = -1/(2v) + (x-μ)^{2}/(2v^{2}) .
+\end{gathered}
+\]
+二阶导：
+\[
+\begin{gathered}
+∂^{2}_{μμ} \log f = -1/v , \\
+∂^{2}_{μv} \log f = -(x-μ)/v^{2} , \quad \text{（期望} 0\text{）} \\
+∂^{2}_{vv} \log f = 1/(2v^{2}) - (x-μ)^{2}/v^{3} .
+\end{gathered}
+\]
+故
+\[
+\begin{gathered}
+I(μ,v) = E[-∇^{2} \log f] = \operatorname{diag}( 1/v , 1/(2v^{2}) ) , \\
+I^{-1} = \operatorname{diag}( v , 2v^{2} ) .
+\end{gathered}
+\]
+CRLB：
+\[
+\operatorname{Var}({\hat{μ}}) ≥ v/n , \quad \operatorname{Var}({\hat{v}}) ≥ 2v^{2}/n .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \({\bar{X}}\) 无偏且 \(\operatorname{Var}({\bar{X}})=v/n\) 达到下界（无论 v 是否已知）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 无偏样本方差 \(S^{2}=1/(n-1)∑(X_i-{\bar{X}})^{2}\) 的方差为 \(2v^{2}/(n-1) > 2v^{2}/n\)，不达到有限样本 CRLB；但它渐近达到（\(≈2v^{2}/n\)），且是 UMVUE。\par
+\par\noindent\hspace*{0.0em}\textbullet\ MLE \({\hat{v}}=(1/n)∑(X_i-{\bar{X}})^{2}\) 有偏（期望 \((n-1)v/n\)），但渐近无偏、渐近有效。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 联合渐近正态（MLE）：\par
+\[
+\sqrt{n} ( ({\bar{X}}, {\hat{v}}) - (μ,v) ) →_D N_2(0, \operatorname{diag}(v,2v^{2})) .
+\]
+\subsection{3.3 多参数 Delta 与线性组合}
+\(\sqrt{n}({\hat{θ}}-θ)→_D N_p(0,I^{-1})\)；若 \(g(θ)\) 可微，\(∇g\) 为 p×1：
+\[
+\sqrt{n}(g({\hat{θ}})-g(θ)) →_D N(0, ∇g^{T} I^{-1} ∇g) .
+\]
+例：\(g(μ,v)=μ+v\)，\(∇g=(1,1)\) ⇒ 渐近方差 \((1,1) \operatorname{diag}(v,2v^{2}) (1,1)^{T} = v+2v^{2}\)。考试中若给 \(I=[[a,c],[c,b]]\)，先求逆 \(I^{-1}=(1/(ab-c^{2}))[[b,-c],[-c,a]]\)，再算 \(c^{T} I^{-1} c\)；非对角项相关时不能把方差相加（除非协方差为 0）。
+\subsection{3.4 多参数常见题型}
+\par\noindent\hspace*{0.0em}1.\ 写 score 向量、求 \(I(θ)\) 与逆；写矩阵 CRLB 并说明下界用 \((I^{-1})_{jj}\)。\par
+\par\noindent\hspace*{0.0em}2.\ 正态/\allowbreak{}多项/\allowbreak{}二元正态的两参数信息矩阵。\par
+\par\noindent\hspace*{0.0em}3.\ 用 Delta 求函数 \(g(θ)\) 的渐近分布与区间。\par
+\par\noindent\hspace*{0.0em}4.\ 判断某个估计是否有效（比较 \texttt{Cov(T)} 与 \((1/n)I^{-1}\)）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 区间原假设的似然比检验（课件特色，必考）}
+\begin{mdquote}
+通常的 \(H_0: θ=θ_0\) 下 \(T_{\mathrm{LR}}→χ^{2}_1\)；但若原假设是\textbf{区间} \(θ∈[a,b]\)，边界处极限为“半 χ²”型！这是本课程反复强调的点。
+\end{mdquote}
+\subsection{4.1 设定与三个统计量}
+以指数模型 \(X_i\sim Exp(mean θ)\)（密度 \((1/θ)e^{-x/θ}\)）为例，\({\hat{θ}}={\bar{X}}_n\)，\(I(θ)=1/θ^{2}\)。
+\textbf{原假设} \(H_0: θ∈[a,b]\)，备择 \(H_1: θ∉[a,b]\)。
+\textbf{约束 MLE}：
+\[
+{\tilde{θ}}_n = clip({\bar{X}}_n, [a,b]) = \{ a, {\bar{X}}_n<a; {\bar{X}}_n, a≤{\bar{X}}_n≤b; b, {\bar{X}}_n>b \} .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 一般模型：约束 MLE 是在 \(ℓ_n(θ)\) 的凹性下把无约束最大值投影到区间（指数模型恰好是投影；一般用约束优化）。\par
+\textbf{似然比统计量}：
+\[
+\begin{gathered}
+Λ_n = \sup_{θ∈[a,b]} L_n(θ) / \sup_θ L_n(θ) = L_n({\tilde{θ}}_n)/L_n({\hat{θ}}_n) ≤ 1 , \\
+T_{LR,n} = -2 \log Λ_n = 2[ ℓ_n({\hat{θ}}_n) - ℓ_n({\tilde{θ}}_n) ] ≥ 0 .
+\end{gathered}
+\]
+对指数模型，记 \(h(t)=t-1-\log t ≥ 0\)（\(h(1)=0\)）：
+\par\noindent\hspace*{0.0em}\textbullet\ \({\bar{X}}_n<a\)：\(T_{LR}=2n·h({\bar{X}}_n/a)\)，其中 \(h(t)=t-1-\log t\)（注意取比值 \({\bar{X}}_n/a\)）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \({\bar{X}}_n>b\)：\(T_{LR}=2n·h({\bar{X}}_n/b)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(a≤{\bar{X}}_n≤b\)：\(T=0\)。\par
+（验算：\({\bar{x}}<a\) 时 \(ℓ_n({\bar{x}})-ℓ_n(a)=n[\ln(a/{\bar{x}})-1+{\bar{x}}/a]=n[{\bar{x}}/a-1-\ln({\bar{x}}/a)]=n h({\bar{x}}/a)\)。）
+\textbf{Wald 统计量}：
+\[
+\begin{gathered}
+T_{W,n} = n I({\hat{θ}}_n)·({\hat{θ}}_n - {\tilde{θ}}_n)^{2} \\
+= n·({\bar{X}}_n-{\tilde{θ}}_n)^{2} / {\bar{X}}_n^{2} .
+\end{gathered}
+\]
+\textbf{Score 统计量}：
+\[
+\begin{gathered}
+T_{S,n} = U_n({\tilde{θ}}_n)^{2} / [ n I({\tilde{θ}}_n) ]\text{，} \\
+\text{（指数模型} U_n(θ)=n({\bar{X}}_n-θ)/θ^{2}\text{，}I=1/θ^{2}\text{）}
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \({\bar{X}}<a\)：\({\tilde{θ}}=a\)，\(T_S = n({\bar{X}}-a)^{2}/a^{2}\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \({\bar{X}}>b\)：\(T_S = n({\bar{X}}-b)^{2}/b^{2}\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 区间内：\(U_n({\bar{X}})=0\)，\(T_S=0\)。\par
+\subsection{4.2 边界极限与临界值（核心）}
+在 \(θ=a\)（左边界）：
+\[
+\sqrt{n}({\bar{X}}_n-a)/a →_D Z \sim \quad N(0,1) ,
+\]
+因为指数 \(\operatorname{Var}(X)=a^{2}\)，由 CLT。将 \(T_{LR}\) 在 1 附近展开：\(h(1+u)=u^{2}/2+O(u^{3})\)，所以当 \({\bar{X}}_n<a\)（即 \(Z<0\)）时 \(T_{LR}=2n h({\bar{X}}/a)≈n({\bar{X}}-a)^{2}/a^{2}=Z^{2}\)。故
+\[
+θ=a: T_{LR,n} , T_{W,n} , T_{S,n} →_D Z^{2}·1\{Z<0\} .
+\]
+同理 \(θ=b\)：
+\[
+→_D Z^{2}·1\{Z>0\} .
+\]
+若 \(a<θ<b\)（内点）：
+\[
+{\bar{X}}_n ∈ (a,b) \text{以概率}→1 ⇒ T_{LR}=T_W=T_S=0 \text{（依概率）}.
+\]
+\textbf{尾概率与临界值}：对 \(T=Z^{2}1\{Z<0\}\)，
+\[
+P(T>c) = P(Z<-\sqrt{c}) = 1-Φ(\sqrt{c}) .
+\]
+令 \(=α\)：\(\sqrt{c}=z_{1-α}\)，故
+\[
+c_α = z_{1-α}^{2} ,
+\]
+且因 \(\tfrac{1}{2}P(χ^{2}_1>c)=P(Z>\sqrt{c})=α\)，也可写 \(c_α = χ^{2}_{1,1-2α}\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 拒绝域：\({\bar{X}}<a\) 且 \(2n h({\bar{X}}/a) > c_α\)，或 \({\bar{X}}>b\) 且 \(2n h({\bar{X}}/b)>c_α\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 渐近等价形式（用标准化）：\(\sqrt{n}({\bar{X}}-a)/a < -z_{1-α}\) 或 \(\sqrt{n}({\bar{X}}-b)/b > z_{1-α}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{直观解释}：若真实 θ 在边界 a，\({\bar{X}}\) 有一半概率小于 a（有信号 \(T>0\)），一半概率落在区间内（\(T=0\)），所以拒绝域只取 χ² 分布的“一半”尾部；用通常的 \(χ^{2}_1\) 临界值会太保守/\allowbreak{}不准确。原假设为单点 θ=a 时则两侧都存在？单点原假设下 \(({\hat{θ}}-θ)^{2}\) 两侧都计，极限 \(Z^{2}\sim χ^{2}_1\)，尾概率两边都算，所以临界 \(χ^{2}_{1,α}\)（即 \(z_{1-α/2}^{2}\)）。对比记忆。\par
+\textbf{渐近等价定理（定理 6.3.1）}：对任意 \(θ∈[a,b]\)，\(T_{LR}-T_W→_P 0\)，\(T_W-T_S→_P 0\)；边界极限相同（\(Z^{2}1\{Z<0\}\) 或 \(Z^{2}1\{Z>0\}\)），内点均 →0。因此三者选哪个算统计量都可以（考试按题目要求）。
+\subsection{4.3 答题模板（区间原假设）}
+\par\noindent\hspace*{0.0em}1.\ 写无约束 MLE \({\hat{θ}}\) 与约束 MLE \({\tilde{θ}}\)（投影/\allowbreak{}约束优化）。\par
+\par\noindent\hspace*{0.0em}2.\ 写三个统计量公式（LR：\(2(ℓ({\hat{θ}})-ℓ({\tilde{θ}}))\)；Wald：\(({\hat{θ}}-{\tilde{θ}})^{2}/se({\hat{θ}})^{2}\)；Score：\(U_n({\tilde{θ}})^{2}/(nI({\tilde{θ}}))\)）。\par
+\par\noindent\hspace*{0.0em}3.\ 分析边界：在 \(θ=a\)/\allowbreak{}\(θ=b\) 用 CLT+Taylor 得 \(Z^{2}·1\{…\}\)；求尾概率 \(α=1-Φ(\sqrt{c})\)；给出临界 \(z_{1-α}^{2}\)。\par
+\par\noindent\hspace*{0.0em}4.\ 结论：拒绝域、p 值、渐近等价。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 高频易错点}
+\par\noindent\hspace*{0.0em}1.\ \textbf{\(\operatorname{Var}(T_j)\) 下界用 \((I^{-1})_{jj}\)}，不是 \(1/(n I_{jj})\)。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{MLE 不唯一/\allowbreak{}在边界}：\(U(0,θ)\) 不能令导数为 0；要点是 support 含 θ。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{\(I_n(θ)=nI(θ)\)}：单个观测 vs n 个样本别混。\par
+\par\noindent\hspace*{0.0em}4.\ \textbf{CRLB 只适用于正则模型}：\(U(0,θ)\) 的支撑依赖 θ，不能用该公式（\texttt{I} 公式失效）；需要单独用其他方法。\par
+\par\noindent\hspace*{0.0em}5.\ \textbf{达到 CRLB ⇒ UMVUE}，反之不成立；无偏估计不一定达到下界。\par
+\par\noindent\hspace*{0.0em}6.\ \textbf{MLE 渐近有效 ≠ 有限样本无偏}：如正态 \({\hat{σ}}^{2}\) 有偏；\(Exp(θ)\) 的 MLE \({\bar{X}}\) 无偏但 \texttt{Exp(rate)} 的 MLE \(1/{\bar{X}}\) 有偏。\par
+\par\noindent\hspace*{0.0em}7.\ \textbf{区间原假设边界是 \(\tfrac{1}{2}χ^{2}\)}：临界 \(z_{1-α}^{2}\)（尾概率 \(1-Φ(\sqrt{c})\)），不是 \(χ^{2}_{1,α}\)；单点原假设才是常规 \(χ^{2}_1\)。\par
+\par\noindent\hspace*{0.0em}8.\ \textbf{Delta 方法}要求 \(g′(θ)≠0\)；\(g′(θ)=0\) 时一阶展开失效，需要高阶（考试一般不考）。\par
+\par\noindent\hspace*{0.0em}9.\ 写 \(I(θ)\) 时注意参数化：\(Exp(mean θ)\) 与 \(Exp(rate λ)\) 的 \texttt{I} 都是 \(1/θ^{2}\) /\allowbreak{} \(1/λ^{2}\)（形式相同），但含义/\allowbreak{}得分不同；确信自己设的 θ。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 自测清单}
+\par\noindent\hspace*{0.0em}1.\ 推导 Bernoulli、Poisson、Exp、Beta(θ,1) 的 MLE 与 Fisher 信息。\par
+\par\noindent\hspace*{0.0em}2.\ 证明 score 的均值为 0、\(I=E[s^{2}]=-E[∂^{2}\log f]\)。\par
+\par\noindent\hspace*{0.0em}3.\ 证明一维 CRLB；说明等号条件。\par
+\par\noindent\hspace*{0.0em}4.\ 用 Taylor+CLT+Slutsky 证明 MLE 渐近正态（写出每一步极限）。\par
+\par\noindent\hspace*{0.0em}5.\ 正态 (μ,v) 求信息矩阵、逆、矩阵 CRLB，比较 \(S^{2}\) 与 MLE \({\hat{v}}\)。\par
+\par\noindent\hspace*{0.0em}6.\ 写 Wald/\allowbreak{}Score/\allowbreak{}LR 三个区间检验统计量；证边界 \(Z^{2}1\{Z<0\}\) 极限；求临界值。\par
+\par\noindent\hspace*{0.0em}7.\ 做一次 Delta：\({\hat{p}}\) 的 logit 渐近分布；\(g(p)=p(1-p)\) 的渐近分布。\par
+\par\noindent\hspace*{0.0em}8.\ 判断：\texttt{T} 达到 CRLB 是否必为 UMVUE？反过来呢？\par
+\end{document}

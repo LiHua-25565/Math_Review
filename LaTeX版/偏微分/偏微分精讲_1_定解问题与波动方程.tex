@@ -1,0 +1,330 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{偏微分方程精讲（一）：定解问题与波动方程}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{教材}：姜礼尚等《数学物理方程讲义（第 3 版）》第一、二章。\\
+\textbf{说明}：文件夹中只有教材，无课件/\allowbreak{}作业；本精讲按教材目录与数学系统考口径整理：概念、公式来源、标准解法、典型例题与自测。符号 \(u_x=∂u/∂x\)、\(u_{tt}=∂^{2}u/∂t^{2}\) 等。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{0. 全章地图}
+\[
+\begin{gathered}
+\text{第一章} \text{方程的导出和定解条件} \\
+\text{守恒律（动量}→\text{弦振动}/\text{波方程；能量}→\text{热传导；质量}→\text{连续性方程）} \\
+\text{变分原理（极小曲面、膜的平衡}→\text{欧拉}–\text{拉格朗日方程）} \\
+\text{定解条件与适定性（存在、唯一、连续依赖）}
+\end{gathered}
+\]
+\[
+\begin{gathered}
+\text{第二章} \text{波动方程} u_{tt} = a^{2} u_{xx}\text{（}± \text{高维、边界）} \\
+§1 \text{一阶线性方程的特征线法（为二阶波动方程找特征线）} \\
+§2 \text{一维初值问题（}d'Alembert \text{公式} + \text{依赖}/\text{影响区域} + \text{能量不等式} + \text{半无界）} \\
+§3 \text{高维初值问题（球平均法、}Kirchhoff \text{公式、}Huygens \text{原理）} \\
+§4 \text{混合问题（分离变量、驻波、共振、能量不等式、广义解）} \\
+*§5 \text{一阶拟线性双曲型方程（特征线、激波）}
+\end{gathered}
+\]
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 方程的导出（怎么从物理/\allowbreak{}几何得到 PDE）}
+\subsection{1.1 守恒律形式}
+一般守恒律：
+\[
+∂_t(\text{密度}) + div(\text{流}) = \text{源} .
+\]
+\textbf{(1) 弦振动（动量守恒）}：长为 L 的弦，线密度 ρ、张力 T 近似常数；横向位移 \texttt{u(x,t)}，小振动时弧段斜率为 \(u_x\)，张力竖直分量 ≈ \(T u_x\)。对 \texttt{[x,x+dx]} 段动量定理：
+\[
+\begin{gathered}
+ρ u_{tt} dx = [T u_x]_{x}^{x+dx} + f dx \\
+⇒ ρ u_{tt} = T u_{xx} + f \quad (\text{常数极限情形}) \\
+⇒ u_{tt} = a^{2} u_{xx} + F , \quad a^{2} = T/ρ .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 变系数/\allowbreak{}非均匀：\(ρ(x)u_{tt} = (T(x)u_x)_x + f(x,t)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 阻尼项 \(+c u_t\) 等由外力补充。\par
+\textbf{(2) 热传导（能量守恒）}：温度 \texttt{u(x,t)}、比热 c、密度 ρ、热传导系数 k。Fourier 定律：热流 \(q = -k∇u\)；能量守恒：
+\[
+cρ u_t = div(k∇u) + F ⇔ u_t = a^{2} Δu + f , \quad a^{2} = k/(cρ) .
+\]
+一维：\(u_t = a^{2} u_{xx}+f\)。
+\textbf{(3) 连续介质/\allowbreak{}质量守恒（连续性方程）}：密度 ρ(x,t)、速度 v(x,t)：
+\[
+ρ_t + div(ρ v)=0 .
+\]
+(4) 其它：污染物扩散（Fick 定律 → 热方程型）；电报方程/\allowbreak{}波动；Navier–Stokes 等了解。
+\subsection{1.2 变分原理（泛函极值 → Euler–Lagrange 方程）}
+\textbf{极小曲面}：曲面 \(z=u(x,y)\) 面积 \(I(u)=∬_{Ω} \sqrt{1+|∇u|^{2}} dxdy\)。一阶变分 \(δI=0\) 给出
+\[
+-div( ∇u/\sqrt{1+|∇u|^{2}} ) = 0 \text{（极小曲面方程）}
+\]
+当 \(|∇u|≪1\) 时 \(1/\sqrt{1+|∇u|^{2}}≈1\)，线性化为 \(Δu=0\)（Laplace 方程）。
+\textbf{薄膜平衡}：单位面积势能 \(\tfrac{1}{2}|∇u|^{2}\)、外力功 \(∫fu\)：
+\[
+\begin{gathered}
+J(u)=∬_Ω (\tfrac{1}{2}|∇u|^{2} - f u) dxdy , \\
+δJ=0 ⇒ -Δu=f \text{（}Poisson \text{方程）} .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{推导法则}：\(∂L/∂u - Σ_i ∂_{x_i}(∂L/∂u_{x_i})=0\)（Euler–Lagrange）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 从变分问题出发自然出现\textbf{自然边界条件}（如自由边界给出 Neumann 条件）与 Dirichlet 物理边界条件（固定边界位移/\allowbreak{}温度）。\par
+\subsection{1.3 定解条件与适定性}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{初始条件（Cauchy 数据）}：描述 t=0 时的状态。波方程需 \(u(x,0)=φ(x)\) 与 \(u_t(x,0)=ψ(x)\)；热方程只需 \(u(x,0)=φ(x)\)（一阶时间）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{边界条件}（在边界 ∂Ω 上）：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \textbf{第一类（Dirichlet）}：\(u|∂Ω=g\)（固定端点/\allowbreak{}温度）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \textbf{第二类（Neumann）}：\(∂u/∂n|∂Ω=g\)（给定热流/\allowbreak{}力）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \textbf{第三类（Robin/\allowbreak{}混合）}：\(αu+β∂u/∂n=g\)（如热交换）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{定解问题}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 初值问题（Cauchy problem）：整个空间 + 初始条件；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 边值问题（elliptic）：只空间区域 + 边界条件；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 混合问题（初边值问题）：t≥0 且 x∈[0,L] + 初始 + 边界。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{适定性}：解存在、唯一、连续依赖初边值数据（稳定）。三者缺一不可：如热方程的\textbf{反向问题}是不适定的（见精讲二）；椭圆方程的 Cauchy 问题也不适定。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 一阶线性方程的特征线法}
+考虑
+\[
+a(x,y) u_x + b(x,y) u_y = c(x,y) u + f(x,y) .
+\]
+\textbf{特征线}：满足 ODE 的曲线
+\[
+dx/ds = a(x,y) , \quad dy/ds = b(x,y) .
+\]
+沿特征线求 \texttt{u}：
+\[
+du/ds = u_x dx/ds + u_y dy/ds = a u_x + b u_y = c u + f .
+\]
+于是原 PDE 沿特征线化为一阶线性 ODE \(du/ds = c u+f\)。给定一条非特征初始曲线 Γ 上的数据，每条特征线从 Γ 出发积分即可拼出解。
+\textbf{例子（常系数输运方程）}：\(u_t + c u_x = 0\)（a=1,b=c in (x,t)）特征线 \(dx/dt=c\) ⇒ \(x-ct=const\)；通解 \(u=F(x-ct)\)；由 \(u(x,0)=φ(x)\) 得 \(u(x,t)=φ(x-ct)\)（右行波）。
+\textbf{注意}：若 Γ 本身是特征线（与特征方向相切），给定数据可能不相容或解不唯一；过同一点的特征线不能相交（否则解多值）——这正是“激波/\allowbreak{}间断”的入口（*§5）。
+\textbf{与二阶特征线}：对二阶方程主部 \(A u_{xx}+2B u_{xy}+C u_{yy}\)，特征线满足
+\[
+A(dy)^{2} - 2B dx dy + C(dx)^{2} = 0 \quad \text{（或} dy/dx = (B±\sqrt{B^{2}-AC})/A\text{）}
+\]
+一阶双曲型 \(u_t + a u_x=0\) 的特征线对应 \(dx/dt=a\)；波动方程 \(u_{tt}=a^{2}u_{xx}\) 的特征线为 \(x±at=const\)（见下）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 一维波动方程的初值问题}
+\subsection{3.1 通解与 d'Alembert 公式}
+方程：
+\[
+\begin{gathered}
+u_{tt} = a^{2} u_{xx} , \quad x∈R, t>0 , \\
+\text{初始条件：}u(x,0)=φ(x) , \quad u_t(x,0)=ψ(x) .
+\end{gathered}
+\]
+\textbf{通解}（\(a>0\)）：令 \(ξ=x-at\)、\(η=x+at\)，方程化为 \(u_{ξη}=0\)，故
+\[
+u(x,t) = F(x-at) + G(x+at) ,
+\]
+\texttt{F} 右行波、\texttt{G} 左行波。
+\textbf{d'Alembert 公式}：由初值确定 F,G：
+\[
+\begin{gathered}
+u(x,t) = \tfrac{1}{2}[ φ(x-at) + φ(x+at) ] \\
++ (1/(2a))·∫_{x-at}^{x+at} ψ(ξ) dξ .
+\end{gathered}
+\]
+\textbf{验证}：直接求导或用 \(u=F+G\) 匹配初值；也可检查 \(u_t(x,0)=-aF′+aG′=ψ\)，积分得 \(G-F\)。
+\textbf{定义域要求}：φ∈C²、ψ∈C¹ 时 u∈C²；若 φ,ψ 仅分段光滑，用广义解/\allowbreak{}弱解理解。
+\textbf{特征变换}：
+\[
+ξ = x+at , \quad η = x-at ; \quad u_{tt}-a^{2}u_{xx} = -4a^{2} u_{ξη} ,
+\]
+初始轴 \(t=0\) 在 (ξ,η) 平面为 \(ξ=η\)（非特征，因特征线为 \(ξ=const\) 或 \(η=const\)）。
+\subsection{3.2 依赖区间、决定区域、影响区域}
+对点 \((x_0,t_0)\)：
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{依赖区间}（在 t=0 上的区间）：\([x_0-a t_0, x_0+a t_0]\)。解 \(u(x_0,t_0)\) 只由该区间初值决定（d'Alembert 公式的积分区间）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{决定区域}（由初始区间 \([x_1,x_2]\) 决定的三角形）：\par
+\[
+t≥0 , \quad x_1+a t ≤ x ≤ x_2-a t \quad \text{（要求} x_2-x_1 > 0 \text{且} t < (x_2-x_1)/(2a)\text{）}.
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{影响区域}（初始点 \((x_0,0)\) 能影响到的点）：以两条特征线 \(x=x_0±a t\) 为边的未来锥 \(\{ |x-x_0| ≤ a t, t≥0 \}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{特征线} \(x±at=x_0±at_0\)：左右行特征；数据沿特征线传播。\par
+\textbf{依赖/\allowbreak{}影响的意义}：有限传播速度 \texttt{a}；在 \(t=0\) 局部改变的初值只影响该影响锥内部。
+\subsection{3.3 能量不等式与唯一性、稳定性}
+能量：
+\[
+E(t) = \tfrac{1}{2}∫_R ( u_t^{2} + a^{2} u_x^{2} ) dx .
+\]
+对光滑、衰减足够的解，求导：
+\[
+\begin{gathered}
+dE/dt = ∫(u_t u_{tt}+a^{2}u_x u_{xt})dx \\
+= ∫[ u_t(a^{2}u_{xx}) + a^{2} u_x u_{xt} ] dx \\
+= a^{2}∫ ∂_x(u_t u_x) dx = 0 \quad \text{（边界项为} 0\text{）}
+\end{gathered}
+\]
+故 \(E(t)=E(0)\) 守恒（无外力的全空间波）。
+\textbf{唯一性}：两解之差满足零初值 ⇒ \(E(0)=0\) ⇒ \(u_t=u_x=0\) ⇒ u 常数；再由零初始得 0。 \textbf{稳定性}：\texttt{E(t)} 控制 \(\sup|u|\)（需要 Sobolev 估计）或至少控制 \(L^{2}\) 范数，初值小则解小。
+\textbf{有界域/\allowbreak{}混合问题}：能量 \(E(t)=\tfrac{1}{2}∫_0^L(u_t^{2}+a^{2}u_x^{2})dx\)，求导得边界项：
+\[
+dE/dt = a^{2}[ u_t u_x ]_0^L .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 若边界条件使 \texttt{u\_\allowbreak{}t u\_\allowbreak{}x|边界=0}（例如两端固定 \(u=0\) 且 \(u_t=0\)；两端自由 \(u_x=0\) 且 \(u_{tx}=0\)），则 E 守恒；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若边界有能量流入/\allowbreak{}流出，则用 Gronwall 不等式得 \(E(t)≤e^{Ct}E(0)\) 的稳定估计；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 唯一性/\allowbreak{}稳定性同理：零数据 ⇒ 零能量 ⇒ 零解。\par
+\subsection{3.4 半无界问题}
+\(x>0, t>0\)，初值 \(φ,ψ\) 给在 \(x>0\)，边界条件：
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Dirichlet \(u(0,t)=g(t)\)}：把初值在 R 上作\textbf{奇延拓}（\(φ_{\mathrm{odd}}\), \(ψ_{\mathrm{odd}}\)），并处理边界 \texttt{g}（齐次时 g=0；非齐次用叠加/\allowbreak{}齐次化），对延拓后的初值用 d'Alembert 公式，再限制 x\textgreater{}0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Neumann \(u_x(0,t)=0\)}：作\textbf{偶延拓}（齐次时）；非齐次同理处理。\par
+\textbf{例（齐次 Dirichlet，φ,ψ 定义在 x\textgreater{}0，且 φ(0)=ψ(0)=0 相容）}：
+\[
+\begin{gathered}
+φ_{\mathrm{odd}}(x)= φ(x) (x>0), -φ(-x) (x<0), 0 (x=0) ; \quad ψ_{\mathrm{odd}} \text{同理；} \\
+u(x,t)=\tfrac{1}{2}[φ_{\mathrm{odd}}(x-at)+φ_{\mathrm{odd}}(x+at)] + (1/(2a))∫_{x-at}^{x+at} ψ_{\mathrm{odd}}(ξ)dξ .
+\end{gathered}
+\]
+（当 \(x-at<0\) 时积分会用到延拓部分，反映边界反射。）
+\subsection{3.5 二维/\allowbreak{}三维初值问题（球平均法、Kirchhoff 公式、Huygens 原理）}
+三维（\(x∈R^{3}\)）：
+\[
+\begin{gathered}
+u_{tt}=a^{2}Δu , \\
+u(x,0)=φ(x) , u_t(x,0)=ψ(x) .
+\end{gathered}
+\]
+\textbf{Kirchhoff 公式}（球面平均）：
+\[
+\begin{gathered}
+u(x,t) = ∂_t [ 1/(4πa^{2}t) · ∫_{S_{at}(x)} φ(y) dS_y ] \\
++ 1/(4πa^{2}t) · ∫_{S_{at}(x)} ψ(y) dS_y .
+\end{gathered}
+\]
+（\(S_{at}(x)\) 为以 x 为心、半径 at 的球面；公式可用球平均法/\allowbreak{}特解+初始校验证。）
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Huygens 原理（无后效性）}：三维解在 \texttt{(x,t)} 的值只依赖初始数据在球面 \(|y-x|=at\) 上的值（不是整个球体内部）；扰动沿特征锥面传播，没有“尾巴”。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{二维情形}：用“降维法/\allowbreak{}球平均法”由三维公式令 \(φ,ψ\) 与 z 无关得到 Poisson 公式；二维波有后效（依赖圆盘内部，有尾波）——偶数维不满足 Huygens 原理（了解）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 高维初值问题唯一性/\allowbreak{}稳定性用能量/\allowbreak{}球平均估计；了解。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 混合问题（有界弦的分离变量）}
+\subsection{4.1 两端固定弦}
+\[
+\begin{gathered}
+u_{tt}=a^{2}u_{xx}, \quad 0<x<L, t>0 ; \\
+u(0,t)=u(L,t)=0 (t≥0) ; \\
+u(x,0)=φ(x), u_t(x,0)=ψ(x) .
+\end{gathered}
+\]
+\textbf{分离变量}：设 \(u=X(x)T(t)\)：
+\[
+X T″ = a^{2} X″ T ⇒ T″/(a^{2}T)=X″/X = -λ .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(X″+λX=0, X(0)=X(L)=0\) ⇒ 特征值/\allowbreak{}特征函数：\par
+\[
+λ_n = (nπ/L)^{2} , \quad X_n(x)=\sin(nπx/L) , n=1,2,… .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(T″+a^{2}λ_n T=0\) ⇒ \(T_n(t)=A_n \cos(ω_n t)+B_n \sin(ω_n t)\)，\(ω_n=a nπ/L\) 为固有频率。\par
+\textbf{级数解}：
+\[
+u(x,t)=∑_{n=1}^∞ [ A_n \cos(ω_n t) + B_n \sin(ω_n t) ] \sin(nπx/L) ,
+\]
+\[
+A_n = (2/L)∫_0^L φ(x) \sin(nπx/L) dx ,
+\]
+\[
+B_n = (2/(L ω_n))∫_0^L ψ(x) \sin(nπx/L) dx .
+\]
+（\(B_n\) 来自 \(u_t(x,0)=∑ B_n ω_n \sin(nπx/L)=ψ(x)\)，用正弦系数的公式 \(2/L ∫ψ \sin\) 后除以 \(ω_n\)。）
+\textbf{驻波/\allowbreak{}共振（物理意义）}：\(\sin(ω_n t)\)、\(ω_n\) 是固有频率；当外力频率等于某 \(ω_n\) 时发生共振（受迫方程 \(u_{tt}-a^{2}u_{xx}=F \cos(ω t) \sin(nπx/L)\) 的特解会出现 \(t \sin(ω_n t)\) 增长项）。
+\textbf{广义解}：\(φ∈L^{2}\)、\(ψ∈L^{2}\)（或 \(φ∈H_0^1\)、\(ψ∈L^{2}\)）时级数在 \(L^{2}\)/\allowbreak{}弱意义收敛；古典解需 φ∈C³、ψ∈C² 且满足相容条件 \(φ(0)=φ(L)=φ″(0)=φ″(L)=0\)、ψ(0)=ψ(L)=0 等，使级数收敛/\allowbreak{}可逐项求导。
+\subsection{4.2 其它边界条件}
+\par\noindent\hspace*{0.0em}\textbullet\ \(u_x(0,t)=u_x(L,t)=0\)（两端自由）：特征函数 \(\cos(nπx/L)\)，\(λ_n=(nπ/L)^{2}\)，含 \(n=0\) 常数项（平均温度/\allowbreak{}位移守恒）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 一端固定一端自由：\(λ_n=((2n+1)π/(2L))^{2}\)，\(\sin((2n+1)πx/(2L))\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ Robin（\(u_x(0)=σ u(0)\) 等）：特征值由超越方程确定（正/\allowbreak{}负特征值分别对应指数增长/\allowbreak{}振荡；热方程负特征值求稳，波方程还需注意）。\par
+\textbf{能量不等式}：
+\[
+E(t)=\tfrac{1}{2}∫_0^L (u_t^{2}+a^{2}u_x^{2})dx
+\]
+对零边界条件守恒；对非零边界项用 Gronwall 得 \(E(t)≤C e^{Ct}E(0)+...\)，用于唯一性/\allowbreak{}稳定性。
+\subsection{4.3 一阶拟线性双曲方程（*§5 概览）}
+形式 \(u_t + a(u,x,t)u_x = b(u,x,t)\)；特征线 ODE \(dx/dt = a(u,x,t)\)，沿特征线 \(du/dt=b\)。初值沿特征线传播；当特征线相交时古典解破裂，产生激波/\allowbreak{}间断，需弱解与熵条件（了解）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 典型例题}
+\textbf{例 1（d'Alembert）}：\(u_{tt}=u_{xx}\)，\(u(x,0)=e^{-x^{2}}\)，\(u_t(x,0)=0\)。求 \texttt{u(x,t)}。
+解：\(a=1, ψ=0\)：
+\[
+u(x,t)=\tfrac{1}{2}[ e^{-(x-t)^{2}} + e^{-(x+t)^{2}} ] .
+\]
+特征线 \(x±t=const\)；影响区间 \([x-t,x+t]\)。
+\textbf{例 2（半无界 Dirichlet）}：\(u_{tt}=a^{2}u_{xx}\)，\(x>0\)，\(u(x,0)=0\)，\(u_t(x,0)=0\)，\(u(0,t)=g(t)\)。求形式解。
+思路（设相容 \(g(0)=0\)）：边界扰动以速度 a 沿右行特征 \(x=a(t-t_0)\) 传播；解为
+\[
+\begin{gathered}
+u(x,t) = g(t - x/a) \quad \text{（}t > x/a\text{），} \\
+u(x,t) = 0 \quad \text{（}0 ≤ t ≤ x/a\text{）}.
+\end{gathered}
+\]
+可直接验证满足方程、零初值与 \(u(0,t)=g(t)\)；也可由奇延拓 + d'Alembert 公式推出。
+\textbf{例 3（分离变量）}：\(u_{tt}=a^{2}u_{xx}, x∈(0,π), u(0,t)=u(π,t)=0, u(x,0)=\sin x, u_t(x,0)=\sin2x\)，\(a=1\)。求 u。
+解：\(L=π\)，\(ω_n=n\)；初值正好是特征函数组合：
+\[
+u(x,t)=\sin x·\cos t + (1/2)\sin 2x·\sin 2t \quad \text{（}B_2=1/2 \text{因} ψ=\sin2x= B_2·2 \sin2x\text{）}.
+\]
+\textbf{例 4（能量法）}：证明两端固定弦初值问题解唯一。
+证明：两解之差 \texttt{w} 满足零初值、零边界；乘以 \(w_t\) 在 (0,L) 积分：
+\[
+d/dt \tfrac{1}{2}∫(w_t^{2}+a^{2}w_x^{2})dx = a^{2}[w_t w_x]_0^L = 0
+\]
+（因 \(w_t\)=0 on 边界），所以 \(E(t)=E(0)=0\) ⇒ \(w_t=w_x=0\) ⇒ w 常数；再由零初值 \(w=0\)。
+\textbf{例 5（依赖区域）}：求过程 \(u_{tt}=a^{2}u_{xx}\)，\(u(x,0)=φ(x)\)，\(u_t=0\) 在点 \((x_0,t_0)\) 的值依赖哪些初值？
+答：只依赖 \([x_0-at_0, x_0+at_0]\) 上的 φ。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 易错点与自测}
+\textbf{易错点}：
+\par\noindent\hspace*{0.0em}\textbullet\ d'Alembert 公式中 \(ψ\) 的系数是 \texttt{1/\allowbreak{}(2a)}，积分上下限 \(x-at\) 到 \texttt{x+at}；\(φ\) 系数 \texttt{1/\allowbreak{}2}。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 半无界：Dirichlet 要\textbf{奇延拓}，Neumann 要\textbf{偶延拓}；非齐次边界要齐次化/\allowbreak{}叠加。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 能量恒等式：边界项符号与 \texttt{E} 的定义（\(\tfrac{1}{2}\) 因子）要对；利用齐次边界使边界项消失。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 分离变量时：\(λ\) 的符号由边界条件决定；正交性 \(∫_0^L \sin(nπx/L)\sin(mπx/L)dx=L/2 δ_{nm}\)；系数 \texttt{2/\allowbreak{}L} 别丢。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 相容条件：古典解需初值与边界值在角点匹配（如 \(φ(0)=φ(L)=ψ(0)=ψ(L)=0\) 等）；不满足时只能广义解。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 高维 Kirchhoff 公式只适用于 n=3；n=2 有后效。\par
+\textbf{自测}：
+\par\noindent\hspace*{0.0em}1.\ 从动量守恒导出弦振动方程（写明假设）。\par
+\par\noindent\hspace*{0.0em}2.\ 写 d'Alembert 公式并验证满足初值与方程。\par
+\par\noindent\hspace*{0.0em}3.\ 画 \texttt{(x,t)} 平面上的依赖区间、决定区域、影响区域。\par
+\par\noindent\hspace*{0.0em}4.\ 证明全空间波方程能量守恒；边界问题能量如何变化？\par
+\par\noindent\hspace*{0.0em}5.\ 半无界 Dirichlet 问题如何由奇延拓求解？\par
+\par\noindent\hspace*{0.0em}6.\ 写出三维 Kirchhoff 公式并解释 Huygens 原理。\par
+\par\noindent\hspace*{0.0em}7.\ 两端固定弦：求特征值、特征函数、级数解（给 φ、ψ）。\par
+\par\noindent\hspace*{0.0em}8.\ 受迫振动何时共振？写出共振项形式（了解）。\par
+\par\noindent\hspace*{0.0em}9.\ 用能量法证明混合问题解的唯一性。\par
+\par\noindent\hspace*{0.0em}10.\ 何为适定性？举一个不适定的定解问题例子。\par
+\end{document}

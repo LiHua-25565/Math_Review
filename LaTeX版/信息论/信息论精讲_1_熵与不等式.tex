@@ -1,0 +1,345 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{信息论精讲（一）：熵、互信息与不等式}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应内容}：教材第 2 章；课件第 1–3 讲、第 5 讲（习题课 1）；作业 exe1、exe2-1 的证明题。\\
+\textbf{约定}：离散熵、互信息、相对熵以 2 为底，单位 bit；\(h_b(p) = -p \log_{2}p - (1-p)\log_{2}(1-p)\) 为二元熵。连续情形用 \texttt{ln}（nat），另注明。\\
+\textbf{目的}：把“定义—恒等式—不等式—证明套路”串成一条线；考试中的证明题绝大多数只需要本讲前 5 节的工具。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{0. 本章地图}
+\begin{mdpseudo}
+\noindent\hspace*{0.00em}\(\text{信息量度量}\)\par
+\noindent\hspace*{1.10em}\(\text{├─}\ \text{熵}\ H(X)\text{：一个随机变量的平均不确定性}\)\par
+\noindent\hspace*{1.10em}\(\text{├─}\ \text{联合熵}\ H(X,Y)\text{、条件熵}\ H(Y|X)\text{：多个变量的不确定性}\)\par
+\noindent\hspace*{1.10em}\(\text{├─}\ \text{相对熵}\ D(p‖q)\text{：两个分布之间}“\text{多出来的代价}”\)\par
+\noindent\hspace*{1.10em}\(\text{└─}\ \text{互信息}\ I(X;Y)\text{：两个变量共享的信息}\)\par
+\par
+\noindent\hspace*{0.00em}\(\text{三条主线}\)\par
+\noindent\hspace*{1.10em}\(A.\ \text{恒等式：链式法则、}H(X,Y)=H(X)+H(Y|X)\text{、}I(X;Y)=H(X)-H(X|Y)\)\par
+\noindent\hspace*{1.10em}\(B.\ \text{非负性：}D(p‖q)≥0\ ⇒\ I(X;Y)≥0\text{、}H(X|Y)≤H(X)\)\par
+\noindent\hspace*{1.10em}\(C.\ \text{不能再增：数据处理不等式、}Fano\ \text{不等式}\)\par
+\end{mdpseudo}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 熵：定义与最基本性质}
+\subsection{1.1 自信息与熵}
+单个结果 \texttt{x} 的自信息：
+\[
+i(x) = -\log_{2} p(x) \quad (\text{单位} \,\text{bit})
+\]
+它表示“看到 x 时的惊讶程度”：概率越小，信息量越大。随机变量 \texttt{X \textasciitilde{} p(x)} 的熵是自信息的平均：
+\[
+H(X) = E[i(X)] = -∑_x p(x) \log_{2} p(x) .
+\]
+约定 \(0 \log 0 = 0\)（因为 \(t \log t → 0\)，\(t→0^{+}\)）。
+\textbf{性质}：
+\par\noindent\hspace*{0.0em}1.\ \(H(X) ≥ 0\)（每一项 \(-p \log p ≥ 0\)）。\par
+\par\noindent\hspace*{0.0em}2.\ 离散情形 \(H(X) ≤ \log_{2}|S|\)，\(|S|\) 为取值个数；等号当且仅当 \texttt{p} 为均匀分布。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 证明：均匀分布 \(u(x)=1/|S|\)，\(D(p‖u) = \log|S| - H(X) ≥ 0\)。\par
+\par\noindent\hspace*{0.0em}3.\ 二元熵 \(h_b(p) = -p \log_{2}p - (1-p)\log_{2}(1-p)\)：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(h_b(0)=h_b(1)=0\)，\(h_b(1/2)=1\) bit；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 关于 \(p=1/2\) 对称：\(h_b(p)=h_b(1-p)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 在 \texttt{[0,1]} 上严格凹，最大值 1 在 \(p=1/2\) 处；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(h_b\) 的导数为 \(\log_{2}((1-p)/p)\)（做优化题常用）。\par
+\subsection{1.2 联合熵与条件熵}
+\[
+\begin{gathered}
+H(X,Y) = -∑_{x,y} p(x,y) \log_{2} p(x,y) , \\
+H(Y|X) = ∑_x p(x) H(Y|X=x) \\
+= -∑_{x,y} p(x,y) \log_{2} p(y|x) .
+\end{gathered}
+\]
+\textbf{基本恒等式}（必须条件反射）：
+\[
+H(X,Y) = H(X) + H(Y|X) = H(Y) + H(X|Y) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 推导：\(\log p(x,y)=\log p(x)+\log p(y|x)\) 取期望。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 记忆：先确定 \texttt{X} 要 \texttt{H(X)}，已知 \texttt{X} 后确定 \texttt{Y} 还要 \(H(Y|X)\)。\par
+\textbf{条件作用降低熵}：
+\[
+H(Y|X) ≤ H(Y) ,
+\]
+等号当且仅当 \texttt{X} 与 \texttt{Y} 独立。
+\par\noindent\hspace*{0.0em}\textbullet\ 证明：\(H(Y|X) = H(X,Y) - H(X) = H(Y) - I(X;Y) ≤ H(Y)\)，因为下面将证 \(I(X;Y) = D(p(X,Y)‖p(X)p(Y)) ≥ 0\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 也可直接由 log-sum /\allowbreak{} Jensen 证明。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 进一步：\(H(Y|X,Z) ≤ H(Y|X)\)（再多知道 Z 不会让条件熵变大）。\par
+\subsection{1.3 相对熵（KL 散度）}
+\[
+D(p‖q) = ∑_x p(x) \log_{2}(p(x)/q(x)) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 约定：若 \(q(x)=0\) 而 \(p(x)>0\)，则 \(D=+∞\)；\texttt{p log(p/\allowbreak{}0)} 型的项为 \(+∞\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 连续情形：\(D(f‖g) = ∫ f(x) \ln(f(x)/g(x)) dx\)（nat）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{非负性}：\(D(p‖q) ≥ 0\)，等号当且仅当 \(p = q\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 证明 1（用 \(\ln t ≤ t-1\)）：\(-D_{\mathrm{\,\text{nat}}}(p‖q) = ∑ p \ln(q/p) ≤ ∑ p(q/p - 1) = ∑q - ∑p = 0\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 证明 2（Jensen）：\(-D_{\mathrm{\,\text{nat}}} = ∑ p \ln(q/p) ≤ \ln(∑ p·q/p) = \ln 1 = 0\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{D} 不是对称的，也不是距离（不满足三角不等式）；\(D(p‖q)\) 可理解为“用 q 的编码去描述 p 的额外代价”。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 互信息}
+\subsection{2.1 定义与等价形式}
+\[
+\begin{gathered}
+I(X;Y) = ∑_{x,y} p(x,y) \log_{2} [ p(x,y)/(p(x)p(y)) ] \\
+= D( p(X,Y) ‖ p(X)p(Y) ) .
+\end{gathered}
+\]
+\textbf{四个等价表达}（推导题最常用的就是它们之间来回换）：
+\[
+\begin{gathered}
+I(X;Y) = H(X) - H(X|Y) \\
+= H(Y) - H(Y|X) \\
+= H(X) + H(Y) - H(X,Y) \\
+= H(X,Y) - H(X|Y) - H(Y|X)
+\end{gathered}
+\]
+\textbf{条件互信息}：
+\[
+\begin{gathered}
+I(X;Y|Z) = H(X|Z) - H(X|Y,Z) \\
+= H(X|Z) + H(Y|Z) - H(X,Y|Z) \\
+= D( p(X,Y|Z) ‖ p(X|Z)p(Y|Z) ) .
+\end{gathered}
+\]
+\textbf{性质}：
+\par\noindent\hspace*{0.0em}1.\ \(I(X;Y) ≥ 0\)，等号 ⇔ \texttt{X} 与 \texttt{Y} 独立。\par
+\par\noindent\hspace*{0.0em}2.\ \(I(X;Y) = I(Y;X)\)（对称）。\par
+\par\noindent\hspace*{0.0em}3.\ \(I(X;X) = H(X)\)（知道 X 后完全消除不确定性）。\par
+\par\noindent\hspace*{0.0em}4.\ \(I(X;Y|Z) ≥ 0\)，等号 ⇔ 给定 Z 后 X 与 Y 条件独立（记 \(X ⟂ Y | Z\)）。\par
+\par\noindent\hspace*{0.0em}5.\ \(I(X;Y) ≤ \min\{H(X), H(Y)\}\)，且 \(I(X;Y) ≤ H(X,Y)\)。\par
+\par\noindent\hspace*{0.0em}6.\ \textbf{条件化可能增大也可能减小互信息}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 若 \(X→Y→Z\) 为马尔可夫链，则 \(I(X;Y|Z) ≤ I(X;Y)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 一般情形可能增大：\texttt{X,Y} 独立公平比特、\(Z=X⊕Y\)，则 \(I(X;Y)=0\)，但 \(I(X;Y|Z)=1\) bit。\par
+\subsection{2.2 链式法则}
+\textbf{熵的链式法则}：
+\[
+H(X_1,…,X_n) = Σ_{i=1}^n H(X_i | X_1,…,X_{i-1}) .
+\]
+\textbf{互信息的链式法则}：
+\[
+I(X_1,…,X_n; Y) = Σ_{i=1}^n I(X_i; Y | X_1,…,X_{i-1}) .
+\]
+\textbf{条件熵的链式法则}：
+\[
+H(Y_1,…,Y_n | X) = Σ_i H(Y_i | Y_1,…,Y_{i-1}, X) .
+\]
+\textbf{证明技巧}：把联合概率写成条件概率的乘积，取 \texttt{log} 拆成和：
+\[
+p(x_1,…,x_n) = ∏_{i=1}^n p(x_i | x_1,…,x_{i-1}) .
+\]
+对两边取 \(-E[\log(·)]\) 即得。互信息链式法则同理（或利用 \(I(X;Y)=H(Y)-H(Y|X)\) 展开）。
+\subsection{2.3 充分统计量与数据处理不等式（第 3 讲）}
+\textbf{马尔可夫链记号 \(X → Y → Z\)}：给定 Y 时 X 与 Z 条件独立，即 \(p(z|x,y)=p(z|y)\)。
+\textbf{数据处理不等式（DPI）}：若 \(U → X → Y → V\) 是马尔可夫链，则
+\[
+I(U;V) ≤ I(X;Y) .
+\]
+特别地：
+\par\noindent\hspace*{0.0em}\textbullet\ \(X → Y → Z\) ⇒ \(I(X;Y) ≥ I(X;Z)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 对任意函数 \texttt{f}：\(I(X;f(Y)) ≤ I(X;Y)\)（确定性处理不会增加信息）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \(Y = X + N\) 且 \texttt{N} 与 \texttt{X} 独立，则 \(I(X;Y) ≤ H(X)\) 等等。\par
+\textbf{证明（标量形式）}：由 \(X→Y→Z\)，给定 Y 时 X、Z 条件独立，所以
+\[
+H(X|Y,Z) = H(X|Y) ,
+\]
+于是
+\[
+\begin{gathered}
+I(X;Y) = H(X) - H(X|Y) = H(X) - H(X|Y,Z) \\
+= I(X;YZ) \quad \text{（链式法则）} \\
+= I(X;Z) + I(X;Y|Z) \\
+≥ I(X;Z) . \quad \text{（条件互信息非负）}
+\end{gathered}
+\]
+\textbf{充分统计量}：若 \texttt{T(X)} 是参数 \(θ\) 的充分统计量（相对于数据 \texttt{Y}），则 \(θ → T(X) → Y\) 是马尔可夫链，故
+\[
+I(θ;Y) = I(θ;T(X)) .
+\]
+即统计量 \texttt{T(X)} 已经包含数据 Y 中关于参数 θ 的全部信息，进一步处理不损失信息。
+\textbf{等号条件}：在 \(θ → T → Y\) 下，等号成立当且仅当 \texttt{T} 为充分统计量（Y 的分布只通过 T 依赖 θ）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 两个核心不等式}
+\subsection{3.1 log-sum 不等式}
+对非负实数 \(a_i, b_i\)（\(i=1,…,m\)）：
+\[
+∑_i a_i \log_{2}(a_i/b_i) ≥ (∑_i a_i) \log_{2} [ (∑_i a_i)/(∑_i b_i) ] .
+\]
+约定 \texttt{0/\allowbreak{}0} 及 \(a_i=b_i=0\) 项按极限处理。
+\par\noindent\hspace*{0.0em}\textbullet\ 证明：记 \(A = ∑a_i\)、\(B = ∑b_i\)，令 \(p_i = a_i/A\)、\(q_i = b_i/B\)。则\par
+\[
+\begin{gathered}
+∑_i a_i \log(a_i/b_i) \\
+= A·∑_i p_i \log( (A p_i)/(B q_i) ) \\
+= A·[ ∑_i p_i \log(p_i/q_i) + \log(A/B) ] \\
+= A·[ D(p‖q) + \log(A/B) ] \\
+≥ A·\log(A/B) \\
+= (∑_i a_i)·\log( (∑_i a_i)/(∑_i b_i) ) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 取 \(b_i = 1\) 得到 \(∑ a_i \log a_i ≥ (∑ a_i) \log(∑ a_i)\)，用来证离散熵非负等。\par
+\subsection{3.2 常见推导一览}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*4)/2\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*4)/2\relax}}
+\hline
+要证 & 工具 \\
+\hline
+\endhead
+\(D(p‖q) ≥ 0\) & Jensen 或 \(\ln t ≤ t-1\) \\
+\(I(X;Y) ≥ 0\) & \(I = D(p(X,Y)‖p(X)p(Y))\) \\
+\(H(X) ≤ \log|S|\) & \(D(p‖uniform)=\log|S|-H(p)≥0\) \\
+\(H(X|Y) ≤ H(X)\) & \(H(X|Y)=H(X)-I(X;Y)\) \\
+\(I(X;Z) ≤ I(X;Y)\)（X→Y→Z） & DPI 的链式法则拆分 \\
+\(H(X_1,…,X_n) ≤ Σ H(X_i)\) & 链式法则 + 条件作用降熵 \\
+\(I(X;Y) ≤ H(X)\) & 定义 \(I=H(X)-H(X|Y)\) 与 \(H(X|Y)≥0\) \\
+\hline
+\end{longtable}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. Fano 不等式}
+\textbf{设定}：\texttt{X} 取值于大小 \(M=|S|\) 的集合；由 \texttt{Y} 对 \texttt{X} 作估计 \texttt{Ĝ(Y)}，错误概率
+\[
+P_e = \Pr\{ {\hat{G}}(Y) ≠ X \} .
+\]
+则
+\[
+H(X|Y) ≤ h_b(P_e) + P_e \log_{2}(M-1) .
+\]
+\textbf{证明}：令 \(E = 1\{{\hat{G}}(Y)≠X\}\)。则
+\[
+\begin{gathered}
+H(X|Y) ≤ H(X,E|Y) \quad \text{（加入变量熵不减）} \\
+= H(E|Y) + H(X|E,Y) \\
+≤ H(E) + H(X|E,Y) \\
+≤ h_b(P_e) + P_e \log_{2}(M-1) .
+\end{gathered}
+\]
+其中最后一步：\(E=0\) 时 \(X={\hat{G}}(Y)\) 被 Y 完全确定，条件熵 0；\(E=1\) 时 \(X≠{\hat{G}}(Y)\)，至多 \(M-1\) 种可能，熵 ≤ \(\log_{2}(M-1)\)，且 \(\Pr(E=1)=P_e\)。
+\textbf{推论（弱逆定理用）}：
+\[
+\begin{gathered}
+P_e ≥ [ H(X|Y) - 1 ] / \log_{2}(M-1) \quad \text{（}M>2\text{）} \\
+P_e ≥ [ H(X|Y) - 1 ] / \log_{2} M \quad \text{（}M=2 \text{或粗略形式）}
+\end{gathered}
+\]
+当 \(H(X|Y)\) 很大时，错误概率不可能小。第 7 章信道编码逆定理、第 10 章率失真下界都会用到它的变形。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 典型例题}
+\subsection{例 1（联合表计算）}
+设 \texttt{(X,Y)} 联合分布为
+\[
+\begin{gathered}
+Y=0 \quad Y=1 \\
+X=0 \quad 0.25 \quad 0.25 \\
+X=1 \quad 0.25 \quad 0.25
+\end{gathered}
+\]
+则 \texttt{X,Y} 独立且都均匀，\(H(X)=H(Y)=1\)，\(H(X,Y)=2\)，\(H(X|Y)=1\)，\(I(X;Y)=0\)。
+若改为
+\[
+\begin{gathered}
+Y=0 \quad Y=1 \\
+X=0 \quad 0.5 \quad 0 \\
+X=1 \quad 0 \quad 0.5
+\end{gathered}
+\]
+则 \(X=Y\) 都是公平比特：\(H(X)=H(Y)=1\)，\(H(X,Y)=1\)，\(H(X|Y)=0\)，\(I(X;Y)=1\)。
+\subsection{例 2（异或与条件互信息）}
+\texttt{X,Y} i.i.d. 公平比特，\(Z=X⊕Y\)。则 \texttt{Z} 也是公平比特，\(H(Z)=1\)；且 \texttt{Z} 由 \texttt{(X,Y)} 唯一决定：\(H(Z|X,Y)=0\)，所以 \(I(Z;X,Y)=1\)。
+又 \texttt{X,Y} 独立 ⇒ \(I(X;Y)=0\)；但给定 \texttt{Z} 后 \texttt{X} 与 \texttt{Y} 相互唯一确定（\(Y=X⊕Z\)），故
+\[
+I(X;Y|Z) = H(X|Z) - H(X|Y,Z) = 1 - 0 = 1 \,\text{bit} .
+\]
+说明：\textbf{条件互信息可以大于互信息}，不要把 \(I(X;Y|Z) ≤ I(X;Y)\) 当作恒真；它只在马尔可夫链 \(X→Y→Z\) 下成立。
+\subsection{例 3（二元熵的优化）}
+求使 \(h_b(p)\) 最大的 \texttt{p}。由对称性与凹性，或求导：
+\[
+dh_b/dp = \log_{2}((1-p)/p) = 0 ⇒ p = 1/2 .
+\]
+最大值为 1 bit。
+\subsection{例 4（Fano 定量）}
+设 \texttt{X} 均匀分布在 8 个符号上，\(H(X|Y) = 2\) bit。若要求 \(H(X|Y)\) 与错误概率的关系，利用粗略 Fano：
+\[
+2 ≤ h_b(P_e) + P_e \log_{2} 7 .
+\]
+解出 \(P_e\) 的一个下界（数值约 \(P_e ≳ 0.08\)；只需会列式，不必背数）。若 \(H(X|Y)=0.1\) bit，粗略下界 \(P_e ≥ (0.1-1)/3\) 为负，无信息；应直接用精确式判断 \(P_e\) 可以很小。
+\subsection{例 5（条件化让熵变小）}
+\texttt{X,Y} 公平独立，\(Z=X⊕Y\)。计算：
+\[
+\begin{gathered}
+H(X,Y,Z) = H(X,Y) = 2 \,\text{bit} \quad \text{（}Z \text{由} X,Y \text{决定）} \\
+H(X|Y,Z) = 0 . \quad \text{（}X=Y⊕Z\text{）} \\
+H(X,Z) = H(X,Y) = 2 \,\text{bit} \\
+I(X;Z) = H(Z) - H(Z|X) = 1 - 1 = 0 \quad \text{（}Z \text{仍是公平比特）}
+\end{gathered}
+\]
+注意 \(I(X;Z)=0\) 与 \texttt{X,Z} 独立一致。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 证明题套路与易错点}
+\subsection{6.1 三条万能起手式}
+\par\noindent\hspace*{0.0em}1.\ \textbf{见到不等式 ⇒ 化成 \(D ≥ 0\) 或 \(I ≥ 0\)}。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(D(p‖q) ≥ 0\)、\(I(X;Y)=D(p_{\mathrm{XY}}‖p_Xp_Y)≥0\) 是所有不等式（\(H≤\log|S|\)、\(H(X|Y)≤H(X)\)）的源头。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{见到多变量 ⇒ 链式法则 /\allowbreak{} 条件作用}。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(H(X_1…X_n)\) 拆成条件熵链；\(I(X;YZ)=I(X;Y)+I(X;Z|Y)\) 是 DPI 证明的核心。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{见到“处理/\allowbreak{}编码/\allowbreak{}串联” ⇒ 马尔可夫链 + DPI}。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 只要信息经过一个函数（如 \(Y=f(X)\)），就有 \(I(U;f(X)) ≤ I(U;X)\)。\par
+\subsection{6.2 常见易错}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{\(H(X|Y)=0\) 的含义}：\texttt{X} 是 \texttt{Y} 的确定函数（不是 \texttt{Y} 是 \texttt{X} 的函数）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{\(I(X;Y)=0\) ⇔ 独立}；不是“不相关”，也不是“条件独立”。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{\(H(X,Y)=H(X)+H(Y)\) ⇔ 独立}；一般 \(H(X,Y)≤H(X)+H(Y)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{\(H(X|Y)≤H(X)\)} 的等号条件是独立；不要与 \(H(X|Y,Z)≤H(X|Y)\) 混。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{底数}：离散熵和互信息默认以 2 为底；连续微分熵若用 \texttt{ln}，公式差一个 \texttt{ln2} 因子，换算 \(1 \,\text{nat} = 1/\ln2 ≈ 1.4427 \,\text{bit}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{\(I(X;Y|Z)\) 与 \texttt{I(X;Y)} 没有固定大小关系}（例 2）；只在马尔可夫链等条件下有单调性。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Fano 中 \(M=2\) 时 \(\log(M-1)=0\)}；不要写成 \texttt{log M} 而不说明。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{\(H(X)≤\log|S|\) 的等号条件是均匀}；若 \texttt{S} 是“支撑集”而非“取值集合”，以实际取值个数为准。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{7. 自测清单}
+\par\noindent\hspace*{0.0em}1.\ 默写 \texttt{I(X;Y)} 的四个等价表达，并说明每个推导用到的恒等式。\par
+\par\noindent\hspace*{0.0em}2.\ 用两种方法证明 \(D(p‖q)≥0\)（Jensen、\(\ln t≤t-1\)）。\par
+\par\noindent\hspace*{0.0em}3.\ 证明：若 \(X→Y→Z\)，则 \(I(X;Y|Z) ≤ I(X;Y)\)。\par
+\par\noindent\hspace*{0.0em}4.\ 证明：\(H(X_1,…,X_n) ≤ Σ H(X_i)\)，等号条件是什么？\par
+\par\noindent\hspace*{0.0em}5.\ 设 \texttt{X,Y,Z} 为公平独立比特，计算 \texttt{H(X,Y,Z)}、\(H(X|Y,Z)\)、\(I(X;Y|Z)\)。\par
+\par\noindent\hspace*{0.0em}6.\ 写出 Fano 不等式并说明每一项的含义；用它推导 \(P_e ≥ (H(X|Y)-1)/\log M\)。\par
+\par\noindent\hspace*{0.0em}7.\ 判断：\texttt{X,Y} 不相关是否推出 \(I(X;Y)=0\)？反例/\allowbreak{}条件是什么。\par
+\par\noindent\hspace*{0.0em}8.\ 若 \texttt{T} 是 \(θ\) 的充分统计量，证明 \(I(θ;T)=I(θ;Y)\) 的条件与含义。\par
+\end{document}

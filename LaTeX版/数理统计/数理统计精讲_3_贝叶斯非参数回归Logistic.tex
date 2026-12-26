@@ -1,0 +1,415 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{数理统计精讲（三）：贝叶斯、非参数、回归与 Logistic}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应课件}：\texttt{bayes\_\allowbreak{}beamer\_\allowbreak{}zh.pdf}、\texttt{nonparametric\_\allowbreak{}estimation\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v26.pdf}、\texttt{linear\_\allowbreak{}regression\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v5.pdf}、\texttt{logistic\_\allowbreak{}mle\_\allowbreak{}beamer.pdf}（及黑板 Logistic 作业）。\\
+\textbf{教材}：Hogg 第 9、11 章及相应讲义。\\
+\textbf{约定}：\(f(x|θ)\) 常写作带参数 θ 的密度；\texttt{∝} 表示“作为参数/\allowbreak{}未知量的函数，差一个与参数无关的常数因子”。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第一部分：贝叶斯估计（第 11 章）}
+\section{1. 基本公式与计算流程}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{先验} \(π(θ)\)，\textbf{似然} \(f(x|θ)\)（i.i.d. 为 \(∏f(x_i|θ)\)）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{后验}：\par
+\[
+π(θ|x) = f(x|θ)π(θ) / ∫ f(x|t)π(t)dt \quad ∝ \quad π(θ)·∏_{i=1}^n f(x_i|θ) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{流程}：写先验×似然 → 把“与 θ 无关的因子”丢掉 → 认出是哪个已知分布 /\allowbreak{} 归一到 1（或数值积分）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{离散参数}：把积分换成求和：\(P(Θ=t_j|x) ∝ p_j P(x|Θ=t_j)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{共轭先验}：后验与先验同族（计算最省事；考试主要考三个共轭）。\par
+\section{2. 三个共轭模型（必背，含推导）}
+\subsection{(1) Beta–Bernoulli}
+模型：\(X_i\sim Bernoulli(θ)\) i.i.d.，\(s=Σx_i\)；先验 \(θ\sim Beta(α,β)\)：
+\[
+π(θ) ∝ θ^{α-1}(1-θ)^{β-1}, \quad 0<θ<1 .
+\]
+似然 \(L(θ)=θ^s(1-θ)^{n-s}\)。后验：
+\[
+\begin{gathered}
+π(θ|x) ∝ θ^{s+α-1}(1-θ)^{n-s+β-1} \\
+⇒ \quad θ|x \sim \quad Beta(α+s, β+n-s) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 后验均值：\(E[θ|x]=(α+s)/(α+β+n)\) = 先验均值 \(α/(α+β)\) 与样本比例 \texttt{s/\allowbreak{}n} 的加权平均（权重 \((α+β)\) 与 n）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ MAP：当 \(α>1,β>1\) 时 \((α+s-1)/(α+β+n-2)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 后验预测（下一次成功）：\par
+\[
+P(X_{\mathrm{new}}=1|x)=E[θ|x]=(α+s)/(α+β+n) .
+\]
+（更一般：给出 \texttt{x} 与 \(θ\) 时 \(X_{\mathrm{new}} ⊥ x\)，故预测概率是后验均值；Beta-Binomial 预测分布。）
+\subsection{(2) Gamma–Poisson}
+模型：\(X_i\sim Poisson(λ)\) i.i.d.，\(s=Σx_i\)；先验 \(λ\sim Gamma(α, rate β)\)（\textbf{率参数}）：
+\[
+π(λ) ∝ λ^{α-1} e^{-βλ}, \quad λ>0 .
+\]
+似然 \(L(λ) ∝ λ^s e^{-nλ}\)。后验：
+\[
+\begin{gathered}
+π(λ|x) ∝ λ^{α+s-1} e^{-(β+n)λ} \\
+⇒ \quad λ|x \sim \quad Gamma(α+s, rate β+n) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 若用\textbf{尺度参数} \(σ=1/β\)，则后验尺度 \(1/(β+n)\)（不要混）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 后验均值 \((α+s)/(β+n)\)；后验预测（下一次计数）：\par
+\[
+P(X_{\mathrm{new}}=k|x)=∫ e^{-λ}λ^k/k! · π(λ|x)dλ
+\]
+为负二项（Gamma–Poisson 混合）；预测均值 \(E[X_{\mathrm{new}}|x]=E[λ|x]=(α+s)/(β+n)\)。
+\subsection{(3) Normal–Normal（方差已知）}
+模型：\(X_i\sim N(θ,σ^{2})\) i.i.d.（σ² 已知），\({\bar{x}}\) 为样本均值；先验 \(θ\sim N(μ_0,τ_0^{2})\)。
+记\textbf{精度}（方差的倒数）：先验 \(w_0=1/τ_0^{2}\)，数据 \(w_x=n/σ^{2}\)。则后验 \(θ|x\sim N(μ_n,τ_n^{2})\)：
+\[
+\begin{gathered}
+w_n = w_0 + w_x = 1/τ_0^{2} + n/σ^{2} , \\
+μ_n = (w_0 μ_0 + w_x {\bar{x}})/w_n , \\
+τ_n^{2} = 1/w_n .
+\end{gathered}
+\]
+等价地：
+\[
+\begin{gathered}
+μ_n = [ (n/σ^{2}){\bar{x}} + (1/τ_0^{2})μ_0 ] / [ n/σ^{2} + 1/τ_0^{2} ] , \\
+1/τ_n^{2} = n/σ^{2} + 1/τ_0^{2} .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 后验均值是“先验均值”与“样本均值”的\textbf{精度加权平均}；样本越多/\allowbreak{}越精确，权重越大。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \(σ^{2}\) 未知，共轭先验为 Normal–Gamma（或 Inverse-Gamma）；本课程重点是 σ² 已知情形。\par
+\section{3. 损失函数与贝叶斯点估计}
+给定数据 x，后验 \(π(θ|x)\)。常用损失 \(ℓ(θ,a)\) 与行动 a（估计值）：
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+损失 \(ℓ(θ,a)\) & 最优估计（最小后验风险） & 推导要点 \\
+\hline
+\endhead
+平方损失 \((θ-a)^{2}\) & \textbf{后验均值} \(E[θ|x]\) & \(E[(θ-a)^{2}|x]=\operatorname{Var}+ (a-Eθ)^{2}\)，对 a 最小 \\
+绝对损失 \(|θ-a|\) & \textbf{后验中位数} & 对 a 求次导 /\allowbreak{} 分位数；任何中位数 \\
+0–1 损失 \(1\{|θ-a|>ε\}\)（ε→0） & \textbf{MAP}（后验密度的众数） & 最小化错误概率⇔最大化后验密度 \\
+离散 0–1 损失 & \textbf{最大后验（MAP）} \(argmax P(Θ=t_j|x)\) & 同上 \\
+\hline
+\end{longtable}
+\textbf{注意}：连续情形 MAP 是“后验密度的最大值点”，不是后验均值；后验偏态时两者差异明显。
+\section{4. 可信区间、后验预测与决策}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{可信区间（credible interval）} \(1-α\)：\(P(l≤θ≤u|x)=1-α\)（posterior probability）。等尾取 \texttt{l,q} 为后验 \(α/2\)、\(1-α/2\) 分位数。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 与\textbf{置信区间}的区别：置信区间的 95\% 是“重复抽样下区间覆盖 θ 的频率”；可信区间是“给定数据下 θ 落在区间的后验概率”，不能混用解释。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{后验预测}：\(P(Y∈A|x)=∫ P(Y∈A|θ) π(θ|x)dθ\)（给定 θ，Y 与样本条件独立）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 例：Bernoulli + Beta 后验 → 预测成功概率 \((α+s)/(α+β+n)\)；预测未来 m 次中成功 k 次为 Beta-Binomial。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{决策阈值（不等代价）}：设判正类（如“有病/\allowbreak{}违约”）的后验概率 \(p=P(Y=1|x)\)；误报（把 0 判 1）代价 \(c_{\mathrm{FP}}\)，漏报（把 1 判 0）代价 \(c_{\mathrm{FN}}\)。期望代价：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 判 1：\((1-p)c_{\mathrm{FP}}\)；判 0：\(p c_{\mathrm{FN}}\)。判 1 当 \(p c_{\mathrm{FN}} > (1-p)c_{\mathrm{FP}}\)，即\par
+\[
+p > c_{\mathrm{FP}}/(c_{\mathrm{FP}} + c_{\mathrm{FN}}) .
+\]
+等代价时阈值 \texttt{1/\allowbreak{}2}。
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{贝叶斯网络/\allowbreak{}朴素贝叶斯}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 联合分解 \(p(z_1,…,z_m)=∏_j p(z_j | z_{pa(j)})\)（有向无环图）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 朴素贝叶斯：\(p(y,x_1,…,x_d)=p(y)∏_j p(x_j|y)\)；参数由计数（或后验）估计；决策用后验概率 + 代价阈值。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{非共轭情形}：数值积分（网格）。技巧：计算 \(\log h(t_j)=\log π(t_j)+\log L(t_j)\)，减去最大值防止溢出，取指数归一化；网格要够细，尾部要截断检查。\par
+\section{5. 常见题型}
+\par\noindent\hspace*{0.0em}1.\ 给先验+模型，求后验（Beta-Bernoulli/\allowbreak{}Gamma-Poisson/\allowbreak{}Normal-Normal）；\par
+\par\noindent\hspace*{0.0em}2.\ 求后验均值/\allowbreak{}中位数/\allowbreak{}MAP；比较平方/\allowbreak{}绝对/\allowbreak{}0–1 损失；\par
+\par\noindent\hspace*{0.0em}3.\ 求 \(1-α\) 可信区间；\par
+\par\noindent\hspace*{0.0em}4.\ 后验预测（下一次/\allowbreak{}未来计数）；\par
+\par\noindent\hspace*{0.0em}5.\ 共轭先验参数含义（如 Beta(α,β) 的 \(α+β\) 相当于先验样本量）；\par
+\par\noindent\hspace*{0.0em}6.\ 朴素贝叶斯计数、后验概率、代价阈值分类。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第二部分：非参数估计}
+\section{6. 核密度估计（KDE）}
+给定 \(X_1,…,X_n\) i.i.d. 密度 f，核 \texttt{K}、窗宽 \(h>0\)：
+\[
+{\hat{f}}_h(x) = (1/(nh))·∑_{i=1}^n K( (x-X_i)/h ) .
+\]
+\textbf{核的条件}（常用高斯核、Epanechnikov、均匀核）：
+\[
+\begin{gathered}
+K≥0, \quad ∫K(u)du=1, \quad ∫uK(u)du=0\text{（对称）}, \\
+μ_2(K)=∫u^{2}K(u)du<∞, \quad R(K)=∫K^{2}(u)du<∞ .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \({\hat{f}}_h≥0\)、\(∫{\hat{f}}_h=1\)（因 K 非负且积分为 1）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \({\hat{f}}_h\) 是 f 的“每个观测放一个小核”的平均。\par
+\subsection{6.1 偏差、方差与 MSE}
+当 \(h→0\)，\(nh→∞\)，f 充分光滑：
+\[
+\begin{gathered}
+E[{\hat{f}}_h(x)] = f(x) + (h^{2}/2)·μ_2(K)·f″(x) + o(h^{2}) , \\
+Bias({\hat{f}}_h(x)) ≈ (h^{2}/2)·μ_2(K)·f″(x) ,
+\end{gathered}
+\]
+\[
+\operatorname{Var}({\hat{f}}_h(x)) ≈ f(x)·R(K)/(n h) .
+\]
+因此
+\[
+\begin{gathered}
+MSE(x) = Bias^{2} + \operatorname{Var} \\
+≈ (μ_2(K)^{2} [f″(x)]^{2} / 4)·h^{4} + f(x)R(K)/(n h) .
+\end{gathered}
+\]
+\textbf{最优点态窗宽}（对 x 或积分 AMSE）：
+\[
+h_{\mathrm{opt}}(x) = \{ f(x)R(K) / ( μ_2(K)^{2} [f″(x)]^{2} ) \}^{1/5} · n^{-1/5} ,
+\]
+即量级
+\[
+h_{\mathrm{opt}} ≍ n^{-1/5} .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 直观：\texttt{h} 小 → 偏差小、方差大（毛刺）；\texttt{h} 大 → 方差小、偏差大（过平滑）；牺牲偏差/\allowbreak{}方差以最小化 MSE 的平衡给出 \(n^{-1/5}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若 f″=0（如均匀密度内部）或 f″ 变号，局部最优常数变化；实际用 CV 选 h。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{逐点均方相合（定理 1.1）}：K 满足条件、f 在 x 有界连续、\(h_n→0\)、\(n h_n→∞\) ⇒ \(E[({\hat{f}}_{h_n}(x)-f(x))^{2}]→0\)，从而依概率收敛。\par
+\section{7. Nadaraya–Watson 核回归}
+模型 \(Y_i=m(X_i)+ε_i\)，\(m(x)=E[Y|X=x]\)（不假定线性）；\texttt{g} 为 X 的密度，\(σ^{2}(x)=\operatorname{Var}(Y|X=x)\)。
+估计：
+\[
+\begin{gathered}
+{\hat{m}}_h(x) = [ ∑_i K((x-X_i)/h) Y_i ] / [ ∑_i K((x-X_i)/h) ] \\
+= ∑_i w_i(x) Y_i , \quad w_i(x)=K((x-X_i)/h)/∑_{\mathrm{jK}}((x-X_j)/h) ,
+\end{gathered}
+\]
+（若 θ̂\_\allowbreak{}0(x)=∑K/\allowbreak{} (nh)，则 \({\hat{m}}_h = ∑K Y / ∑K\)，注意归一化）。
+\textbf{偏差/\allowbreak{}方差}（内点，f 充分光滑）：
+\[
+\begin{gathered}
+Bias({\hat{m}}_h(x)) ≈ (h^{2}/2)μ_2(K)·[ m″(x) + 2 m′(x) g′(x)/g(x) ] , \\
+\operatorname{Var}({\hat{m}}_h(x)) ≈ σ^{2}(x)·R(K) / (n h g(x)) , \\
+MSE ≈ A h^{4} + B/(n h) \quad ⇒ \quad h_{\mathrm{opt}} ≍ n^{-1/5} .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 与 KDE 比较：都 \(Bias=O(h^{2})\)、\(\operatorname{Var}=O((nh)^{-1})\)、\(h_{\mathrm{opt}}≍n^{-1/5}\)；KDE 偏差含 \texttt{f″}，回归偏差含 \texttt{m″+2m′g′/\allowbreak{}g}（因为分母也要估计）；回归方差多 \(σ^{2}/g\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 局部多项式回归（若课程提及）：比 NW 边界偏差更好；本课重点 NW。\par
+\section{8. 留一交叉验证（LOOCV）}
+\subsection{8.1 密度 CV}
+留一估计 \({\hat{f}}_{-i,h}(x)\) 用去掉第 i 个观测的 n−1 个点做 KDE。若直接衡量 \(({\hat{f}}_{-i,h}(X_i)-f(X_i))^{2}\)，但 \(f(X_i)\) 未知，不能算；改用无偏替代的\textbf{交叉积形式}：
+\[
+CV_f(h) = ∫ {\hat{f}}_h^{2}(x) dx - (2/n) ∑_{i=1}^n {\hat{f}}_{-i,h}(X_i) .
+\]
+\textbf{命题 4.1}：
+\[
+\begin{gathered}
+E[CV_f(h)] = MISE(h) - ∫ f^{2}(x)dx , \\
+\text{其中} MISE(h)=E∫({\hat{f}}_h(x)-f(x))^{2}dx .
+\end{gathered}
+\]
+（证明：展开 \(MISE(h)=E∫{\hat{f}}_h^{2} - 2E∫{\hat{f}}_h f + ∫f^{2}\)。对每个 i，\(E[{\hat{f}}_{-i,h}(X_i)] = E∫{\hat{f}}_h(x)f(x)dx\)（留一估计与 \(X_i\) 独立，用两独立样本的期望核实），故 \(E[CV_f(h)] = E∫{\hat{f}}_h^{2} - 2E∫{\hat{f}}_h f = MISE(h) - ∫f^{2}\)；即 \texttt{E[CV]} 与 MISE 只差与 h 无关的常数，最小化位置相同。）
+\subsection{8.2 回归 CV}
+\[
+CV_m(h) = (1/n) ∑_{i=1}^n [ Y_i - {\hat{m}}_{-i,h}(X_i) ]^{2} .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 必须把 \((X_i,Y_i)\) 整对删掉（若只删 \(Y_i\) 不删 \(X_i\)，仍用 \(X_i\) 的核权重，会有信息泄漏、偏乐观）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 选 h：候选 \(h = c·n^{-1/5}\)（如 c 从 0.5 到 2 粗搜再细搜），取 CV 最小；若落在边界扩大范围。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 两种 CV 比较：\par
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+ & 密度 CV & 回归 CV \\
+\hline
+\endhead
+留出 & \(X_i\)（用其他 X 估 f） & \((X_i,Y_i)\) 整对 \\
+准则 & \(CV_f(h)\)（越小越好） & \(CV_m(h)\)（越小越好） \\
+目标 & 密度 MISE & 条件均方误差 \\
+\hline
+\end{longtable}
+\section{9. 非参数常见题型}
+\par\noindent\hspace*{0.0em}1.\ 给 K、h、数据求 \({\hat{f}}_h(x)\) 或 \({\hat{m}}_h(x)\)；\par
+\par\noindent\hspace*{0.0em}2.\ 推导/\allowbreak{}验证偏差、方差主项；求 \(h_{\mathrm{opt}}\) 阶及常数；\par
+\par\noindent\hspace*{0.0em}3.\ 解释 h 太大/\allowbreak{}太小对偏差-方差的影响；\par
+\par\noindent\hspace*{0.0em}4.\ 写 LOOCV 两个公式；解释为什么删去观测/\allowbreak{}为什么用交叉积；\par
+\par\noindent\hspace*{0.0em}5.\ 判断核是否满足条件（对称、非负、积 1、有限二阶矩）；\par
+\par\noindent\hspace*{0.0em}6.\ 比较 KDE 与 NW 偏差/\allowbreak{}方差/\allowbreak{}带宽阶。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第三部分：线性回归}
+\section{10. 一元正态线性回归}
+模型：\(Y_i = α + β x_i + ε_i\)，\(ε_i\) i.i.d. \(N(0,σ^{2})\)（\(x_i\) 非随机、不全相同）。\(Y_i\) 独立 \(N(α+βx_i,σ^{2})\)。
+\subsection{10.1 最小二乘估计}
+\[
+Q(a,b) = ∑_{i=1}^n (Y_i - a - b x_i)^{2} ,
+\]
+正规方程：
+\[
+∑(Y_i - {\hat{α}} - {\hat{β}} x_i)=0 , \quad ∑x_i(Y_i - {\hat{α}} - {\hat{β}} x_i)=0 .
+\]
+记 \(S_{\mathrm{xx}} = ∑(x_i-{\bar{x}})^{2}\)，\(S_{\mathrm{xy}}=∑(x_i-{\bar{x}})(Y_i-{\bar{Y}})\)（也写 \(SS_{xx},SS_{xy}\)）：
+\[
+{\hat{β}} = S_{\mathrm{xy}}/S_{\mathrm{xx}} , \quad {\hat{α}} = {\bar{Y}} - {\hat{β}} {\bar{x}} .
+\]
+残差 \(e_i=Y_i-{\hat{α}}-{\hat{β}}x_i\)，\(RSS=∑e_i^{2}\)；\(∑e_i=0\)，\(∑x_i e_i=0\)。
+\textbf{最大似然}：在正态误差下，\({\hat{α}},{\hat{β}}\) 与 OLS 相同；\({\hat{σ}}^{2}_{\mathrm{ML}}=RSS/n\)（有偏）；无偏 \(s^{2}=RSS/(n-2)\)。
+\subsection{10.2 分布与检验（σ² 未知，用 s²）}
+\par\noindent\hspace*{0.0em}\textbullet\ \({\hat{β}} \sim \quad N(β, σ^{2}/S_{\mathrm{xx}})\)，\({\hat{α}} \sim \quad N(α, σ^{2}(1/n + {\bar{x}}^{2}/S_{\mathrm{xx}}))\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \({\hat{β}}\) 与 \texttt{RSS} 独立（正态线性模型的正交分解）：\par
+\[
+RSS/σ^{2} \sim \quad χ^{2}(n-2) ⇒ E[RSS]=(n-2)σ^{2} ⇒ E[s^{2}]=σ^{2} .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 斜率 t 统计量：\par
+\[
+T = ({\hat{β}}-β)/(s/\sqrt{S}_{\mathrm{xx}}) \sim \quad t(n-2) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 置信区间与检验：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(β\) 的 \(1-δ\) 置信区间：\({\hat{β}} ± t_{n-2,1-δ/2}·s/\sqrt{S}_{\mathrm{xx}}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(H_0:β=β_0\) vs \(≠\)：计算 \(|T(β_0)|\)，拒绝域 \(> t_{n-2,1-δ/2}\)；与 CI 对偶（\(β_0\) 不在 CI 内 ⇔ 拒绝）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 因变量均值/\allowbreak{}预测的置信/\allowbreak{}预测区间（若讲）：\({\hat{Y}}_0={\hat{α}}+{\hat{β}}x_0\)，标准误根号下 \(σ^{2}(1/n + (x_0-{\bar{x}})^{2}/S_{\mathrm{xx}})\)（均值）或再加 \(σ^{2}\)（预测）。\par
+\textbf{课件例 1.1（必会格式）}：\(n=5, S_{\mathrm{xx}}=10, {\hat{β}}=5.4, RSS=68.4\)：
+\[
+\begin{gathered}
+s^{2}=68.4/(5-2)=22.8 , s=\sqrt{22.8}≈4.775 , \\
+SE({\hat{β}})=s/\sqrt{S}_{\mathrm{xx}}=\sqrt{22.8/10}=1.510 , \\
+T(0)=5.4/1.510=3.576 > t_{3,0.975}=3.182 ⇒ \text{拒绝} β=0\text{；} \\
+95\% CI: 5.4 ± 3.182×1.510 = (0.595, 10.205) .
+\end{gathered}
+\]
+\section{11. 多元线性回归（矩阵形式）}
+模型 \(Y = Xβ + ε\)，\(X∈R^{n×p}\) 列满秩（\(\operatorname{rank} X=p\)），\(ε\sim N_n(0,σ^{2}I)\)。
+\par\noindent\hspace*{0.0em}\textbullet\ OLS/\allowbreak{}MLE：\({\hat{β}}=(X^{T}X)^{-1}X^{T}Y\)；无偏 \(E {\hat{β}}=β\)，\(\operatorname{Cov}({\hat{β}})=σ^{2}(X^{T}X)^{-1}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 残差 \(e=Y-X{\hat{β}}\)，\(RSS=e^{T}e\)；\(RSS/σ^{2}\sim χ^{2}(n-p)\)；\(s^{2}=RSS/(n-p)\) 无偏。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 单个系数检验：\(T_j\) 用 \(s·\sqrt{(X^{T}X)^{-1}}_{jj}\)；CI：\({\hat{β}}_j ± t_{n-p,1-δ/2}·s·\sqrt{(X^{T}X)^{-1}}_{jj}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \({\hat{β}}\) 分布：\({\hat{β}}\sim N_p(β,σ^{2}(X^{T}X)^{-1})\)；线性组合 \(c^{T}{\hat{β}}\) 用 \(c^{T}(X^{T}X)^{-1}c\)。\par
+\section{12. 回归常见易错点}
+\par\noindent\hspace*{0.0em}\textbullet\ 自由度：\(n-2\)（一元）、\(n-p\)（多元）；别写 n。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(RSS/σ^{2}\sim χ^{2}(n-p)\) 需要正态误差；OLS 无偏只需 \(Eε=0, \operatorname{Var}ε=σ^{2}I\)（Gauss–Markov）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(s^{2}\) 与 \({\hat{σ}}^{2}_{\mathrm{ML}}=RSS/n\) 区别；\(s^{2}\) 无偏、\({\hat{σ}}^{2}_{\mathrm{ML}}\) 有偏但一致。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(SE({\hat{β}})=s/\sqrt{S}_{\mathrm{xx}}\)；\(sqrt(s^{2}/S_{\mathrm{xx}})\) 不要漏平方根。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 把“不拒绝 H0”说成“接受 H0”不严谨。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 多元中 \((X^{T}X)^{-1}\) 对角元不是 \(1/∑x_{ij}^{2}\)（除非列正交/\allowbreak{}中心化）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第四部分：Logistic 位置模型 MLE（含作业）}
+\section{13. 模型与基本计算}
+\par\noindent\hspace*{0.0em}\textbullet\ 密度（位置参数 θ）：\par
+\[
+\begin{gathered}
+f(x;θ) = e^{-(x-θ)} / (1+e^{-(x-θ)})^{2} , \quad x∈R ; \\
+F_θ(x) = 1/(1+e^{-(x-θ)}) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 性质：\(F_θ(θ)=1/2\)（θ 是总体中位数）；对称：\(f(2θ-x)=f(x)\)；\(f(x;θ)=f_0(x-θ)\)（位置族）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 逆变换抽样：\(U\sim U(0,1) ⇒ X=θ+\log(U/(1-U))\)（解 \(U=F_θ(x)\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 似然（n 个观测）：\par
+\[
+\begin{gathered}
+L_n(t)=∏ e^{-(x_i-t)}/(1+e^{-(x_i-t)})^{2} , \\
+ℓ_n(t)= n t - ∑x_i - 2∑ \log(1+e^{t-x_i}) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 记 \(p_i(t)=F_t(x_i)=1/(1+e^{t-x_i})\)，则 \(p_i\) 是“在参数 t 下 \(X_i\) 的 CDF 值”。\par
+\section{14. 得分、Hessian 与唯一性}
+\textbf{Score}：
+\[
+\begin{gathered}
+Z_n(t)=ℓ′_n(t)= n - 2∑ e^{t-x_i}/(1+e^{t-x_i}) \\
+= ∑_{i=1}^n (2p_i(t)-1) .
+\end{gathered}
+\]
+（因 \(e^{t-x_i}/(1+e^{t-x_i}) = 1-p_i(t)\)，故 \(n-2∑(1-p_i)=2∑p_i-n=∑(2p_i-1)\)。）
+\textbf{Hessian}：
+\[
+ℓ″_n(t)=-2∑ p_i(t)(1-p_i(t)) < 0 .
+\]
+故 \(ℓ_n\) 严格凹。又 \(t→-∞\) 时 \(p_i(t)→1\)，\(Z_n→n>0\)；\(t→+∞\) 时 \(p_i(t)→0\)，\(Z_n→-n<0\)。因 \(Z_n=ℓ′_n\) 严格递减，\(Z_n(t)=0\) 在 \texttt{R} 中有唯一根，即 MLE。 （也可定位根在 \([\min x_i, \max x_i]\)：\(t=\min x_i\) 时 \(t≤x_i\)，\(p_i=F_t(x_i)≥F_t(t)=1/2 ⇒ Z_n≥0\)；\(t=\max x_i\) 时 \(p_i≤1/2 ⇒ Z_n≤0\)。）
+\par\noindent\hspace*{0.0em}\textbullet\ MLE \({\hat{θ}}_n\) 为 \(Z_n(t)=0\) 唯一根（在 [min \(x_i\), max \(x_i\)]）；严格凹保证全局最大。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 等价方程：\(Σ e^{θ-x_i}/(1+e^{θ-x_i}) = n/2\) 或 \(Σ p_i(θ)=n/2\).\par
+\textbf{Newton 迭代}：
+\[
+\begin{gathered}
+t_{k+1}=t_k - Z_n(t_k)/ℓ″_n(t_k) \\
+= t_k + Z_n(t_k) / [2∑p_i(t_k)(1-p_i(t_k))] .
+\end{gathered}
+\]
+初值 \texttt{median(x)} 或 \texttt{(min x + max x)/\allowbreak{}2}；\(ℓ″<0\) 且严格凹，通常快速收敛；若步长越界可折半。
+\section{15. Fisher 信息与渐近性质}
+\par\noindent\hspace*{0.0em}\textbullet\ 单个观测 score：\(s_θ(X)=∂_θ \log f(X;θ) = 2F_θ(X)-1\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 验证：\(\log f(x;θ) = -(x-θ) - 2\log(1+e^{-(x-θ)})\)；对 θ 求导得\par
+\[
+\begin{gathered}
+s_θ(x) = 1 - 2·e^{-(x-θ)}/(1+e^{-(x-θ)}) \\
+= 1 - 2(1 - p) = 2p - 1 = 2F_θ(x) - 1 .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(U=F_θ(X)\sim Uniform(0,1)\)（概率积分变换，因 F 连续严格增）；故\par
+\[
+I(θ)=E[(2U-1)^{2}]=∫_0^1(2u-1)^{2}du = 1/3 .
+\]
+（\(4/3-2+1=1/3\)。）n 个样本 \(I_n=n/3\)。
+\par\noindent\hspace*{0.0em}\textbullet\ CRLB：\(\operatorname{Var}({\hat{θ}})≥3/n\)；MLE 渐近达到：\par
+\[
+\sqrt{n}({\hat{θ}}_n-θ) →_D N(0,3) , \quad {\hat{θ}}_n ≈ N(θ, 3/n) ,
+\]
+标准误 \(\sqrt{3/n}\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 数值：n=100 se=√0.03=0.1732；n=500 se=√0.006≈0.07746；n=1000 se=√0.003≈0.05477。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 渐近置信区间：\({\hat{θ}} ± z_{1-α/2}\sqrt{3/n}\)。\par
+\section{16. 黑板作业（Logistic MLE 模拟 5 问）}
+\par\noindent\hspace*{0.0em}1.\ 模拟：取真值 \(θ_0=2\)（按黑板作业）；\(U_i\sim U(0,1)\)，\(X_i=θ_0+\log(U_i/(1-U_i))\)；或 \(rlogis(n, location=θ_{0})\)。\par
+\par\noindent\hspace*{0.0em}2.\ 似然方程：\(Z_n(θ)=Σ(2p_i(θ)-1)=0\)（即 \(Σp_i=n/2\)），\(p_i=F_θ(X_i)\)；严格凹保证唯一根。\par
+\par\noindent\hspace*{0.0em}3.\ Newton：\(θ_{k+1}=θ_k-Z_n(θ_k)/ℓ″_n(θ_k)\)；初值中位数；收敛判据 \(|Δ|<10^{-8}\)。\par
+\par\noindent\hspace*{0.0em}4.\ 一致性：\({\hat{θ}}_n→_P θ_0\)（MLE 一致性；模拟 n=500→1000 波动变小）；可用大数律验证方程。\par
+\par\noindent\hspace*{0.0em}5.\ 渐近正态：固定 n 重复 N 次（如 n=500/\allowbreak{}1000，N=10\textasciicircum{}4），直方图与 \(N(θ_0,3/n)\) 比较；标准化 \(\sqrt{n/3}({\hat{θ}}-θ_0)\) 应与 \texttt{N(0,1)} 吻合；均值≈θ0，标准差≈√(3/\allowbreak{}n)。说明 MLE 渐近无偏、渐近正态、渐近有效（达到 CRLB）。\par
+\textbf{模拟代码要点（R/\allowbreak{}MATLAB）}：R 用 \texttt{rlogis}、\texttt{optimize}/\allowbreak{}\texttt{uniroot} 对照 Newton；画 \texttt{hist} 叠加 \(dnorm(mean=θ_{0}, sd=sqrt(3/n))\)。考试不考代码，但会问“如何验证三条渐近性质”。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{17. 自测（答案要点）}
+\par\noindent\hspace*{0.0em}1.\ 推导 Beta-Bernoulli 后验均值与 MAP；后验预测概率。\par
+\par\noindent\hspace*{0.0em}2.\ 推导 Gamma-Poisson 后验（注意率参数）；给数据求后验均值与预测均值。\par
+\par\noindent\hspace*{0.0em}3.\ 正态-正态：先验 \texttt{N(0,4)}，\(n=9\)，\({\bar{x}}=2\)，\(σ=2\)；求后验均值、方差。\par
+\par\noindent\hspace*{0.0em}4.\ 分别说明平方/\allowbreak{}绝对/\allowbreak{}0–1 损失下贝叶斯估计；后验偏态时三者关系。\par
+\par\noindent\hspace*{0.0em}5.\ 可信区间与置信区间的本质区别。\par
+\par\noindent\hspace*{0.0em}6.\ 写 KDE 偏差、方差、MSE 主项；求最优 h 阶；解释 h 过大过小。\par
+\par\noindent\hspace*{0.0em}7.\ 写 NW 估计；与 KDE 的偏差/\allowbreak{}方差公式差在哪。\par
+\par\noindent\hspace*{0.0em}8.\ 写密度 CV 与回归 CV 公式；证明 \(E[CV_f]=MISE-∫f^{2}\)。\par
+\par\noindent\hspace*{0.0em}9.\ 一元回归：给 \(n=5, S_{\mathrm{xx}}=10, {\hat{β}}=5.4, RSS=68.4\)，求 \(s^{2}\)、\(SE({\hat{β}})\)、t 检验、95\% CI。\par
+\par\noindent\hspace*{0.0em}10.\ 多元回归：\({\hat{β}}\) 分布、\(RSS/σ^{2}\) 分布；自由度 \(n-p\)。\par
+\par\noindent\hspace*{0.0em}11.\ Logistic：求 score/\allowbreak{}Hessian、证明唯一 MLE；Fisher 信息 1/\allowbreak{}3；渐近分布；Newton 公式。\par
+\subsection{答案要点}
+\par\noindent\hspace*{0.0em}1.\ 后验 \(Beta(α+s,β+n-s)\)；均值 \((α+s)/(α+β+n)\)；MAP \((α+s-1)/(α+β+n-2)\)（\(α,β>1\)）；预测 \(E[θ|x]=(α+s)/(α+β+n)\)。\par
+\par\noindent\hspace*{0.0em}2.\ 后验 \(Gamma(α+s, rate β+n)\)；均值 \((α+s)/(β+n)\)；预测均值相同。\par
+\par\noindent\hspace*{0.0em}3.\ 精度：\(w_0=1/4\)，\(w_x=9/4=2.25\)，\(w=2.5\)，\(μ_n=(0·0.25+2·2.25)/2.5=1.8\)，\(τ_n^{2}=0.4\)。\par
+\par\noindent\hspace*{0.0em}4.\ 均值/\allowbreak{}中位数/\allowbreak{}MAP；偏态时三者不同（右偏：MAP\textless{}中位数\textless{}均值 常见；左偏相反；无必然排序但通常）。\par
+\par\noindent\hspace*{0.0em}5.\ 概率解释不同：置信区间是样本重复下的频率覆盖；可信区间是给定数据下的后验概率。\par
+\par\noindent\hspace*{0.0em}6.\ \(Bias=(h^{2}/2)μ_{2f}″\)，\(\operatorname{Var}=fR/(nh)\)，\(MSE≈C h^{4}+D/(nh)\)，\(h_{\mathrm{opt}}∝n^{-1/5}\)；h 小方差大，h 大偏差大。\par
+\par\noindent\hspace*{0.0em}7.\ \({\hat{m}}=ΣK Y/ΣK\)；KDE 偏差 \((h^{2}/2)μ_{2f}″\)；NW 偏差 \((h^{2}/2)μ_2[m″+2m′g′/g]\)；NW 方差 \(σ^{2}R/(nhg)\)。\par
+\par\noindent\hspace*{0.0em}8.\ 见 §8；代 \texttt{E[CV]} 展开得 \(MISE-∫f^{2}\)。\par
+\par\noindent\hspace*{0.0em}9.\ \(s^{2}=22.8, s≈4.775, SE=1.510, t=3.576>3.182\) 拒绝；CI \texttt{(0.595,10.205)}。\par
+\par\noindent\hspace*{0.0em}10.\ \({\hat{β}}\sim N_p(β,σ^{2}(X^{T}X)^{-1})\)；\(RSS/σ^{2}\sim χ^{2}(n-p)\)；s²=RSS/\allowbreak{}(n−p)。\par
+\par\noindent\hspace*{0.0em}11.\ 见 §14–15。\par
+\end{document}

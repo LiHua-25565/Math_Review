@@ -1,0 +1,248 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{数值代数精讲（二）：经典迭代法与共轭梯度法}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{教材}：徐树方等《数值线性代数（第二版）》第 4、5 章。\\
+\textbf{记号}：\(A=D-L-U\)（D 对角，L 严格下三角，U 严格上三角；有的书写 \(A=D+L+U\)，本文用 \(A=D-L-U\)，则 L、U 的元素是 A 相应位置元素的相反数？为免混淆，以下一律按“A 的对角 D、严格下三角部分记为 −L、严格上三角部分记为 −U”，即 A=D−L−U，L、U 本身非负/\allowbreak{}按矩阵实际元素取；公式写成矩阵分解最清楚）。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 迭代法的基本框架}
+把 \(Ax=b\) 改写为
+\[
+\begin{gathered}
+A=M-N , \quad M \text{非奇异} , \\
+⇒ Mx_{k+1}=Nx_k+b \\
+⇒ x_{k+1}=G x_k + g , \quad G=M^{-1}N = I-M^{-1}A , \quad g=M^{-1}b .
+\end{gathered}
+\]
+给定初值 \(x_0\)，迭代得 \(\{x_k\}\)。误差 \(e_k=x_k-x*\)（\(x*=A^{-1}b\)）：
+\[
+e_{k+1}=G e_k ⇒ e_k=G^k e_0 .
+\]
+\textbf{收敛性定理}：
+\begin{mdpseudo}
+\noindent\hspace*{0.00em}\(\text{迭代对任意初值收敛}\ ⇔\ ρ(G)<1\text{（谱半径严格小于}\ 1\text{）}.\)\par
+\end{mdpseudo}
+\par\noindent\hspace*{0.0em}\textbullet\ 证明：若 \(ρ(G)<1\)，取相容范数使 \(||G||<1\)，则 \(e_k→0\)；若 \(ρ(G)≥1\)，取对应特征向量 \texttt{v} 为初值，\(e_k=λ^k v\) 不趋于 0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 充分条件（易验证）：存在相容范数使 \(||G||<1\)（如 \(||G||_∞<1\)、\(||G||_1<1\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 收敛速度：渐近收敛率 \(R(G)=-\lnρ(G)\)；平均收敛率 \((1/k)\ln(||e_0||/||e_k||)→-\lnρ(G)\)；要使误差缩为 ε 倍约需 \(k≈\ln(1/ε)/(-\lnρ)\) 步。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 误差/\allowbreak{}残量：\(||e_k||≤||G||^k||e_0||\)；残量 \(r_k=b-Ax_k\)，\(e_k=A^{-1}r_k\)（病态时残量小不代表误差小，见精讲一）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. Jacobi、Gauss–Seidel、SOR}
+写 \(A=D-L-U\)（\texttt{D} 对角部分；\(-L\) 是严格下三角部分，即 \(A_{ij}\) (i\textgreater{}j) = \(-l_{ij}\)；\(-U\) 是严格上三角部分，\(A_{ij}\) (i\textless{}j) = \(-u_{ij}\)）。
+\subsection{2.1 三种迭代}
+\textbf{Jacobi 迭代}（用旧值同时更新）：
+\[
+\begin{gathered}
+x_i^{(k+1)} = ( b_i - ∑_{j<i} a_{ij}x_j^{(k)} - ∑_{j>i} a_{ij}x_j^{(k)} ) / a_{ii} ; \\
+M_J=D , \quad N_J=L+U , \quad G_J = D^{-1}(L+U) = I-D^{-1}A .
+\end{gathered}
+\]
+分量形式（按 A 元素）：
+\[
+x_i^{(k+1)} = ( b_i - ∑_{j≠i} a_{ij} x_j^{(k)} ) / a_{ii} .
+\]
+\textbf{Gauss–Seidel（G–S）}（用最新分量）：
+\[
+\begin{gathered}
+(D-L) x^{(k+1)} = U x^{(k)} + b \text{（按} A=D-L-U \text{记号）} \\
+\text{即} x_i^{(k+1)} = ( b_i - ∑_{j<i} a_{ij}x_j^{(k+1)} - ∑_{j>i} a_{ij}x_j^{(k)} ) / a_{ii} ; \\
+M_{GS}=D-L , \quad N_{GS}=U , \quad G_{GS}=(D-L)^{-1}U .
+\end{gathered}
+\]
+\textbf{SOR（逐次超松弛）}（参数 \(ω>0\)）：
+\[
+\begin{gathered}
+(D-ωL)x^{(k+1)} = [(1-ω)D+ωU]x^{(k)} + ω b ; \\
+G_ω=(D-ωL)^{-1}[(1-ω)D+ωU] . \\
+\text{分量：} x_i^{(k+1)} = (1-ω)x_i^{(k)} + (ω/a_{ii})( b_i - ∑_{j<i}a_{ij}x_j^{(k+1)} - ∑_{j>i}a_{ij}x_j^{(k)} ) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(ω=1\) 退化为 G–S；\(0<ω<1\) 欠松弛；\(ω>1\) 超松弛。\par
+\par\noindent\hspace*{0.0em}\textbullet\ SOR 每次迭代矩阵求解一个下三角系统（前代，O(n²)）；Jacobi 每步矩阵-向量乘/\allowbreak{}可直接并行。\par
+\subsection{2.2 收敛性定理（高频）}
+设 \texttt{A} 可逆、\(a_{ii}≠0\)。
+\par\noindent\hspace*{0.0em}1.\ \textbf{严格对角占优}（按行 \(|a_{ii}|>∑_{j≠i}|a_{ij}|\)）：Jacobi 与 G–S 均收敛（Jacobi 因 \(||G_J||_∞<1\)；G–S 由 \(||G_{\mathrm{GS}}||_∞<1\) 类似）。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{\texttt{A} 对称正定（SPD）}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ G–S 收敛；\par
+\par\noindent\hspace*{0.6em}\textbullet\ SOR 对 \(0<ω<2\) 收敛；若 SOR 收敛 ⇒ 必有 \(0<ω<2\)（Kahan 定理：\(ρ(G_ω)≥|ω-1|\)）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Jacobi 不一定收敛（需 \(2D-A\) 也正定/\allowbreak{}对角占优等条件；不要误说“SPD⇒Jacobi 收敛”）。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{对角占优 + 不可约/\allowbreak{}弱对角占优}：Jacobi/\allowbreak{}G–S 收敛（Irving 定理，了解）。\par
+\par\noindent\hspace*{0.0em}4.\ \textbf{对称正定 + 2D−A SPD}：Jacobi 收敛（由 \(ρ(D^{-1}(D-A))<1\)），G–S 收敛。\par
+\par\noindent\hspace*{0.0em}5.\ \textbf{正定三对角/\allowbreak{}一致次序矩阵}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(ρ(G_{\mathrm{GS}})=ρ(G_J)^{2}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(ω_{\mathrm{opt}} = 2/(1+\sqrt{1-ρ_J^{2}})\)，\(ρ(G_{ω_{\mathrm{opt}}})=ω_{\mathrm{opt}}-1\)（SOR 最优参数）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 模型 Poisson（1D）：\(ρ_J=\cos(π/(n+1))\)，\(ω_{\mathrm{opt}}=2/(1+\sin(π/(n+1)))\)。\par
+\par\noindent\hspace*{0.0em}6.\ \textbf{SOR 的必要条件（在 SPD 情形）}：\(0<ω<2\)；更一般地有 Kahan 界 \(ρ(G_ω)≥|ω-1|\)（了解其含义：ω 离 1 越远谱半径下界越大，故收敛必须 \(0<ω<2\)）。\par
+\textbf{证明思路（G–S）}：利用误差方程 \((D-L)e_{k+1}=Ue_k\) 并在 A-内积下估计 \(||e_{k+1}||_A^{2}\)；由 A SPD 可化为 \texttt{||e\_\allowbreak{}\{k+1\}||\_\allowbreak{}A² = ||e\_\allowbreak{}k||\_\allowbreak{}A² − 正项}（非零误差严格减），故迭代收敛；SOR 类似，用 \((D-ωL)e_{k+1}=[(1-ω)D+ωU]e_k\) 与 A-内积，\(0<ω<2\) 保证系数正定且能量严格下降。
+\subsection{2.3 例子}
+\(A=[[4,1],[1,3]]\)（SPD，对角占优）。按 \(A=D-L-U\)：
+\[
+D=\operatorname{diag}(4,3) , \quad L=[[0,0],[-1,0]] , \quad U=[[0,-1],[0,0]] .
+\]
+\[
+\begin{gathered}
+G_J = D^{-1}(L+U) = [[0, -1/4], [-1/3, 0]] , \\
+\text{特征值} λ=±1/\sqrt{12}≈±0.2887 ⇒ ρ(G_J)≈0.2887<1 .
+\end{gathered}
+\]
+\[
+\begin{gathered}
+G_{\mathrm{GS}} = (D-L)^{-1}U = [[0, -1/4], [0, 1/12]] , \\
+\text{特征值为} 0 \text{与} 1/12 ⇒ ρ(G_{\mathrm{GS}})=1/12≈0.0833<1\text{（}=ρ(G_J)^{2}\text{，正是} 2×2 \text{情形的} ρ_{\mathrm{GS}}=ρ_J^{2}\text{）}.
+\end{gathered}
+\]
+故 G–S 比 Jacobi 快。
+\textbf{迭代实现/\allowbreak{}停止准则}：\(||x_{k+1}-x_k||≤tol\)；\(||r_k||≤tol\)；注意条件数影响（a posteriori：\(||e_k||≤||A^{-1}||·||r_k||\)）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 收敛速度与加速}
+\par\noindent\hspace*{0.0em}\textbullet\ \(ρ(G)\) 越小越快；Jacobi/\allowbreak{}G–S 的谱半径可接近 1（网格加密时 \(1-O(h^{2})\)，迭代次数 \(O(1/h^{2})\)），故需要 Krylov/\allowbreak{}多重网格加速。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{SOR 最优 ω}：在一致次序（如三对角、Poisson）下用公式；非一致次序一般无闭式，只能试算/\allowbreak{}估计。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Chebyshev 加速}（了解）：对已知谱界的迭代多项式加速。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{块迭代/\allowbreak{}并行}：块 Jacobi、红黑排序 G–S（Poisson 并行）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 共轭梯度法（CG，第 5 章）}
+\subsection{4.1 最速下降法（作对比）}
+对 SPD \texttt{A}，解 \(Ax=b\) 等价于极小化二次函数
+\[
+φ(x)=\tfrac{1}{2} x^{T}Ax - b^{T}x , \quad ∇φ=Ax-b=-r (r=b-Ax) .
+\]
+\textbf{最速下降}：沿负梯度方向 \(-∇φ=r_k=b-Ax_k\) 迭代 \(x_{k+1}=x_k+α_k r_k\)；精确线搜索
+\[
+α_k = r_k^{T}r_k / (r_k^{T} A r_k) , \quad x_{k+1}=x_k+α_k r_k .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 收敛：\(||x_k-x*||_A ≤ ((κ-1)/(κ+1))^k ||x_0-x*||_A\)（κ=\(κ_2\)(A)）；κ 大时锯齿/\allowbreak{}很慢。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 每步只需一次 \texttt{A} 乘向量（矩阵-向量积）。\par
+\subsection{4.2 CG 算法}
+取 \(x_0\)（常 0），\(r_0=b-Ax_0\)，\(p_0=r_0\)。对 \(k=0,1,2,…\)：
+\[
+\begin{gathered}
+α_k = (r_k^{T} r_k) / (p_k^{T} A p_k) , \\
+x_{k+1} = x_k + α_k p_k , \\
+r_{k+1} = r_k - α_k A p_k , \\
+β_k = (r_{k+1}^{T} r_{k+1}) / (r_k^{T} r_k) , \\
+p_{k+1} = r_{k+1} + β_k p_k .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 停止：\(||r_k||≤tol\) 或 \(k=n\)（精确算术下最多 n 步终止）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{性质（精确算术）}：\par
+\par\noindent\hspace*{0.6em}1.\ 共轭性：\(p_i^{T}Ap_j=0 (i≠j)\)；\par
+\par\noindent\hspace*{0.6em}2.\ 残量正交：\(r_i^{T}r_j=0 (i≠j)\)（且 \(r_k^{T}p_j=0, j<k\)）；\par
+\par\noindent\hspace*{0.6em}3.\ \(x_k\) 是 \(x_0+K_k(A,r_0)\) 中使 \(||x-x*||_A\) 最小的点（Krylov 子空间 \(K_k=span\{r_0,Ar_0,…,A^{k-1}r_0\}\)）；\par
+\par\noindent\hspace*{0.6em}4.\ 有限步终止：\(≤n\) 步（特征值个数/\allowbreak{}不同特征值个数）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{收敛估计}：\par
+\[
+||x_k-x*||_A ≤ 2·( (\sqrt{κ}-1)/(\sqrt{κ}+1) )^k · ||x_0-x*||_A , \quad κ=κ_2(A) .
+\]
+（比最速下降的 \((κ-1)/(κ+1)\) 好，因使用共轭方向；但仍依赖 κ 的平方根。）
+**为何构造 \(β_k**\)：要求 \(p_{k+1}\) 与 \(p_0,…,p_k\) A-共轭；由 \(r_{k+1}⊥r_k\) 等推得 \(β_k\) 公式（可用 \(r_{k+1}^{T}r_{k+1}/r_k^{T}r_k\)）。
+\textbf{例（2×2 手算）}：\(A=[[2,1],[1,2]]\)，\(b=(1,0)^{T}\)，\(x_0=0\)。
+\[
+\begin{gathered}
+r_0=p_0=(1,0)^{T}, \quad A p_0=(2,1)^{T}, \quad α_0=1/2 ⇒ x_1=(1/2,0)^{T}, r_1=(0,-1/2)^{T} ; \\
+β_0 = (1/4)/(1)=1/4, \quad p_1=r_1+β_0 p_0=(1/4,-1/2)^{T} ; \\
+A p_1=(0,-3/4)^{T}, α_1=(1/4)/(3/8)=2/3 ⇒ x_2=(1/2,0)+ (2/3)(1/4,-1/2)=(2/3,-1/3)^{T} .
+\end{gathered}
+\]
+验证 \(Ax_2=(1,0)^{T}=b\)（2 步终止，n=2）。
+\textbf{注意}：CG 要求 \texttt{A} 对称正定；有限精度下失去正交性，实际需更多步/\allowbreak{}重正交化或重启；但收敛通常仍快。
+\subsection{4.3 预条件共轭梯度（PCG）}
+取 SPD 预条件子 \(M≈A\)（如不完整 Cholesky、对角缩放、SSOR）；求 \(M^{-1}A\) 条件数更小。算法：
+\[
+\begin{gathered}
+r_0=b-Ax_0, z_0=M^{-1}r_0, p_0=z_0 ; \\
+α_k = (r_k^{T} z_k)/(p_k^{T}Ap_k) ; \\
+x_{k+1}=x_k+α_k p_k ; \\
+r_{k+1}=r_k-α_k A p_k ; \\
+z_{k+1}=M^{-1}r_{k+1} ; \\
+β_k = (r_{k+1}^{T} z_{k+1})/(r_k^{T} z_k) ; \\
+p_{k+1}=z_{k+1}+β_k p_k .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 收敛估计同上，把 \(κ_2(A)\) 换成 \(κ(M^{-1}A)\)（或 κ(M\textasciicircum{}\{-1\}A) 的谱条件数）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 常用预条件：对角（Jacobi）、SSOR、不完全 Cholesky（IC）、多重网格；要求 M SPD 且易解 \(Mz=r\)。\par
+\subsection{4.4 Krylov 子空间方法概览}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Krylov 子空间} \(K_k(A,r_0)=span\{r_0,Ar_0,…,A^{k-1}r_0\}\)；CG 对 SPD 求 A-范数最优；\textbf{GMRES} 对一般非对称求 \(||r_k||_2\) 最小（Arnoldi 正交基，内存/\allowbreak{}正交化代价随 k 增长，需重启 GMRES(m)）；\textbf{MINRES} 对对称不定求 2-范数残量最小；\textbf{BiCGSTAB} 等（了解）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ CG 的每步运算量：一次 \(Ap_k\)（稀疏时 O(nnz)）+ 若干点积/\allowbreak{}更新；存储少。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 常见题型与易错点}
+\textbf{题型}：
+\par\noindent\hspace*{0.0em}1.\ 给 \texttt{A} 写 Jacobi/\allowbreak{}G–S/\allowbreak{}SOR 的迭代矩阵 \texttt{G}，算 \(ρ(G)\) 判断收敛并比较速度；\par
+\par\noindent\hspace*{0.0em}2.\ 求 SOR 最优 \(ω\)（给 \(ρ_J\) 或模型问题）；\par
+\par\noindent\hspace*{0.0em}3.\ 证明：严格对角占优 ⇒ Jacobi/\allowbreak{}G–S 收敛；\par
+\par\noindent\hspace*{0.0em}4.\ 给 SPD \texttt{A} 证 G–S 收敛（能量估计）；\par
+\par\noindent\hspace*{0.0em}5.\ 写 CG 算法一步/\allowbreak{}两步；验证共轭性、正交性；\par
+\par\noindent\hspace*{0.0em}6.\ 用 CG 收敛估计估计迭代次数；解释预条件的作用；\par
+\par\noindent\hspace*{0.0em}7.\ 证明 CG 有限步终止（精确算术、至多 n 步）。\par
+\textbf{易错}：
+\par\noindent\hspace*{0.0em}\textbullet\ 迭代收敛看 \(ρ(G)<1\)，不是 \(||A||<1\) 或 \(cond(A)<1\)；\texttt{ρ(G)\textless{}1 ⇔ 某范数下 ||G\textasciicircum{}k||→0}。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Jacobi 迭代矩阵是 \(I-D^{-1}A\)（或按 \(D^{-1}(L+U)\)，符号别乱）；G–S 是 \((D-L)^{-1}U\)（按 A=D−L−U 记号）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{A} SPD ⇒ G–S 收敛，但 Jacobi 不一定收敛（需额外条件，如 2D−A 正定或对角占优）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ SOR 的 \(ω\) 不是越小越好/\allowbreak{}越大越好；必须 0\textless{}ω\textless{}2；最优在 1\textless{}ω\textless{}2。\par
+\par\noindent\hspace*{0.0em}\textbullet\ CG 要求 SPD；一般非对称不能用（CG 残量正交性依赖对称）。PCG 中内积换成 \(r^{T}M^{-1}r\)，不是普通内积（注意公式）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 谱半径决定渐近速度，但非正规矩阵可能出现“瞬态增长”，仅看 \(ρ\) 会低估短步行为（了解）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 停止判据用残量 \(||r||\) 时注意 \(||e||≤||A^{-1}|| ||r||\)，病态时 \texttt{tol} 要收紧。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 自测（含答案要点）}
+\par\noindent\hspace*{0.0em}1.\ 写 Jacobi/\allowbreak{}G–S/\allowbreak{}SOR 迭代矩阵；证明收敛 ⇔ ρ(G)\textless{}1。\par
+\par\noindent\hspace*{0.0em}2.\ \(A=[[4,1],[1,3]]\)：求 \(ρ(G_J), ρ(G_{\mathrm{GS}})\)，判断收敛快慢。\par
+\par\noindent\hspace*{0.0em}3.\ 证明：A 严格行对角占优 ⇒ Jacobi 与 G–S 收敛。\par
+\par\noindent\hspace*{0.0em}4.\ 证明：A SPD ⇒ G–S 收敛；SOR 收敛 ⇒ 0\textless{}ω\textless{}2。\par
+\par\noindent\hspace*{0.0em}5.\ 模型问题 \(ρ_J=\cos(π/(n+1))\)，求 \(ω_{\mathrm{opt}}\)。\par
+\par\noindent\hspace*{0.0em}6.\ 写 CG 算法；证明 \(p_0,…,p_k\) A-共轭、\(r_i⊥r_j\)；说明 n 步终止。\par
+\par\noindent\hspace*{0.0em}7.\ 对 \(A=[[2,1],[1,2]], b=(1,0)^{T}\) 做 CG 两步，验证 2 步得精确解。\par
+\par\noindent\hspace*{0.0em}8.\ 写 PCG；解释预条件如何改善收敛。\par
+\par\noindent\hspace*{0.0em}9.\ 比较 Jacobi、G–S、SOR、CG 的适用条件与代价。\par
+\textbf{要点}：
+\par\noindent\hspace*{0.0em}1.\ 定义 M,N 拆分；误差 \(e_k=G^ke_0\)；谱半径判别。\par
+\par\noindent\hspace*{0.0em}2.\ \(ρ_J=1/\sqrt{12}≈0.2887\)，\(ρ_{\mathrm{GS}}=1/12≈0.0833\)，G–S 更快。\par
+\par\noindent\hspace*{0.0em}3.\ Jacobi：\(||G_J||_∞≤\max_i∑_{j≠i}|a_{ij}|/|a_{ii}|<1\)；G–S：由严格对角占优可逐分量归纳得 \(||e_k||_∞→0\)（或 \(||G_{\mathrm{GS}}||_∞<1\)，按相应矩阵直接验证）。\par
+\par\noindent\hspace*{0.0em}4.\ 能量法/\allowbreak{}谱分析；详见教材；SOR 必要性用 Kahan \(ρ(G_ω)≥|ω-1|\)。\par
+\par\noindent\hspace*{0.0em}5.\ \(ω_{\mathrm{opt}}=2/(1+\sqrt{1-ρ_J^{2}})=2/(1+\sin(π/(n+1)))\)。\par
+\par\noindent\hspace*{0.0em}6.\ 见 §4.2；共轭性归纳；Krylov 子空间维数 ≤n。\par
+\par\noindent\hspace*{0.0em}7.\ 见 §4.2 例；2 步得 \((2/3,-1/3)\)。\par
+\par\noindent\hspace*{0.0em}8.\ 见 §4.3；收敛界用 \(κ(M^{-1}A)\)，取 \(M≈A\) 降低条件数。\par
+\par\noindent\hspace*{0.0em}9.\ 列表对比：Jacobi 并行但慢/\allowbreak{}条件；G–S 快些顺序；SOR 要调 ω；CG 对 SPD 高效、Krylov 最优。\par
+\end{document}

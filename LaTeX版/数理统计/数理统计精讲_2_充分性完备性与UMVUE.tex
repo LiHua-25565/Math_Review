@@ -1,0 +1,243 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{数理统计精讲（二）：充分性、完备性与 UMVUE}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应课件}：\texttt{chapter7\_\allowbreak{}1\_\allowbreak{}2\_\allowbreak{}sufficiency\_\allowbreak{}v8.pdf}、\texttt{chapter7\_\allowbreak{}3\_\allowbreak{}1\_\allowbreak{}rao\_\allowbreak{}blackwell.pdf}、\texttt{chapter7\_\allowbreak{}4\_\allowbreak{}completeness.pdf}。\\
+\textbf{目标}：解决“如何在所有无偏估计中找方差最小者（UMVUE/\allowbreak{}MVUE）”这一章。主线只有三件武器：\\
+因子分解（找充分）→ Rao–Blackwell（用条件期望改进）→ 完备性 + Lehmann–Scheffé（直接得到 UMVUE）。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{0. 主线逻辑图}
+\begin{mdpseudo}
+\noindent\hspace*{0.00em}\(\text{无偏估计}\ Y\text{（}E_θY=θ\text{）}\)\par
+\noindent\hspace*{1.65em}\(\text{│}\)\par
+\noindent\hspace*{1.65em}\(\text{├─}\ \text{充分统计量}\ U=f(X)\text{（因子分解判据）}\)\par
+\noindent\hspace*{1.65em}\(\text{│}\ \quad\ \text{│}\ Rao–Blackwell\)\par
+\noindent\hspace*{1.65em}\(\text{│}\ \quad\ \text{▼}\)\par
+\noindent\hspace*{1.65em}\(\text{│}\ \quad\ φ(U)=E[Y|U]\ \text{仍无偏，且}\ \operatorname{Var}(φ(U))≤\operatorname{Var}(Y)\ \quad\ ⇒\ \text{只需在}“U\ \text{的函数}”\text{里找最优}\)\par
+\noindent\hspace*{1.65em}\(\text{│}\)\par
+\noindent\hspace*{1.65em}\(\text{├─}\ \text{完备性：}E_θ[h(U)]=0\ ∀θ\ ⇒\ h(U)=0\ a.s.\)\par
+\noindent\hspace*{1.65em}\(\text{│}\)\par
+\noindent\hspace*{1.65em}\(\text{└─}\ Lehmann–Scheff{\text{é}}\text{：}U\ \text{完备且充分时，}\)\par
+\noindent\hspace*{5.50em}\(\text{无偏的}\ φ(U)\ \text{唯一且是}\ UMVUE\text{！}\)\par
+\end{mdpseudo}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 估计量的评价准则}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{无偏}：\(E_θ[Y]=θ\)（\(Y=u(X_1,…,X_n)\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{均方误差}：\(MSE_θ(Y)=E_θ[(Y-θ)^{2}] = \operatorname{Var}_θ(Y) + [Bias_θ(Y)]^{2}\)，\(Bias=E_θY-θ\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 无偏时 MSE=Var，故“无偏 + 方差最小”是常见最优准则。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{UMVUE（一致最小方差无偏估计）}：\texttt{Y*} 无偏，且对所有 \texttt{θ, 所有无偏 Y} 有 \(\operatorname{Var}_θ(Y*)≤\operatorname{Var}_θ(Y)\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 达到 CRLB 的无偏估计必为 UMVUE；反之 UMVUE 未必达到 CRLB。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 存在性：不一定存在（需推导）；找法：先找完备充分统计量，再构造其无偏函数。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 充分统计量}
+\subsection{2.1 定义}
+统计量 \(U=u(X_1,…,X_n)\) 是参数 θ 的\textbf{充分统计量}：给定 \(U=u\) 后，样本的条件分布与 θ 无关。等价（离散）：
+\[
+P_θ( X_1=x_1,…,X_n=x_n | U=u ) \text{与} θ \text{无关} .
+\]
+\textbf{直观}：U 已经把样本中关于 θ 的全部信息保留下来；知道 U 后，剩余样本的“随机性”不包含 θ 的信息（参数化模型中可用来重抽）。
+\subsection{2.2 判别：Neyman 因子分解定理（定理 7.2.1）}
+\textbf{定理}：\(U=u(X)\) 是 θ 的充分统计量 ⇔ 样本联合密度可分解为
+\[
+∏_{i=1}^n f_θ(x_i) = k_1( u(x) ; θ ) · k_2( x ) ,
+\]
+其中 \(k_1\) 只通过 \texttt{u(x)} 依赖样本，\(k_2\) 与 θ 无关。
+\par\noindent\hspace*{0.0em}\textbullet\ 离散情形把密度换成概率，同式。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 连续情形“几乎处处（对每个 θ）”成立；注意指示函数 \texttt{1\{...\}} 若含 θ 也要归到 \(k_1\) 或通过 \texttt{u} 表述。\par
+\textbf{比值判据（等价）}：若存在 \texttt{U} 使
+\[
+L_θ(x) / g( U(x) ; θ ) \text{与} θ \text{无关，}
+\]
+则 U 充分（就是因子分解的 \(k_1=g\)、\(k_2=\) 比值）。
+\subsection{2.3 典型充分统计量（必须会）}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+模型 & 充分统计量 & 因子分解要点 \\
+\hline
+\endhead
+\texttt{Bernoulli(p)} & \(∑X_i\) & \(p^{∑x}(1-p)^{n-∑x}\) \\
+\(Poisson(λ)\) & \(∑X_i\) & \(e^{-nλ} λ^{∑x}/∏x_i!\) \\
+\(Exp(rate λ)\) & \(∑X_i\) & \(λ^n e^{-λ∑x}\) \\
+\(N(μ,σ^{2})\)，σ² 已知 & \({\bar{X}}\)（或 \(∑X_i\)） & \(\exp(-(n(μ-{\bar{x}})^{2}+∑(x_i-{\bar{x}})^{2})/(2σ^{2}))\) \\
+\(N(μ,σ^{2})\)，μ、σ² 未知 & \(({\bar{X}}, ∑X_i^{2})\)（等价 \(({\bar{X}}, S^{2})\)） & \((σ^{2})^{-n/2}\exp(-[∑x_i^{2}-2μ∑x_i+nμ^{2}]/(2σ^{2}))\) \\
+\(U(0,θ)\) & \(X_{n}=\max X_i\) & \(L=θ^{-n}·1\{0≤X_{1}, X_{n}≤θ\}\)，示性函数含 θ 与 \(X_{n}\) \\
+\(U(θ,θ+1)\)（平移） & \(X_{1}\)（或 \(X_{n}\)） & 需示性函数范围 \\
+\(U(θ_1,θ_2)\) & \((X_{1},X_{n})\) & 区间由两端决定 \\
+指数族 \(f_θ(x)=\exp(∑η_j(θ)T_j(x)-A(θ)+B(x))\) & \((∑T_1(X_i),…,∑T_p(X_i))\) & 指数族标准结论 \\
+双参数 Gamma/\allowbreak{}Beta & 见指数族 & — \\
+截断分布/\allowbreak{}均匀类 & 次序统计量 & 画 support \\
+\hline
+\end{longtable}
+\subsection{2.4 指数族的充分统计量（实用捷径）}
+若单观测密度可写为
+\[
+f_θ(x) = h(x)·\exp( ∑_{j=1}^k η_j(θ) T_j(x) - A(θ) ) ,
+\]
+则样本的\textbf{充分统计量}是 \((∑_i T_1(X_i),…,∑_i T_k(X_i))\)（当 \(η_j\) 提供参数维度且无退化时还是完备的；见 §4）。例如正态 \(θ=(μ,v)\) 的 \(T=(x, x^{2})\)，对应 \((∑x_i,∑x_i^{2})\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. Rao–Blackwell 定理（定理 7.3.1）}
+\textbf{定理}：\texttt{U} 是 θ 的充分统计量，\texttt{Y} 是 θ 的无偏估计且 \(E_θ[Y^{2}]<∞\)。令
+\[
+φ(U) = E_θ[Y | U] .
+\]
+则：
+\par\noindent\hspace*{0.0em}1.\ \(φ(U)\) 是统计量（条件期望不依赖 θ，因 U 充分）；\par
+\par\noindent\hspace*{0.0em}2.\ \(E_θ[φ(U)] = E_θ[Y] = θ\)（无偏，全期望公式）；\par
+\par\noindent\hspace*{0.0em}3.\ \(\operatorname{Var}_θ(φ(U)) ≤ \operatorname{Var}_θ(Y)\)，且除非 \texttt{Y} 几乎必然是 U 的函数，一般严格小。\par
+\textbf{证明}：
+\par\noindent\hspace*{0.0em}\textbullet\ 全方差公式：\par
+\[
+\begin{gathered}
+\operatorname{Var}(Y) = E[ \operatorname{Var}(Y|U) ] + \operatorname{Var}( E[Y|U] ) \\
+= E[ \operatorname{Var}(Y|U) ] + \operatorname{Var}( φ(U) )
+\end{gathered}
+\]
+第一项 \(E[\operatorname{Var}(Y|U)] ≥ 0\)，故 \(\operatorname{Var}(φ(U))≤\operatorname{Var}(Y)\)；等号 ⇔ \(\operatorname{Var}(Y|U)=0\) a.s. ⇔ Y 是 U 的确定性函数。
+\textbf{用法}：给定一个粗糙的无偏估计 Y，对充分统计量条件化即可降方差。例：
+\par\noindent\hspace*{0.0em}\textbullet\ \(X_1\) 是 \texttt{Bernoulli(p)} 的无偏估计（\(E X_1=p\)）；对 \(U=∑X_i\) 条件化：\par
+\[
+E[X_1 | U=u] = u/n ⇒ φ(U)=U/n={\bar{X}} .
+\]
+所以 \({\bar{X}}\) 比单个 \(X_1\) 方差小（\(p(1-p)/n\) vs \(p(1-p)\)）。
+\par\noindent\hspace*{0.0em}\textbullet\ 指数 \(Exp(θ)\)：\(X_1\) 无偏；\(E[X_1|∑X]=(∑X)/n={\bar{X}}\)。\par
+\textbf{重要推论（定理 7.3.2）}：充分统计量的函数足以承载 MLE：若 \texttt{U} 充分，MLE \({\hat{θ}}\)（存在且唯一时）是 \texttt{U} 的函数（因为似然中只 \(k_1(U;θ)\) 依赖 θ）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 完备性}
+\subsection{4.1 定义（定义 7.4.1）}
+统计量 \texttt{U}（分布族 \(\{P_θ\}\)）称\textbf{完备}：对任意不依赖 θ 的（可测）函数 \texttt{h}，只要 \(E_θ|h(U)|<∞\) 对 θ 成立，且
+\[
+E_θ[ h(U) ] = 0 \quad ∀θ ,
+\]
+就有 \(P_θ( h(U)=0 )=1, ∀θ\)。
+\textbf{含义}：\texttt{U} 的分布族足够“丰富”，没有任何非零函数能与所有 \(P_θ\) 正交；这保证“无偏估计的唯一性”。
+\subsection{4.2 常见完备统计量与证明}
+\textbf{例 1（二项/\allowbreak{}Bernoulli）}：\(U=∑X_i \sim \quad Bin(n,θ)\) 完备。
+证明：设 \(E_θ h(U)=0 ∀θ∈(0,1)\)：
+\[
+∑_{u=0}^n h(u) C(n,u) θ^u (1-θ)^{n-u}=0 .
+\]
+除以 \((1-θ)^n\)，令 \(t=θ/(1-θ)∈(0,∞)\)：
+\[
+∑_{u=0}^n [h(u)C(n,u)] t^u=0, ∀t>0 .
+\]
+关于 t 的多项式恒为 0 ⇒ 各系数 \(h(u)C(n,u)=0\) ⇒ \(h(u)=0\)（u=0,…,n）。
+\textbf{例 2（Poisson）}：\(U=∑X_i \sim \quad Poisson(nλ)\) 完备。设 \(∑ h(u)e^{-nλ}(nλ)^u/u!=0\) ⇒ \(∑ h(u)(nλ)^u/u!=0\) 关于 λ 幂级数恒等 ⇒ \(h(u)=0\)。
+\textbf{例 3（指数族）}：若 \(f_θ\) 是一参数指数族 \(\exp(η(θ)T(x)-A(θ))h(x)\)，\(η(θ)\) 的值域含开区间，则 \(∑T(X_i)\) 完备（用拉普拉斯变换/\allowbreak{}幂级数恒等；了解）。
+\textbf{例 4（正态）}：\(({\bar{X}},S^{2})\) 对 \((μ,σ^{2})\) 完备；\({\bar{X}}\) 对 μ（σ² 固定）完备；\(∑X_i^{2}\) 对 σ²（μ=0 已知）完备。
+\textbf{反例/\allowbreak{}辨析（非完备统计量）}：
+\par\noindent\hspace*{0.0em}\textbullet\ 取 \(X_1,X_2\sim N(θ,1)\) i.i.d.，统计量 \(T=X_1-X_2\sim N(0,2)\)，其分布与 θ 无关；令 \(h(t)=t\)，则 \(E_θ[h(T)]=0\) 对一切 θ 成立，但 \(h(T)=T≠0\) a.e.，故 \texttt{T} 的分布族\textbf{不完备}（注意：\texttt{T} 也不是充分统计量）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(U(0,θ)\) 的分布族本身完备：若 \(∫_0^θ h(x)dx=0 ∀θ\)，对 θ 求导得 \(h=0\) a.e.。所以 \(X_{n}\) 完备；\(X_1\) 也完备但不充分，不能单靠它给出 UMVUE。\par
+\subsection{4.3 完备性 + 无偏 ⇒ 唯一（命题 7.4.1）}
+若 \texttt{U} 完备，\(φ(U)\), \(ψ(U)\) 都无偏（\(E_θ φ(U)=E_θ ψ(U)=θ\)），则 \(E_θ[φ-ψ]=0 ∀θ\) ⇒ \(φ(U)=ψ(U)\) a.s. 所以\textbf{完备统计量的无偏函数唯一}（不要求 U 充分）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. Lehmann–Scheffé 定理（定理 7.4.1）}
+\textbf{定理}：\texttt{U} 是 θ 的\textbf{完备充分统计量}；若 \(φ(U)\) 是 θ 的无偏估计（\(E_θ φ(U)=θ\)，且二阶矩有限），则 \(φ(U)\) 是唯一的 UMVUE。
+\textbf{证明}：设 \texttt{Y} 是任意无偏估计（二阶矩有限）。
+\par\noindent\hspace*{0.0em}1.\ 由 Rao–Blackwell，\(E[Y|U]\) 无偏且 \(\operatorname{Var}(E[Y|U])≤\operatorname{Var}(Y)\)；\par
+\par\noindent\hspace*{0.0em}2.\ \(E[Y|U]\) 与 \(φ(U)\) 都是 U 的无偏函数，故 \(E_θ[E[Y|U]-φ(U)]=0 ∀θ\)；\par
+\par\noindent\hspace*{0.0em}3.\ 由 U 完备性，\(E[Y|U]-φ(U)=0\) a.s. ⇒ \(E[Y|U]=φ(U)\) a.s.；\par
+\par\noindent\hspace*{0.0em}4.\ 故 \(\operatorname{Var}(φ(U))≤\operatorname{Var}(Y)\) 对所有无偏 Y 成立；且若另一个 UMVUE，由唯一性也 p=φ。\par
+\textbf{掌握要求}：会“找完备充分统计量 → 构造其无偏函数”。两个高频模型：
+\subsection{5.1 \(U(0,θ)\) 的 UMVUE}
+\par\noindent\hspace*{0.0em}\textbullet\ \(X_{n}=\max X_i\) 充分（因子分解：\(L=θ^{-n}·1\{0≤X_{1}, X_{n}≤θ\}\)）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(X_{n}\) 完备：其密度 \(f_{X_{n}}(y)=n y^{n-1}/θ^n\)，\(0<y<θ\)。若函数 h 满足 \(E_θ h(X_{n})=0 ∀θ\)：\par
+\[
+∫_0^θ h(y)·n y^{n-1}/θ^n dy=0 \quad ⇒ \quad ∫_0^θ h(y)y^{n-1}dy=0 ∀θ
+\]
+对 θ 求导 ⇒ \(h(θ)θ^{n-1}=0\) a.e. ⇒ h=0。
+\par\noindent\hspace*{0.0em}\textbullet\ 构造无偏函数：\(E[X_{n}]=nθ/(n+1)\)，所以\par
+\[
+φ(X_{n}) = (n+1)/n · X_{n} \quad \text{无偏} ⇒ UMVUE .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 方差：\(\operatorname{Var}(X_{n})= nθ^{2}/((n+1)^{2}(n+2))\)，\(\operatorname{Var}(φ)=θ^{2}/(n(n+2))\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 比较：\(2X_1\) 无偏，方差 \(4\operatorname{Var}(X_1)=4·θ^{2}/12=θ^{2}/3\)；大于 \(θ^{2}/[n(n+2)]\)（n≥2 时）；RB 会把 \(2X_1\) 变为 UMVUE（计算 \(E[2X_1|X_{n}]\) 得 \((n+1)X_{n}/n\)）。\par
+\subsection{5.2 指数分布（率 λ 或均值 θ）}
+\par\noindent\hspace*{0.0em}\textbullet\ \(X_i\sim Exp(rate λ)\)：\(U=∑X_i\) 充分；\(U\sim Gamma(n,λ)\)，\(E U=n/λ\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 无偏：\(φ(U)=(n-1)/U\) 因为 \(E[1/U] = λ/(n-1)\)（\(U\sim Gamma(n,λ)\), \(E[U^{-1}]=λ/(n-1)\)）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \texttt{U} 完备（Gamma 族完备）⇒ \((n-1)/∑X_i\) 是 UMVUE。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 注意 MLE 是 \(n/∑X_i\)（有偏）；UMVUE 与 MLE 不同。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 均值参数 θ（密度 \((1/θ)e^{-x/θ}\)）：\({\bar{X}}\) 无偏（且是充分完备统计量的函数）⇒ \({\bar{X}}\) 是 UMVUE；MLE 也是 \({\bar{X}}\)。\par
+\subsection{5.3 正态模型}
+\par\noindent\hspace*{0.0em}\textbullet\ \(σ^{2}\) 已知，μ 未知：\({\bar{X}}\) 无偏；\({\bar{X}}\) 完备充分 ⇒ UMVUE，方差 \(σ^{2}/n\) 达到 CRLB。\par
+\par\noindent\hspace*{0.0em}\textbullet\ μ、σ² 都未知：\(({\bar{X}},S^{2})\) 完备充分；\({\bar{X}}\) 是 μ 的 UMVUE；\(S^{2}=RSS/(n-1)\) 是 \(σ^{2}\) 的 UMVUE（不能达到有限样 CRLB，但渐近达到）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若 μ=0 已知、σ² 未知：\(∑X_i^{2}\) 完备充分；\({\hat{σ}}^{2}_{\mathrm{UMVUE}}=(1/n)∑X_i^{2}\)（这里是 UMVUE，MLE 同，注意与样本方差区别）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 二项：\(U=ΣX_i\) 完备充分；\({\bar{X}}=U/n\) 是 p 的 UMVUE。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Poisson：\({\bar{X}}\) 是 λ 的 UMVUE。\par
+\subsection{5.4 找 UMVUE 的流程与坑}
+\textbf{流程}：
+\par\noindent\hspace*{0.0em}1.\ 写联合密度，因子分解找充分统计量（通常是 \(∑T\) 或 \((X_{1},X_{n})\) 或 \(X_{n}\)）。\par
+\par\noindent\hspace*{0.0em}2.\ 验证完备性（幂级数恒等/\allowbreak{}求导/\allowbreak{}指数族/\allowbreak{}拉普拉斯）。\par
+\par\noindent\hspace*{0.0em}3.\ 求该统计量（或其函数）的无偏函数：\(E_θ φ(U)=θ\)，调整常数/\allowbreak{}换函数。\par
+\par\noindent\hspace*{0.0em}4.\ 由 Lehmann–Scheffé 下结论；顺带给方差/\allowbreak{}效率。\par
+\textbf{坑}：
+\par\noindent\hspace*{0.0em}\textbullet\ 仅“充分”不够唯一：还需完备性。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 仅“完备”不够：还需充分（如 \(X_1\) 对 \(U(0,θ)\) 完备但不充分，\(2X_1\) 不是 UMVUE）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(U(0,θ)\) 的 \(X_{n}\) 完备，不是 \(S^{2}\) 之类。\par
+\par\noindent\hspace*{0.0em}\textbullet\ UMVUE 不一定达到 CRLB；\(U(0,θ)\) 无正则，不能套 CRLB（其 UMVUE 方差下界另有方法）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 不要与“MLE”混：通常 \({\hat{θ}}_{\mathrm{MLE}}≠{\hat{θ}}_{\mathrm{UMVUE}}\)（如 \texttt{Exp(rate)}：MLE \(n/∑X\)，UMVUE \((n-1)/∑X\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 无偏估计的变换不保持无偏（\(g(θ)\) 要用 Delta 或另行构造）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 自测题（答案要点）}
+\par\noindent\hspace*{0.0em}1.\ 用因子分解定理证明 \(Poisson(λ)\) 的 \(ΣX_i\) 充分；并说明其完备性。\par
+\par\noindent\hspace*{0.0em}2.\ 设 \(X_1,…,X_n \sim \quad U(0,θ)\)，求 \(θ\) 的 UMVUE 及方差；验证 \(X_{n}\) 完备。\par
+\par\noindent\hspace*{0.0em}3.\ 设 \(X_i\sim Exp(rate λ)\)，求 \(λ\) 的 MLE、UMVUE；比较。\par
+\par\noindent\hspace*{0.0em}4.\ 用 Rao–Blackwell 把 \(2X_1\) 改进为 \(U(0,θ)\) 的 UMVUE（计算 \(E[2X_1|X_{n}]\)）。\par
+\par\noindent\hspace*{0.0em}5.\ 判断 \(T=X_1-X_2\)（\(X_i\sim N(θ,1)\) 独立）是否完备统计量？说明。\par
+\par\noindent\hspace*{0.0em}6.\ 正态 \(N(μ,σ^{2})\) 双参数：写充分统计量、UMVUE of \(σ^{2}\)；为什么 MLE 不是无偏。\par
+\par\noindent\hspace*{0.0em}7.\ 证明：若 \texttt{U} 完备，则 \texttt{U} 的无偏函数（若存在）唯一。\par
+\textbf{答案要点}：
+\par\noindent\hspace*{0.0em}1.\ \(L=∏ e^{-λ}λ^{x_i}/x_i! = e^{-nλ}λ^{Σx_i}/∏x_i!\)，只通过 \(Σx_i\) 依赖 θ；令 \texttt{h(U)} 满足 \(E h(U)=0 ∀λ\)，得幂级数恒等（乘 \(e^{nλ}\)）⇒ 系数全零 ⇒ h(u)=0；完备。\par
+\par\noindent\hspace*{0.0em}2.\ 见 §5.1：\((n+1)X_{n}/n\)，方差 \(θ^{2}/[n(n+2)]\)。\par
+\par\noindent\hspace*{0.0em}3.\ MLE \texttt{n/\allowbreak{}U}，有偏（\(E n/U = nλ/(n-1)\)）；UMVUE \((n-1)/U\)（因 \(E(1/U)=λ/(n-1)\)）。\par
+\par\noindent\hspace*{0.0em}4.\ 给定 \(X_{n}=m\) 时，最大值出现在哪一个位置是等可能的；其余 n−1 个观测条件独立同分布 \texttt{U(0,m)}（由对称性）。故\par
+\(E[X_1 | X_{n}=m] = (1/n)·m + ((n-1)/n)·(m/2) = (n+1)m/(2n)\)， 从而 \(E[2X_1 | X_{n}] = (n+1)X_{n}/n\)，即 \(2X_1\) 经条件化变为 \((n+1)X_{n}/n\)。
+\par\noindent\hspace*{0.0em}5.\ \texttt{T\textasciitilde{}N(0,2)} 与 θ 无关；\(E_θ[T]=0\) 但 T≠0，故分布族不完备。\par
+\par\noindent\hspace*{0.0em}6.\ 充分 \(({\bar{X}},∑X_i^{2})\) 或 \(({\bar{X}},S^{2})\)；无偏 \(S^{2}=RSS/(n-1)\)，完备充分（正态双参数指数族）⇒ UMVUE；MLE \({\hat{σ}}^{2}=RSS/n\)，\(E=(n-1)σ^{2}/n\)，有偏。\par
+\par\noindent\hspace*{0.0em}7.\ 见 §4.3。\par
+\end{document}

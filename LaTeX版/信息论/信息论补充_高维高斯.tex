@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{信息论补充：高维高斯（多元正态）速讲}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应内容}：第 8 章微分熵中的多元正态熵（第 13 讲讲义 定理 4.3）、8.2（Ky Fan 行列式不等式）、8.9（高斯互信息）、9.2（多输出高斯信道）。\\
+\textbf{约定}：\texttt{X} 为 \texttt{n} 维列向量；\(μ = E[X]\)；\(K = \operatorname{Cov}(X)\)；\(|K|\) 为行列式；\texttt{ᵀ} 为转置；\texttt{ln} 为自然对数（答案 nat），比特制除以 \texttt{ln 2}。公式均为纯文本写法。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 从一维到 n 维}
+\textbf{一维正态（高斯）} \(X \sim \quad N(μ,σ^{2})\)，密度
+\[
+f(x) = 1/\sqrt{2πσ^{2}} · \exp(-(x-μ)^{2}/(2σ^{2})) .
+\]
+均值 \(μ\) 决定中心，方差 \(σ^{2}\) 决定胖瘦；标准正态 \texttt{Z \textasciitilde{} N(0,1)} 是 \(μ=0,σ^{2}=1\) 的情形。
+\textbf{n 维高斯} 用一个\textbf{均值向量} \(μ\) 和一个\textbf{协方差矩阵} \texttt{K} 描述：
+\[
+μ = E[X] = (E[X_1], …, E[X_n])^{T} ,
+\]
+\[
+K = \operatorname{Cov}(X) = E[(X-μ)(X-μ)^{T}]
+\]
+\[
+\begin{gathered}
+= [[K_{11}, K_{12}, …, K_{1n}], \\
+[K_{21}, K_{22}, …, K_{2n}], \\
+… \\
+[K_{n1}, K_{n2}, …, K_{\mathrm{nn}}]] , \\
+\text{其中} K_{\mathrm{ij}} = \operatorname{Cov}(X_i, X_j) = E[(X_i-μ_i)(X_j-μ_j)] .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 对角元 \(K_{\mathrm{ii}} = \operatorname{Var}(X_i)\) 是各分量的方差；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 非对角元 \(K_{\mathrm{ij}}\) 描述第 i、j 个分量的相关性，\(K_{\mathrm{ij}} = ρ_{\mathrm{ij}} σ_i σ_j\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{K} 对称半正定（\(K_{\mathrm{ij}} = K_{\mathrm{ji}}\)，且对任意向量 \texttt{a}，\(a^{T}Ka = \operatorname{Var}(a^{T}X) ≥ 0\)）。\par
+\textbf{非退化情形}（\texttt{K} 正定，\(|K| > 0\)）：\texttt{X} 有 \texttt{n} 维密度
+\[
+\begin{gathered}
+f_X(x) = 1/((2π)^{n/2}·|K|^{1/2}) \\
+· \exp(-\tfrac{1}{2}·(x-μ)^{T} K^{-1} (x-μ)) .
+\end{gathered}
+\]
+记作 \(X \sim \quad N_n(μ, K)\)。一维时就是开头那个公式（\(n=1, K=σ^{2}\)）。
+\begin{mdquote}
+若 \texttt{K} 奇异（如有某个分量方差为 0，或两分量完全线性相关），分布只支撑在低维平面上，不存在 n 维密度；8.2 中这类情形用 \(K + εI\) 逼近处理。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 为什么密度长这个样子}
+最直观的构造：取 \texttt{n} 个相互独立的标准正态变量 \(Z = (Z_1,…,Z_n)^{T}\)，\(Z_i \sim \quad N(0,1)\)。它们的联合密度是
+\[
+\begin{gathered}
+f_Z(z) = (2π)^{-n/2}·\exp(-\tfrac{1}{2}(z_1^{2} + … + z_n^{2})) \\
+= (2π)^{-n/2}·\exp(-\tfrac{1}{2} z^{T}z) .
+\end{gathered}
+\]
+现在做仿射变换
+\[
+X = μ + A Z ,
+\]
+其中 \texttt{A} 为 \(n×n\) 矩阵。则
+\[
+\begin{gathered}
+E[X] = μ , \\
+\operatorname{Cov}(X) = E[(AZ)(AZ)^{T}] = A·E[ZZ^{T}]·A^{T} = A A^{T} =: K .
+\end{gathered}
+\]
+下面做密度变换 \(x = μ + Az\)，\(z = A^{-1}(x-μ)\)，\(dx = |\det A| dz\)：
+\[
+\begin{gathered}
+f_X(x) = f_Z(A^{-1}(x-μ)) / |\det A| \\
+= 1/[(2π)^{n/2}|\det A|] \\
+· \exp(-\tfrac{1}{2} (x-μ)^{T} (A^{-1})^{T}A^{-1} (x-μ)) .
+\end{gathered}
+\]
+而 \((A^{-1})^{T}A^{-1} = (AA^{T})^{-1} = K^{-1}\)，\(|\det A| = |K|^{1/2}\)，代入就是上面的公式。
+反过来，任意正定对称阵 \texttt{K} 都能写成 \(K = AA^{T}\)，比如取特征分解 \(K = QΛQ^{T}\) 后令 \(A = QΛ^{1/2}Q^{T}\)。所以：
+\textbf{n 维高斯 = 独立标准正态经过线性变换（平移、缩放、旋转、拉伸）得到。}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 几何图像：协方差矩阵的特征分解决定形状}
+对正定对称阵作特征分解
+\[
+K = QΛQ^{T} , \quad Λ = \operatorname{diag}(λ_1,…,λ_n) , \quad Q^{T}Q = I ,
+\]
+\(λ_i > 0\) 是特征值（对应第 i 个主方向的方差），\(q_i\) 是 \texttt{Q} 的第 i 列（单位正交特征向量）。令
+\[
+U = Q^{T}(X-μ) ,
+\]
+则 \(E[U] = 0\)，\(\operatorname{Cov}(U) = Q^{T}KQ = Λ\)。对高斯来说，协方差为 0 即为独立，于是
+\[
+U_1, …, U_n \text{相互独立，且} U_i \sim \quad N(0, λ_i) .
+\]
+也就是说：\textbf{沿着特征向量 \(q_i\) 的方向看，各方向独立，方差就是 \(λ_i\)。} 密度等值线
+\[
+(x-μ)^{T} K^{-1} (x-μ) = c
+\]
+是中心在 \(μ\) 的\textbf{椭球面}，半轴长正比于 \(\sqrt{λ_i}\)、方向为 \(q_i\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 某个 \(λ_i\) 很大 → 那个方向很“扁长”；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 某个 \(λ_i\) 很小 → 那个方向很“窄”；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(|K| = λ_1λ_2…λ_n\) 是“体积因子”。\par
+\textbf{二维例子}：\(K = [[σ_1^{2}, ρσ_1σ_2], [ρσ_1σ_2, σ_2^{2}]]\)，\(|K| = σ_1^{2}σ_2^{2}(1-ρ^{2})\)。\(|ρ|\) 越接近 1，椭圆越细长，\(|K|\) 越小，熵也越小（见 §5）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 五条常用性质}
+\textbf{(1) 边缘分布仍是高斯}：取出任意子向量，仍是高斯，均值取对应分量、协方差取对应子块。特别地每个分量 \(X_i \sim \quad N(μ_i, K_{\mathrm{ii}})\)。
+\textbf{(2) 线性变换仍是高斯}：\texttt{B} 为 \(m×n\) 矩阵，\texttt{b} 为 \texttt{m} 维向量，则
+\[
+BX + b \sim \quad N_m(Bμ + b, BKB^{T}) .
+\]
+特别地，一维线性组合 \(a^{T}X \sim \quad N(a^{T}μ, a^{T}Ka)\)（这常用来算方差：\(\operatorname{Var}(a^{T}X) = a^{T}Ka\)）。
+\textbf{(3) 联合高斯下，不相关 ⇔ 独立}：若把 \(X = (X_1, X_2)\) 分块，协方差为
+\[
+\begin{gathered}
+K = [[K_{11}, K_{12}], \\
+[K_{21}, K_{22}]] ,
+\end{gathered}
+\]
+则 \(X_1\) 与 \(X_2\) 独立 ⇔ \(K_{12} = 0\)。注意：一般随机变量“不相关”不等于“独立”，这条是高斯特有的。
+\textbf{(4) 条件分布仍是高斯}（最重要的计算工具）。设
+\[
+μ = (μ_1, μ_2)^{T} , \quad K = [[K_{11}, K_{12}], [K_{21}, K_{22}]] ,
+\]
+且 \(K_{22}\) 可逆，则给定 \(X_2 = x_2\) 时
+\[
+\begin{gathered}
+X_1 | X_2 = x_2 \sim \quad N( μ_1 + K_{12} K_{22}^{-1}(x_2-μ_2), \\
+K_{11} - K_{12} K_{22}^{-1} K_{21} ) .
+\end{gathered}
+\]
+要点：条件均值是 \(x_2\) 的\textbf{线性函数}；条件协方差是 Schur 补 \(K_{11} - K_12K_{22}^{-1}K_{21}\)，\textbf{与 \(x_2\) 无关}。
+推论（三个标量高斯 \texttt{(X,Y,Z)}）：给定 \texttt{Y} 后 \texttt{X} 与 \texttt{Z} 条件独立 ⇔ 条件协方差为 0：
+\[
+\operatorname{Cov}(X,Z|Y) = \operatorname{Cov}(X,Z) - \operatorname{Cov}(X,Y)·\operatorname{Cov}(Y,Z)/\operatorname{Var}(Y) = 0 .
+\]
+若 \(X→Y→Z\) 是马尔可夫链（在联合高斯下等价于 \(X ⟂ Z | Y\)），就有
+\[
+ρ_{\mathrm{XZ}} = ρ_{\mathrm{XY}}·ρ_{\mathrm{YZ}} .
+\]
+\textbf{(5) 独立高斯之和仍是高斯}（方差相加）：若 \(X \sim \quad N(μ_1,K_1)\) 与 \(Y \sim \quad N(μ_2,K_2)\) 独立，则
+\[
+X + Y \sim \quad N(μ_1+μ_2, K_1 + K_2) .
+\]
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 微分熵与最大熵}
+\textbf{(1) 熵公式}（nat）：
+\[
+h(X) = \tfrac{1}{2} \ln( (2πe)^n·|K| ) .
+\]
+若用比特：\(\tfrac{1}{2} \log_{2}((2πe)^n|K|)\)。\textbf{只依赖 \(|K|\)（体积），不依赖均值 \(μ\)}（平移不改变熵）。
+推导：对 \(\ln f_X(x) = -\tfrac{1}{2} \ln((2π)^n|K|) - \tfrac{1}{2}(x-μ)^{T}K^{-1}(x-μ)\) 取期望，
+\[
+\begin{gathered}
+h(X) = -E[\ln f_X(X)] \\
+= \tfrac{1}{2} \ln((2π)^n|K|) + \tfrac{1}{2} E[(X-μ)^{T}K^{-1}(X-μ)] .
+\end{gathered}
+\]
+其中（令 \(Y = X-μ\)，\(\operatorname{Cov}(Y)=K\)）
+\[
+\begin{gathered}
+E[Y^{T}K^{-1}Y] = E[\operatorname{tr}(K^{-1} YY^{T})] \\
+= \operatorname{tr}(K^{-1}·E[YY^{T}]) \\
+= \operatorname{tr}(K^{-1}K) = \operatorname{tr}(I_n) = n .
+\end{gathered}
+\]
+故 \(h(X) = \tfrac{1}{2}\ln((2π)^n|K|) + n/2 = \tfrac{1}{2}\ln((2πe)^n|K|)\)。
+一维 \(n=1\) 即 \(h = \tfrac{1}{2}\ln(2πeσ^{2})\)；若 \texttt{K} 对角，\(|K| = ∏σ_i^{2}\)，熵正好是各分量熵之和（独立）。
+\textbf{(2) 最大熵定理}：在“均值 \(μ\)、协方差 \texttt{K} 给定”的所有 \texttt{n} 维分布中，\textbf{高斯分布使微分熵最大}，且最大值为 \(\tfrac{1}{2}\ln((2πe)^n|K|)\)。
+证明（与第 13 讲定理 6.9 同型）：设 \texttt{g} 是任意与 \(X \sim \quad N_n(μ,K)\) 同均值、同协方差的密度，\(φ\) 为高斯密度。由 \(D(g‖φ) ≥ 0\)：
+\[
+0 ≤ D(g‖φ) = -h(g) - ∫g \ln φ .
+\]
+而 \(\ln φ(x) = -\tfrac{1}{2}\ln((2π)^n|K|) - \tfrac{1}{2}(x-μ)^{T}K^{-1}(x-μ)\)，其中二次项的 \texttt{g}-期望为
+\[
+E_g[(X-μ)^{T}K^{-1}(X-μ)] = \operatorname{tr}(K^{-1}·\operatorname{Cov}_g(X)) = \operatorname{tr}(K^{-1}K) = n ,
+\]
+与高斯自身相同。所以 \(∫g \ln φ = -h(φ)\)，代入得
+\[
+0 ≤ D(g‖φ) = h(φ) - h(g) \quad ⇒ \quad h(g) ≤ h(φ) .
+\]
+等号当且仅当 \(g = φ\)。
+\textbf{(3) 常见特例}：
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{n} 个相互独立的正态，方差 \(σ_i^{2}\)：\(|K| = ∏σ_i^{2}\)，熵 \(∑ \tfrac{1}{2}\ln(2πeσ_i^{2})\)（可加）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 相关系数 \(ρ\) 的二维高斯：\(h = \tfrac{1}{2}\ln((2πeσ_1σ_2)^{2}(1-ρ^{2}))\)；相比独立时少 \(-\tfrac{1}{2}\ln(1-ρ^{2})\)（相关性减少联合熵）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 单位协方差 \(I_n\)：\(h = \tfrac{1}{2}\ln(2πe)^n\)。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 高斯的互信息（为 8.9 准备）}
+设 \texttt{(X,Y)} 联合高斯，\(\operatorname{Var} X = σ_X^{2}\)，\(\operatorname{Var} Y = σ_Y^{2}\)，相关系数 \(ρ\)。则
+\[
+\begin{gathered}
+I(X;Y) = h(X) + h(Y) - h(X,Y) \\
+= \tfrac{1}{2}\ln(2πeσ_X^{2}) + \tfrac{1}{2}\ln(2πeσ_Y^{2}) \\
+- \tfrac{1}{2}\ln((2πe)^{2}σ_X^{2}σ_Y^{2}(1-ρ^{2})) \\
+= -\tfrac{1}{2} \ln(1-ρ^{2}) \quad (\,\text{nat}) \\
+= -\tfrac{1}{2} \log_{2}(1-ρ^{2}) (\,\text{bit}) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(ρ = 0\) ⇒ \(I = 0\)（独立）；\(|ρ| → 1\) ⇒ \(I → ∞\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 更一般地，对向量 \(X∈R^m, Y∈R^k\)，把联合协方差排成\par
+\[
+K_{XY} = [[K_X, K_{\mathrm{XY}}], [K_{\mathrm{YX}}, K_Y]] ,
+\]
+则 \(I(X;Y) = \tfrac{1}{2}\ln( |K_X|·|K_Y| / |K_{XY}| )\)。
+\textbf{8.9 的用法}：\texttt{(X,Y,Z)} 联合高斯且 \(X→Y→Z\) 为马尔可夫链，等价于 \(X ⟂ Z | Y\)，即
+\[
+\begin{gathered}
+\operatorname{Cov}(X,Z|Y) = \operatorname{Cov}(X,Z) - \operatorname{Cov}(X,Y)\operatorname{Cov}(Y,Z)/\operatorname{Var}(Y) = 0 \\
+⇒ \quad ρ_{\mathrm{XZ}} = ρ_{\mathrm{XY}}·ρ_{\mathrm{YZ}} .
+\end{gathered}
+\]
+于是 \(I(X;Z) = -\tfrac{1}{2}\ln(1 - ρ_{\mathrm{XZ}}^{2}) = -\tfrac{1}{2}\ln(1 - ρ_1^{2}ρ_2^{2})\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{7. 为什么作业里到处用高维高斯}
+\textbf{8.2（Ky Fan 行列式不等式）}：\(X_1 \sim \quad N(0,K_1)\)，\(X_2 \sim \quad N(0,K_2)\)，\(θ \sim \quad Bernoulli(λ)\)，\(Z = X_θ\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 条件作用降熵：\(h(Z) ≥ h(Z|θ) = λh(X_1) + (1-λ)h(X_2)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 高斯协方差公式给出 \(\operatorname{Cov}(Z) = λK_1 + (1-λ)K_2\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 固定协方差时高斯熵最大：\(h(Z) ≤ \tfrac{1}{2}\ln((2πe)^n |λK_1+(1-λ)K_2|)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 把 \(h(X_i) = \tfrac{1}{2}\ln((2πe)^n|K_i|)\) 代入，两边消去 \(\tfrac{1}{2}\ln((2πe)^n)\) 即得\par
+\[
+|λK_1 + (1-λ)K_2| ≥ |K_1|^λ·|K_2|^{1-λ} .
+\]
+核心就是“高斯的熵只由 \(|K|\) 决定”这一条公式。
+\textbf{9.2（多输出高斯信道）}：\(Y = AX + Z\)，\texttt{Z \textasciitilde{} N(0,K)}，\(E[X^{2}] ≤ P\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 对任意输入，\(\operatorname{Cov}(Y) ≤ K + PAA^{T}\)（半正定序），故 \(h(Y) ≤ \tfrac{1}{2}\ln((2πe)^n|K + PAA^{T}|)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 取高斯输入 \texttt{X \textasciitilde{} N(0,P)} 取等号，所以\par
+\[
+C = \tfrac{1}{2} \ln( |K + PAA^{T}| / |K| ) = \tfrac{1}{2} \ln(1 + P·A^{T}K^{-1}A) .
+\]
+最后一步用了行列式更新公式（\(u = \sqrt{P} A\)）：
+\[
+|K + uu^{T}| = |K|·(1 + u^{T}K^{-1}u) .
+\]
+若 \texttt{K} 的特征值为 \(λ_i\)，换到特征基后并联子信道独立，容量就是各子信道注水之和——这就是“对噪声特征值注水”的来源。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{8. 易错点}
+\par\noindent\hspace*{0.0em}1.\ \textbf{\texttt{K} 必须正定才有 n 维密度}；奇异时不要写 \(K^{-1}\)，用 \(K+εI\) 取极限（8.2 的做法）。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{不相关 ≠ 独立}（一般分布不成立）；但\textbf{联合高斯}时两者等价。反过来，“每个分量都是正态”也推不出“联合高斯”，必须还要求联合结构是高斯（线性变换模型或密度公式）。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{熵只看 \(|K|\)}：对角元大不代表熵一定大，还要看相关性；\(|ρ|\) 越大，\(|K|\) 越小，熵越小。\par
+\par\noindent\hspace*{0.0em}4.\ \textbf{条件协方差与条件变量值无关}，但条件均值线性依赖 \(x_2\)。\par
+\par\noindent\hspace*{0.0em}5.\ 用 \texttt{aᵀX} 的方差时写 \texttt{aᵀKa}（不是 \texttt{aᵀK} 或 \(|a|^{2}K\)）。\par
+\par\noindent\hspace*{0.0em}6.\ 线性变换的协方差是 \texttt{BKBᵀ}；\texttt{B} 不是方阵时 \texttt{det} 不出现，但 \texttt{h(BX+b)} 会用到秩，必要时加入独立噪声补维。\par
+\end{document}

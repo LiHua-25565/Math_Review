@@ -1,0 +1,443 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{信息论精讲（三）：信道容量、微分熵与高斯信道}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{对应内容}：教材第 7、8、9 章；课件第 9–11、13–14 讲与第 17 讲（习题课 3）；作业 exe6、exe7、exe8、exe9-1、exe10。\\
+\textbf{约定}：离散容量用 bit（log₂）；高斯/\allowbreak{}连续公式用 \texttt{ln} 时注明 nat，用 bit 时写 \(\log_{2}\)；\(h_b\) 为二元熵。高维高斯的详细推导另见 \texttt{信息论补充\_\allowbreak{}高维高斯.md}。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第一部分：离散无记忆信道与容量（第 7 章）}
+\section{1.1 基本定义}
+\textbf{离散无记忆信道（DMC）} 由输入字母表 \texttt{X}、输出字母表 \texttt{Y} 和转移概率 \(p(y|x)\) 组成；每次使用独立，\texttt{n} 次使用的转移概率为 \(∏_{i=1}^n p(y_i|x_i)\)。
+\textbf{容量}：
+\[
+C = \max_{p(x)} I(X;Y) ,
+\]
+其中 \texttt{I(X;Y)} 用联合分布 \(p(x)p(y|x)\) 计算。
+\textbf{三条基本性质}：
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{I(X;Y)} 关于输入分布 \texttt{p(x)} 是\textbf{凹函数}，故最大值唯一（或在一个凸集上），可用凸优化/\allowbreak{}Blahut–Arimoto 数值求。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{I(X;Y)} 关于信道 \(p(y|x)\) 是\textbf{凸函数}（对“信道混合”）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 数据处理的直接推论：任何串联处理/\allowbreak{}译码都不会增加 \texttt{I(X;Y)}；\(C ≥ 0\)，无噪信道 \(C=\log|X|\)。\par
+\section{1.2 常见信道的容量（必须背）}
+\textbf{（1）无噪信道}：\(Y=X\)（一一对应），\(H(Y|X)=0\)，取 \texttt{X} 均匀使 \(H(Y)=\log|X|\)，故 \(C=\log|X|\)。
+\textbf{（2）二元对称信道 BSC(p)}：\(p(1|0)=p(0|1)=p\)，\(0≤p≤1/2\)。
+\[
+\begin{gathered}
+C = 1 - h_b(p) \quad \,\text{bit}/\text{次使用} \text{，} \\
+h_b(p) = -p \log_{2}p - (1-p) \log_{2}(1-p) .
+\end{gathered}
+\]
+证明：
+\par\noindent\hspace*{0.0em}\textbullet\ 上界：\(H(Y|X)=h_b(p)\) 与输入分布无关；\(H(Y)≤\log_{2}2=1\)，故 \(I(X;Y)=H(Y)-h_b(p)≤1-h_b(p)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 达到：取 \texttt{X} 均匀（\(p=1/2\)）⇒ \texttt{Y} 均匀（BSC 的对称性），\(H(Y)=1\)，\(I=1-h_b(p)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 特例：\(p=0\) ⇒ \(C=1\)；\(p=1/2\) ⇒ \(C=0\)（输出与输入独立）。\par
+\textbf{（3）二元擦除信道 BEC(ε)}：输出字母表 \texttt{\{0,1,e\}}；输入 \texttt{0} 以 \(1-ε\) 输出 \texttt{0}、以 \(ε\) 输出 \texttt{e}；输入 \texttt{1} 类似。
+\[
+C = 1 - ε \quad \,\text{bit}/\text{次使用} .
+\]
+证明：\(H(X|Y)=ε H(X)\)：
+\[
+I(X;Y) = H(X) - H(X|Y) = H(X) - εH(X) = (1-ε)H(X) ≤ 1-ε .
+\]
+取 \texttt{X} 均匀（\(H(X)=1\)）达到。
+\textbf{（4）对称信道}：转移矩阵的行是彼此置换，且各列和相等（\(m×n\) 阵）。此时：
+\par\noindent\hspace*{0.0em}\textbullet\ 对任意输入，\(H(Y|X)=H(row)\) 相同；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 取输入均匀 ⇒ 输出均匀（列和相等），\(H(Y)=\log_{2}|Y|\)。\par
+故
+\[
+C = \log_{2}|Y| - H(row) .
+\]
+（\textbf{弱对称}：行互为置换、列和相等即可，公式相同。）
+\textbf{例}：转移矩阵
+\[
+\begin{gathered}
+P = [[1/2, 1/3, 1/6], \\
+[1/6, 1/2, 1/3], \\
+[1/3, 1/6, 1/2]]
+\end{gathered}
+\]
+行互为置换，列和都等于 1，是对称信道；\(H(row)=h_b\) 型三元熵，容量 \(\log_{2}3 - H(1/2,1/3,1/6)\)。均匀输入达到。
+\textbf{（5）一般 DMC}：无闭式。若猜最优输入在边界（某些 \(p(x)=0\)），要检查 KKT 条件；习题课 3 例 0.3 就是“容量由某输入字符概率为 0 的分布达到”的情形。
+\textbf{（6）加性模信道}：\(Y = X + Z \bmod m\)，\texttt{Z} 与 \texttt{X} 独立，取值均匀分布在某集合上（如 \texttt{mod 11} 上 \texttt{Z} 均匀取 \texttt{\{1,2,3\}}）：
+\[
+\begin{gathered}
+H(Y|X) = H(Z) = \log_{2}3 , \\
+H(Y) ≤ \log_{2}11 ,
+\end{gathered}
+\]
+取 \texttt{X} 在 \(Z_{11}\) 上均匀 ⇒ \texttt{Y} 均匀，故
+\[
+C = \log_{2}11 - \log_{2}3 = \log_{2}(11/3) \,\text{bit} .
+\]
+\textbf{（7）时变/\allowbreak{}并联无记忆信道}：若每个时刻 i 的信道 \(p_i(y|x)\) 不同但彼此独立，且无总功率约束，则 \texttt{n} 次使用的容量是各次之和：
+\[
+\max I(X^n;Y^n) = ∑_i C_i .
+\]
+例：BSC(\(p_i\)) 时变信道 ⇒ \(∑_i [1-h_b(p_i)]\)；取 \(X_i\) 各自均匀。
+\textbf{（8）乘性二元信道}（习题课 3）：\(Y = XZ\)，\texttt{X\textasciitilde{}Bernoulli(p)}，\(Z\sim Bernoulli(α)\) 独立。 \(P(Y=1)=pα\)，故 \(H(Y)=h_b(pα)\)；给定 \(X=1\) 时 \(Y=Z\)，\(H(Y|X=1)=h_b(α)\)；给定 \(X=0\) 时 \(Y=0\)，熵 0。所以
+\[
+\begin{gathered}
+H(Y|X) = p h_b(α) , \\
+I(X;Y) = h_b(pα) - p h_b(α) .
+\end{gathered}
+\]
+对 \(p∈[0,1]\) 优化即为该信道容量（一般数值求导）。
+\section{1.3 联合典型序列与信道编码定理}
+\subsection{联合典型性}
+\((X^n,Y^n)\) 按 \(∏ p(x_i,y_i)\) 独立生成。定义联合典型集
+\[
+\begin{gathered}
+A_ε^{n}(X,Y) = \{ (x^n,y^n) : \\
+|-(1/n)\log p(x^n,y^n) - H(X,Y)| ≤ ε , \\
+|-(1/n)\log p(x^n) - H(X)| ≤ ε , \\
+|-(1/n)\log p(y^n) - H(Y)| ≤ ε \} .
+\end{gathered}
+\]
+\textbf{联合 AEP}：\(P((X^n,Y^n)∈A_ε^{n}) → 1\)。
+\textbf{条件典型集}：\(A_ε^{n}(Y|x^n) = \{ y^n : (x^n,y^n)∈A_ε^{n}(X,Y) \}\)。若 \(x^n\) 由 \(p(x^n)\) 生成，则对充分大 n：
+\[
+(1-ε) 2^{n(H(Y|X)-ε)} ≤ |A_ε^{n}(Y|x^n)| ≤ 2^{n(H(Y|X)+ε)} ,
+\]
+且 \(P(Y^n∈A_ε^{n}(Y|x^n) | X^n=x^n) ≥ 1-ε\)。
+\textbf{关键计数引理}：若 \({\tilde{X}}^n \sim \quad p(x^n)\) 与 \({\tilde{Y}}^n \sim \quad p(y^n)\) \textbf{独立}（与真实联合分布不同），则
+\[
+P( ({\tilde{X}}^n,{\tilde{Y}}^n) ∈ A_ε^{n}(X,Y) ) ≤ 2^{-n(I(X;Y)-3ε)} .
+\]
+（因为每个联合典型序列的联合概率约 \(2^{-n(H(X,Y)±ε)}\)，而对独立对概率约 \(2^{-n(H(X)+H(Y)±2ε)}\)，比值 \(=2^{-n(I±3ε)}\)。）
+\subsection{信道编码定理}
+\textbf{可达性（随机编码 + 联合典型译码）}：
+\par\noindent\hspace*{0.0em}1.\ 取输入分布 \texttt{p(x)}（先取达到容量的分布或任意 p）。\par
+\par\noindent\hspace*{0.0em}2.\ 随机生成 \(M=2^{nR}\) 个码字 \(x^n(w)\)，每个按 \(∏p(x_i)\) i.i.d. 生成，码本双方已知。\par
+\par\noindent\hspace*{0.0em}3.\ 收到 \(y^n\)，找唯一 \texttt{ŵ} 使 \((x^n({\hat{w}}), y^n) ∈ A_ε^{n}\)；若无或不止一个，报错。\par
+\par\noindent\hspace*{0.0em}4.\ 误差分析：发送 \(W=1\) 时，错误事件包括：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \((x^n(1),Y^n)\) 不联合典型：概率 ≤ ε；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 存在 \(w≠1\) 使 \((x^n(w),Y^n)\) 联合典型：由计数引理，固定 w 的概率 ≤ \(2^{-n(I-3ε)}\)；对 \(M-1 < 2^{nR}\) 个 w 用 union bound：\par
+\[
+P_e ≤ ε + 2^{nR}·2^{-n(I(X;Y)-3ε)} = ε + 2^{-n(I(X;Y)-R-3ε)} .
+\]
+若 \(R < I(X;Y)-3ε\)，则 \(P_e → 0\)。取 \texttt{p(x)} 达到 \texttt{C}，得任意 \(R<C\) 可达；再用平均误差存在码本 ⇒ 存在确定性码。
+\textbf{逆定理（Fano）}：设消息 \texttt{W} 均匀取 \(\{1,…,2^{nR}\}\)，\(X^n\) 是 \texttt{W} 的编码（可随机化，固定后确定），\(Y^n\) 为信道输出，估计 \({\hat{W}}={\hat{G}}(Y^n)\)，\(P_e=\Pr({\hat{W}}≠W)\)。由 Fano：
+\[
+H(W|Y^n) ≤ h_b(P_e) + P_e \log(2^{nR}-1) ≤ 1 + P_e·nR .
+\]
+又
+\[
+\begin{gathered}
+nR = H(W) = I(W;Y^n) + H(W|Y^n) \\
+≤ I(X^n;Y^n) + 1 + P_e·nR .
+\end{gathered}
+\]
+而无记忆性给出
+\[
+\begin{gathered}
+I(X^n;Y^n) = H(Y^n) - ∑ H(Y_i|X_i) \\
+≤ ∑ H(Y_i) - ∑ H(Y_i|X_i) \\
+= ∑ I(X_i;Y_i) ≤ nC .
+\end{gathered}
+\]
+故 \(nR ≤ nC + 1 + P_e nR\)，即
+\[
+R(1-P_e) ≤ C + 1/n .
+\]
+若 \(P_e→0\)，得 \(R≤C\)。所以 \(R>C\) 不可能可靠传输。
+\textbf{结论}：
+\begin{mdpseudo}
+\noindent\hspace*{0.00em}\(C\ =\ \max_{p(x)}\ I(X;Y)\ =\ \text{可靠传输的最大速率（比特}/\text{次使用）。}\)\par
+\end{mdpseudo}
+\subsection{反馈与信源信道分离}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{反馈不增加 DMC 容量}：即使发送端可依赖过去的输出 \(Y^{i-1}\)，仍有\par
+\(I(W;Y^n) ≤ ∑ I(X_i;Y_i) ≤ nC\)，再用 Fano 即得逆定理。直观：反馈不能增加单次信道的“互信息上限”。
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{信源–信道分离定理}：若信源每符号熵为 \texttt{H}（或允许失真 D 时需要码率 \texttt{R(D)}），信道容量 \texttt{C}，则可靠传输（分别做信源压缩 + 信道编码）当且仅当 \(H < C\)（有失真时 \(R(D) < C\)）。目标为 (D) 时先做率失真编码（见第 10 章）再做信道编码；两个模块可分开设计。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{零误差码}（了解）：要求 \(P_e=0\)，则由 Fano \(H(W|Y^n)=0\)，要求信道无噪声/\allowbreak{}特殊结构；对一般有噪 DMC 只能做到渐近无错。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第二部分：微分熵（第 8 章）}
+\section{2.1 定义与基本事实}
+连续随机变量 \texttt{X} 有密度 \texttt{f(x)}（支撑集 \texttt{S}）：
+\[
+h(X) = -∫_S f(x) \ln f(x) dx \quad (\,\text{nat}) \text{，}
+\]
+比特制为 \(-∫ f \log_{2} f dx\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 微分熵\textbf{可以为负}（例：\texttt{X \textasciitilde{} Uniform[0,1/\allowbreak{}2]}，\(h=\ln(1/2)<0\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 与离散熵的关系：把 \texttt{X} 量化为宽度 \(Δ\) 的格子，量化值 \(X^Δ\) 的离散熵满足\par
+\[
+H(X^Δ) + \log Δ → h(X) \quad (Δ→0) \quad — \text{以} \,\text{nat} \text{计}
+\]
+所以微分熵是“离散熵减去格子分辨率项”的极限，不是联合熵的直接极限。
+\par\noindent\hspace*{0.0em}\textbullet\ 连续 AEP：\(X_i\) i.i.d. \texttt{f}，则\par
+\[
+-(1/n) \ln f(X_1,…,X_n) → h(X) \quad \text{（依概率），}
+\]
+典型集体积约 \(e^{nh(X)}\)。
+\section{2.2 变换规则（必会）}
+对常数 \texttt{c}、可逆矩阵 \texttt{A}：
+\[
+\begin{gathered}
+h(X+c) = h(X) , \\
+h(aX) = h(X) + \ln|a| , \\
+h(AX) = h(X) + \ln|\det A| , \\
+h(X,Y) = h(X) + h(Y|X) , \\
+h(X|Y) ≤ h(X) , \quad h(X|Y,Z) ≤ h(X|Y) , \\
+I(X;Y) = h(X) - h(X|Y) = h(X)+h(Y)-h(X,Y) ≥ 0 .
+\end{gathered}
+\]
+\textbf{证明 \texttt{h(aX)}}（\(a≠0\)）：\(Y=aX\) 的密度 \(f_Y(y)=f_X(y/a)/|a|\)，代入定义换元即得 \(+\ln|a|\)。高维版本用 \(|\det A|\)。
+\section{2.3 常见分布的微分熵（必须背/\allowbreak{}会算）}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+分布 & 密度或参数 & 微分熵 (nat) \\
+\hline
+\endhead
+均匀 \texttt{Unif[a,b]} & 密度 \(1/(b-a)\) & \(\ln(b-a)\) \\
+指数（均值 \(μ\)） & \(f=(1/μ)e^{-x/μ}, x≥0\) & \(\ln(eμ) = 1+\ln μ\) \\
+指数（率参数 \(λ=1/μ\)） & \(f=λe^{-λx}\) & \(1-\ln λ = \ln(e/λ)\) \\
+拉普拉斯（尺度 \(λ\)） & \(f=(λ/2)e^{-λ|x|}\) & \(1+\ln(2/λ)=\ln(2e/λ)\) \\
+正态 \(N(μ,σ^{2})\) & \(f=1/\sqrt{2πσ^{2}}·e^{-(x-μ)^{2}/(2σ^{2})}\) & \(\tfrac{1}{2} \ln(2πeσ^{2})\) \\
+两独立正态之和 & \(N(μ_1+μ_2, σ_1^{2}+σ_2^{2})\) & \(\tfrac{1}{2} \ln(2πe(σ_1^{2}+σ_2^{2}))\) \\
+向量高斯 \(N_n(μ,K)\) & 见下 & \(\tfrac{1}{2} \ln((2πe)^n|K|)\) \\
+\hline
+\end{longtable}
+\textbf{指数分布算例}：\(\ln f(x)=-\ln μ-x/μ\)，\(E[X]=μ\)，所以 \(h = \ln μ + 1\)。（若用率参数 \(λ=1/μ\)，\(h=1-\ln λ\)。）
+\textbf{拉普拉斯算例}：\(E|X|=1/λ\)（对称性），\(h = 1+\ln(2/λ)\)。
+\section{2.4 最大熵定理与指数族（第 13 讲 定理 7.1）}
+\textbf{一般形式}：在约束 \(∫f=1\)、\(∫f(x) r_k(x) dx = α_k\)（k=1..m）下，最大熵密度为
+\[
+\begin{gathered}
+f*(x) = \exp( λ_0 + ∑_{k=1}^m λ_k r_k(x) ) \\
+= (1/Z)·\exp( ∑_k λ_k r_k(x) ) ,
+\end{gathered}
+\]
+\[
+Z = ∫ \exp(∑_k λ_k r_k(x)) dx ,
+\]
+其中 \(λ_k\) 由矩约束确定（\(∂lnZ/∂λ_k = α_k\)），\(λ_0 = -\ln Z\)。证明：对任意可行 g，
+\[
+0 ≤ D(g‖f*) = -h(g) + h(f*) \quad ⇒ \quad h(g) ≤ h(f*) .
+\]
+\textbf{常用特例}：
+\par\noindent\hspace*{0.0em}\textbullet\ 支撑 \texttt{[a,b]}，无矩约束 ⇒ 均匀分布（\(Z=b-a\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 支撑 \([0,∞)\)，给定均值 \(μ\) ⇒ 指数分布 \(f=(1/μ)e^{-x/μ}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 给定均值 \(μ\) 与方差 \(σ^{2}\)（支撑 \texttt{R}）⇒ 正态 \(N(μ,σ^{2})\)（因为 \(r_1=x, r_2=x^{2}\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 给定矩 \(E[X^8]=a, E[X^{16}]=b\) ⇒ \(f ∝ \exp(λ_{8x}^8+λ_{16x}^{16})\)（12.14，详见精讲（四））。\par
+\textbf{高斯最大熵定理}：给定方差 \(σ^{2}\)，\(h(X)≤\tfrac{1}{2}\ln(2πeσ^{2})\)，等号 ⇔ \(X\sim N(μ,σ^{2})\)（均值不影响熵）。高维版本：给定协方差 \texttt{K}，\(h(X)≤\tfrac{1}{2}\ln((2πe)^n|K|)\)，等号 ⇔ \(X\sim N_n(μ,K)\)。
+\section{2.5 联合高斯互信息}
+标量联合高斯 \texttt{(X,Y)}，相关系数 \(ρ\)：
+\[
+\begin{gathered}
+I(X;Y) = h(X)+h(Y)-h(X,Y) = -\tfrac{1}{2} \ln(1-ρ^{2}) \quad (\,\text{nat}) \\
+= -\tfrac{1}{2} \log_{2}(1-ρ^{2}) \quad (\,\text{bit}) .
+\end{gathered}
+\]
+向量形式：若 \(X∈R^m, Y∈R^k\) 联合高斯，联合协方差
+\[
+\begin{gathered}
+K_{XY} = [[K_X, K_{\mathrm{XY}}], \\
+[K_{\mathrm{YX}}, K_Y]] ,
+\end{gathered}
+\]
+则
+\[
+I(X;Y) = \tfrac{1}{2} \ln( |K_X|·|K_Y| / |K_{XY}| ) .
+\]
+\textbf{马尔可夫链的高斯形式}：\texttt{(X,Y,Z)} 联合高斯且 \(X→Y→Z\) ⇒ \(X ⟂ Z | Y\) ⇔
+\[
+\begin{gathered}
+\operatorname{Cov}(X,Z|Y) = \operatorname{Cov}(X,Z) - \operatorname{Cov}(X,Y)\operatorname{Cov}(Y,Z)/\operatorname{Var}(Y) = 0 \\
+⇒ ρ_{\mathrm{XZ}} = ρ_{\mathrm{XY}}·ρ_{\mathrm{YZ}} ,
+\end{gathered}
+\]
+于是 \(I(X;Z) = -\tfrac{1}{2}\ln(1-ρ_{\mathrm{XZ}}^{2}) = -\tfrac{1}{2}\ln(1-ρ_1^{2}ρ_2^{2})\)（8.9）。
+\section{2.6 连续随机变量的互信息与加性噪声}
+\par\noindent\hspace*{0.0em}\textbullet\ \(I(X;Y) = h(X)-h(X|Y)\) 对连续变量同样成立（单位 nat）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \(Y=X+Z\)，\texttt{Z} 与 \texttt{X} 独立，则 \(H(Y|X)=H(Z)\) 的连续版本为 \(h(Y|X)=h(Z)\)，故\par
+\[
+I(X;Y) = h(Y) - h(Z) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \texttt{Z\textasciitilde{}N(0,N)}，\(E[X^{2}]≤P\)：\(h(Z)=\tfrac{1}{2}\ln(2πeN)\)，\(\operatorname{Var}(Y)=E[X^{2}]+N≤P+N\)，故\par
+\(h(Y)≤\tfrac{1}{2}\ln(2πe(P+N))\)，从而
+\[
+I(X;Y) ≤ \tfrac{1}{2} \ln(1 + P/N) ,
+\]
+等号在 \texttt{X\textasciitilde{}N(0,P)} 时成立。这就是标量高斯信道容量的核心不等式。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第三部分：高斯信道（第 9 章）}
+\section{3.1 加性高斯白噪声（AWGN）信道}
+模型：
+\[
+\begin{gathered}
+Y_i = X_i + Z_i , \quad Z_i \sim \quad N(0,N) i.i.d. \text{与} X_i \text{独立，} \\
+\text{功率约束：} (1/n)∑_{i=1}^n E[X_i^{2}] ≤ P .
+\end{gathered}
+\]
+\textbf{容量}：
+\[
+\begin{gathered}
+C = \tfrac{1}{2} \ln(1 + P/N) \quad \,\text{nat}/\text{次使用} \\
+= \tfrac{1}{2} \log_{2}(1 + P/N) \quad \,\text{bit}/\text{次使用} .
+\end{gathered}
+\]
+\textbf{可达性}：取 \(X_i \sim \quad N(0,P)\) i.i.d.，\(Y_i \sim \quad N(0,P+N)\)，\(I(X_i;Y_i)=\tfrac{1}{2}\ln(1+P/N)\)；对 n 次使用各分量独立，平均互信息相同，故达到 \texttt{C}（再用随机编码可做到任意小错误）。
+\textbf{上界（逆命题）}：对任意满足功率约束的 \(X^n\)，
+\[
+I(X^n;Y^n) = h(Y^n) - h(Z^n) ≤ ∑ h(Y_i) - n·h(N(0,N)) ,
+\]
+且 \(\operatorname{Var}(Y_i)=E[X_i^{2}]+N ≤ P_i+N\)，所以
+\[
+\begin{gathered}
+I(X^n;Y^n) ≤ \tfrac{1}{2}∑ \ln(2πe(P_i+N)) - \tfrac{1}{2}n \ln(2πeN) \\
+= \tfrac{1}{2}∑ \ln(1 + P_i/N) ,
+\end{gathered}
+\]
+其中 \((1/n)∑P_i≤P\)。由 \texttt{ln(1+x)} 凹性（Jensen）：
+\[
+(1/n)∑ \ln(1+P_i/N) ≤ \ln(1 + (1/n)∑P_i/N) ≤ \ln(1 + P/N) .
+\]
+故 \((1/n)I(X^n;Y^n) ≤ \tfrac{1}{2}\ln(1+P/N)\)，编码速率 \(R≤C\)。
+\textbf{每比特能量}：\(E_b/N_0\) 与香农限：可靠传输需 \(E_b/N_0 > -1.59 dB\)（即 \(2^{2R}-1\) 型关系，了解）。
+\section{3.2 频带受限高斯信道}
+带宽 \texttt{W}（Hz），噪声单边功率谱密度 \(N_0\)（噪声功率 \(N_0 W\)），信号总功率 \texttt{P}。由采样定理，每秒约 \texttt{2W} 个独立样本；每个样本功率 \texttt{P/\allowbreak{}(2W)}、噪声方差 \(N_0/2\)，SNR \(= P/(N_0 W)\)。每样本容量 \(\tfrac{1}{2}\log_{2}(1+P/(N_0 W))\)，乘以 \texttt{2W}：
+\[
+C = W·\log_{2}(1 + P/(N_0 W)) \quad \,\text{bit}/\text{秒} .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 低 SNR（\(P/(N_{0W})≪1\)）：\(C ≈ P/N_0\) bit/\allowbreak{}s（与带宽无关，功率受限）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 高 SNR：\(C ≈ W \log_{2}(P/(N_{0W}))\)（带宽受限）。\par
+\section{3.3 并联高斯信道与注水（water-filling）}
+模型：\texttt{m} 个并联子信道
+\[
+\begin{gathered}
+Y_i = X_i + Z_i , \quad Z_i \sim \quad N(0,N_i) i.i.d. \text{相互独立，} \\
+\text{总功率约束} ∑ E[X_i^{2}] ≤ P .
+\end{gathered}
+\]
+容量：
+\[
+C = \max_{P_i≥0, ∑P_i≤P} \tfrac{1}{2} ∑_{i=1}^m \ln(1 + P_i/N_i) .
+\]
+\textbf{解（注水）}：对 \(P_i\) 求导（拉格朗日乘子 \(ν\)）：
+\[
+1/(N_i+P_i) = ν \quad ⇒ \quad P_i = (1/ν) - N_i = (ν' - N_i)^+ ,
+\]
+其中 \((·)^+ = \max(·,0)\)，\(ν'\)（水线）由 \(∑_i (ν'-N_i)^+ = P\) 确定。含义：噪声方差低于水线的子信道才分功率，越好的信道分得越多；当水线 ≤ 某 \(N_i\) 时该子信道关闭（\(P_i=0\)）。
+\textbf{求解步骤}：
+\par\noindent\hspace*{0.0em}1.\ 把 \(N_i\) 从小到大排序；\par
+\par\noindent\hspace*{0.0em}2.\ 假设前 \texttt{k} 个激活，解 \(∑_{i=1}^k (ν-N_i)=P\) ⇒ \(ν=(P+∑_{i=1}^k N_i)/k\)；\par
+\par\noindent\hspace*{0.0em}3.\ 检查 \(ν>N_k\) 且 \(ν≤N_{k+1}\)；不满足则调整 k。\par
+\textbf{例 1}：\(N_1=1, N_2=3, P=4\)。试 k=2：\(ν=(4+1+3)/2=4\)；\(ν>3\)，且无第三个，成立。\(P_1=3, P_2=1\)：
+\[
+\begin{gathered}
+C = \tfrac{1}{2} \ln(1+3/1) + \tfrac{1}{2} \ln(1+1/3) \\
+= \tfrac{1}{2} \ln4 + \tfrac{1}{2} \ln(4/3) = \tfrac{1}{2} \ln(16/3) \,\text{nat} .
+\end{gathered}
+\]
+\textbf{例 2}：\(N_1=1, N_2=4, P=2\)。若 k=2，\(ν=(2+1+4)/2=3.5 ≤ N_2=4\) 不成立；故 k=1：\(ν=2+1=3\)，\(P_1=2, P_2=0\)，\(C=\tfrac{1}{2}\ln(1+2)=\tfrac{1}{2}\ln3\)。
+\textbf{与“并联”的一致}：若多个子信道噪声相同 \texttt{N}，则 \(P_i=P/m\)，\(C=\tfrac{1}{2}·m·\ln(1+P/(mN))\)。
+\textbf{彩色噪声}：若噪声协方差 \(K_Z\) 非对角/\allowbreak{}非白，先作正交变换（特征分解 \(K_Z=UΛU^{T}\)）把信道化为独立并联高斯信道，特征值 \(λ_i\) 作噪声方差，在特征模态上注水。对连续时间：在频域上注水 \(P(f)=(ν-N(f))^+\)，\(C=∫ \log_{2}(1+P(f)/N(f))df\)。预编码/\allowbreak{}“逆向注水”可实现（了解）。
+\section{3.4 典型例题（与作业对应）}
+\subsection{9.2 双输出高斯信道}
+\(Y_1=X+Z_1, Y_2=X+Z_2\)，\((Z_1,Z_2) \sim \quad N(0,K)\)，
+\[
+\begin{gathered}
+K = [[N, ρN], \\
+[ρN, N]] ,
+\end{gathered}
+\]
+\(E[X^{2}]≤P\)。一般公式：把 \(Y = AX+Z\)，\(A=(1,1)^{T}\)，则
+\[
+C = \tfrac{1}{2} \ln( |K+PAA^{T}| / |K| ) = \tfrac{1}{2} \ln(1 + P·A^{T}K^{-1}A) .
+\]
+（第二个等号用行列式更新 \(|K+uu^{T}|=|K|(1+u^{T}K^{-1}u)\)，\(u=\sqrt{P} A\)。）计算得
+\[
+\begin{gathered}
+A^{T}K^{-1}A = 2/(N(1+ρ)) \quad \text{（}-1<ρ<1\text{）} , \\
+C = \tfrac{1}{2} \ln(1 + 2P/(N(1+ρ))) .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(ρ=1\)：\(Z_1=Z_2\)，两次观测相同，\(C=\tfrac{1}{2}\ln(1+P/N)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(ρ=0\)：两次独立观测，\(C=\tfrac{1}{2}\ln(1+2P/N)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(ρ=-1\)：\(Z_2=-Z_1\)，\(Y_1+Y_2=2X\) 可精确恢复 \texttt{X}，\(C=+∞\)。\par
+\subsection{9.3 输出功率约束}
+若约束改为 \(E[Y^{2}]≤P\)，则 \(E[Y^{2}]=E[X^{2}]+σ^{2}\)，等价于 \(E[X^{2}]≤P-σ^{2}\)。故
+\[
+C = \tfrac{1}{2} \ln( P/σ^{2} ) \quad \text{（}P ≥ σ^{2}\text{）；} \quad P < σ^{2} \text{时} C=0 .
+\]
+（不是 \(\tfrac{1}{2}\ln(1+P/σ^{2})\)！）
+\subsection{9.4 指数噪声信道（了解结论与条件）}
+\(Y_i=X_i+Z_i\)，\(Z_i\) i.i.d. 均值 \(μ\) 的指数分布，\(X_i≥0\) 且 \(E[X_i]≤λ\)。则
+\[
+C = \ln(1 + λ/μ) \quad \,\text{nat}/\text{次使用} .
+\]
+要点：\(h(Z)=\ln(eμ)\)；\(E[Y]≤λ+μ\)，而给定均值下指数分布最大熵 ⇒ \(h(Y)≤\ln(e(λ+μ))\)；构造“零膨胀指数”输入（0 概率 \(μ/(λ+μ)\)，其余为均值 \(λ+μ\) 的指数，概率 \(λ/(λ+μ)\)）使 \texttt{Y\textasciitilde{}Exp(均值 λ+μ)} 达到上界。\textbf{注意必须 \(X≥0\)}；若允许 X 取负实数只约束均值，容量无穷。
+\subsection{9.13 反馈与相关噪声（提要，详见作业详解）}
+\(K=[[1,ρ],[ρ,1]]\)，\(\operatorname{tr}(K_X)≤2P\)，求 \(\tfrac{1}{2}\log(|K_{X+Z}|/|K|)\) 的最大值。
+\par\noindent\hspace*{0.0em}\textbullet\ 无反馈：\texttt{X} 与 \texttt{Z} 独立，\(K_{X+Z}=K_X+K\)，在 \texttt{K} 的特征值 \(1±|ρ|\) 上注水；\(K_X\) 与 \texttt{K} 同特征向量。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 有反馈：\(X_2\) 可依赖 \(Z_1\)，取 \(X_2=bZ_1+V_2\)；固定 \texttt{b} 后对 \(M(b)=(I+B)K(I+B)^{T}\) 的特征值注水；最优 \texttt{b*} 由一维方程确定。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 核心：\textbf{无记忆 DMC 反馈不增容量；但相关噪声/\allowbreak{}有限块下反馈可改变最优输入、提高目标量}。具体公式见 \texttt{信息论作业详解\_\allowbreak{}第10-11次.md}。\par
+\subsection{9.15 /\allowbreak{} 9.16（提要）}
+\par\noindent\hspace*{0.0em}\textbullet\ 9.15：\(X∈\{0,1\}\)，\texttt{Z\textasciitilde{}Uniform[0,a]}，\(a>1\)，\(C=1/a\) bit/\allowbreak{}次使用（重叠区间后验不变，\(I=h_b(p)/a\)，\(p=1/2\) 最优）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 9.16：脉冲功率（全部功率集中在 1 次使用）\((1/n)\tfrac{1}{2}\ln(1+nP/N)\) ≤ 平均分配 \(\tfrac{1}{2}\ln(1+P/N)\)，由 \texttt{ln} 凹性。\par
+\section{3.5 本章常见证明与易错点}
+\par\noindent\hspace*{0.0em}1.\ \textbf{证容量上界}的固定三步：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 写 \(I(X;Y)=H(Y)-H(Y|X)\)（离散）或 \(h(Y)-h(Z)\)（高斯）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 对 \texttt{H(Y)} 用 \(≤\log|Y|\)（离散）或 \(h(Y)≤\tfrac{1}{2}\ln(2πeVarY)\)（高斯），对 \(H(Y|X)\) 用“与输入无关/\allowbreak{}等于 \texttt{h(Z)}”；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 取输入使所有等号成立（通常均匀/\allowbreak{}高斯）。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{对称信道}别忘记验证“列和相等”；只有行置换不够。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{\(ρ=-1\) 的连续容量为无穷}：因为两输出相加消去噪声，直观别误以为“相关越强容量越小”。\par
+\par\noindent\hspace*{0.0em}4.\ \textbf{\texttt{h} 与 \texttt{H}}：连续互信息 \(h(Y)-h(Z)\) 可为负吗？\(I≥0\) 保证差非负；单独 \texttt{h} 可负。\par
+\par\noindent\hspace*{0.0em}5.\ \textbf{单位}：\(\tfrac{1}{2}\ln(1+P/N)\) 是 nat；考试若要求 bit 要除以 \texttt{ln2}，写成 \(\tfrac{1}{2}\log_{2}(1+P/N)\)。信噪比 \texttt{P/\allowbreak{}N} 必须无量纲（功率比）。\par
+\par\noindent\hspace*{0.0em}6.\ \textbf{注水}：水线满足 \(∑(ν-N_i)^+=P\)，不是 \(∑(ν+N_i)\)；关闭条件 \(ν≤N_i\)。\par
+\par\noindent\hspace*{0.0em}7.\ \textbf{\texttt{h(AX)}} 中 \(|\det A|\) 只对可逆方阵；非可逆时熵不直接适用此式（需视支撑维数，通常用近似/\allowbreak{}加噪）。\par
+\par\noindent\hspace*{0.0em}8.\ \textbf{最大熵约束不同答案不同}：给方差得 Gaussian，给均值（非负）得 exponential，给高阶矩得对应指数族；不要一律套 Gaussian。\par
+\section{3.6 自测清单}
+\par\noindent\hspace*{0.0em}1.\ 写出并证明 BSC、BEC、对称信道的容量公式。\par
+\par\noindent\hspace*{0.0em}2.\ 证明 \(I(X^n;Y^n) ≤ nC\)（无记忆性）。\par
+\par\noindent\hspace*{0.0em}3.\ 用随机编码说明 \(R<C\) 可达；用 Fano 说明 \(R>C\) 不可达（写出关键不等式）。\par
+\par\noindent\hspace*{0.0em}4.\ 证明 \(h(aX)=h(X)+\ln|a|\)，\(h(N(μ,σ^{2}))=\tfrac{1}{2}\ln(2πeσ^{2})\)。\par
+\par\noindent\hspace*{0.0em}5.\ 推导并联信道注水解 \(P_i=(ν-N_i)^+\)；给 \(N_1=1,N_2=3,P=4\) 算 \texttt{C}。\par
+\par\noindent\hspace*{0.0em}6.\ 写出 \(Y=AX+Z\) 的容量公式并推导 \(\tfrac{1}{2}\ln(|K+PAA^{T}|/|K|)=\tfrac{1}{2}\ln(1+PA^{T}K^{-1}A)\)。\par
+\par\noindent\hspace*{0.0em}7.\ 双输出信道 \(ρ=1,0,-1\) 分别给 \texttt{C}；\(ρ=-1\) 为什么无穷？\par
+\par\noindent\hspace*{0.0em}8.\ \texttt{Z\textasciitilde{}N(0,N)} 加性信道，证明 \(I(X;Y)≤\tfrac{1}{2}\ln(1+P/N)\) 并说明等号条件。\par
+\end{document}

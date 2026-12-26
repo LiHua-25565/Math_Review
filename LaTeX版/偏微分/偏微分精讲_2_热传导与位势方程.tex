@@ -1,0 +1,362 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{偏微分方程精讲（二）：热传导方程与位势方程}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{教材}：姜礼尚等《数学物理方程讲义（第 3 版）》第三、四章。\\
+\textbf{主线}：热方程（抛物型）看“扩散/\allowbreak{}平滑/\allowbreak{}极值原理”；位势方程（椭圆型）看“积分表示/\allowbreak{}Green 函数/\allowbreak{}极值原理/\allowbreak{}变分法”。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第一部分：热传导方程（第 3 章）}
+\section{1. 全空间初值问题与 Fourier 变换}
+方程：
+\[
+\begin{gathered}
+u_t = a^{2} u_{xx}, \quad x∈R, t>0 ; \\
+u(x,0) = φ(x) .
+\end{gathered}
+\]
+\subsection{1.1 Fourier 变换解法}
+取 Fourier 变换 \(F[f](ξ)=∫_{-∞}^{∞} f(x)e^{-iξx}dx\)（若教材用 \(1/\sqrt{2π}\) 归一化，只差常数，结果相同）。性质：
+\[
+F[f″](ξ) = -ξ^{2} F[f](ξ) .
+\]
+对 PDE 关于 x 变换（记 \(U(ξ,t)=F[u(·,t)]\)）：
+\[
+∂_t U = -a^{2}ξ^{2} U ⇒ U(ξ,t) = Φ(ξ)e^{-a^{2}ξ^{2}t} .
+\]
+逆变换：由于 \(F^{-1}[e^{-a^{2}ξ^{2}t}](x)= 1/(2a\sqrt{πt})·e^{-x^{2}/(4a^{2}t)}\)（热核/\allowbreak{}基本解），用卷积定理得\textbf{Poisson 公式（热核公式）}：
+\[
+u(x,t) = ∫_{-∞}^{∞} G(x-ξ,t) φ(ξ) dξ ,
+\]
+\[
+G(x,t) = 1/(2a\sqrt{πt}) · \exp( -x^{2}/(4a^{2}t) ) , \quad t>0 .
+\]
+对一般非齐次 \(u_t-a^{2}u_{xx}=f(x,t)\)，由 Duhamel 原理：
+\[
+\begin{gathered}
+u(x,t) = ∫ G(x-ξ,t)φ(ξ)dξ \\
++ ∫_0^t ∫ G(x-ξ,t-τ) f(ξ,τ) dξ dτ .
+\end{gathered}
+\]
+\textbf{验证}：\(G_t=a^{2}G_{xx}\)（\(x∈R,t>0\)），\(∫G dx=1\)，\(G→δ(x)\)（t→0⁺）；故第一项给齐次解，第二项由杜哈梅尔叠加处理源项。
+\subsection{1.2 基本解的性质与物理解释}
+\par\noindent\hspace*{0.0em}\textbullet\ \(G(x,t)>0\)，\(∫_R G(x,t)dx=1\)，关于 x 偶函数、t\textgreater{}0 无穷次光滑；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{无穷传播速度}：初值在有限区间非零，\(t>0\) 时 \texttt{u} 在全实轴都非零（指数小但非零）——与波方程有限传播速度不同。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{平滑效应}：\(t>0\) 后解立刻光滑（即使 φ 不连续/\allowbreak{}不光滑），但对初值不稳定（反向问题）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{基本解}：\texttt{G(x,t)} 是 \(u_t-a^{2}u_{xx}=δ(x)δ(t)\) 的解（广义意义）。\par
+\subsection{1.3 半无界问题（x\textgreater{}0）}
+初值在 \(x>0\)；边界条件：
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Dirichlet \(u(0,t)=0\)}：把 φ（及源项）\textbf{奇延拓}到全实轴，用全空间公式后再限制 x\textgreater{}0；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Neumann \(u_x(0,t)=0\)}：\textbf{偶延拓}；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 非齐次边界：先找特解/\allowbreak{}叠加使边界齐次，或用反射法+杜哈梅尔（了解公式结构即可）。\par
+\subsection{1.4 能量估计与唯一性}
+设 \texttt{u} 为有界衰减解（或热方程在有限区间）。在 \texttt{[0,L]} 上乘 u 积分：
+\[
+\begin{gathered}
+∫_0^L u·u_t dx = \tfrac{1}{2} d/dt ∫_0^L u^{2} dx , \\
+a^{2}∫_0^L u u_{xx} dx = a^{2}[ u u_x ]_0^L - a^{2}∫_0^L u_x^{2} dx .
+\end{gathered}
+\]
+在齐次边界（如 \(u(0)=u(L)=0\)）下：
+\[
+\tfrac{1}{2} d/dt ∫u^{2} dx = -a^{2}∫u_x^{2} dx + ∫fu dx .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 无源 \(f=0\)：\(∫u^{2}\) 单调不增（衰减）；⇒ 唯一性（差解零初边值 ⇒ 能量从 0 起且不增 ⇒ 0）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 有源：Gronwall 不等式给出 \(∫u^{2}\) 的稳定估计；或更简单用最大原理（见下）。\par
+\subsection{1.5 反向热方程的不适定（*§3.6）}
+反向方程 \(u_t=-a^{2}u_{xx}\)（等价于正向时间倒放）：
+\[
+F[u]=e^{+a^{2}ξ^{2}t}Φ(ξ) ,
+\]
+高频分量（大 ξ）被指数放大；初值中任意小的高频扰动（如 \(ε \sin(nx)\)，\(n→∞\)）在任意固定 t\textgreater{}0 被放大为 \(ε e^{a^{2}n^{2}t}\)，可任意大。因此反向问题不连续依赖初值 ⇒ \textbf{不适定}。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 混合问题（有界杆的分离变量法）}
+\subsection{2.1 两端零温（Dirichlet–Dirichlet）}
+\[
+\begin{gathered}
+u_t = a^{2}u_{xx}, 0<x<L, t>0 ; \\
+u(0,t)=u(L,t)=0 ; \\
+u(x,0)=φ(x) .
+\end{gathered}
+\]
+令 \(u=X(x)T(t)\)：\(X T′ = a^{2}X″T ⇒ T′/(a^{2}T)=X″/X=-λ\)。
+\par\noindent\hspace*{0.0em}\textbullet\ \(X″+λX=0, X(0)=X(L)=0\) ⇒ \(λ_n=(nπ/L)^{2}\)，\(X_n=\sin(nπx/L)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(T_n′+a^{2}λ_nT_n=0\) ⇒ \(T_n=e^{-(nπa/L)^{2} t}\)。\par
+解：
+\[
+u(x,t) = ∑_{n=1}^∞ b_n \sin(nπx/L) · \exp( -(nπa/L)^{2} t ) ,
+\]
+\[
+b_n = (2/L)∫_0^L φ(x) \sin(nπx/L) dx .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 长时间 \(t→∞\)：\(u→0\)（热散失），\(n=1\) 模态衰减最慢；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 收敛性：φ 分段连续可积即可 \(L^{2}\) 收敛；古典解需 φ 光滑且满足 \(φ(0)=φ(L)=φ″(0)=φ″(L)=…=0\) 相容条件。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{非齐次源项}：设 \(f(x,t)=∑f_n(t)\sin(nπx/L)\)，则每个模态 \(b_n\) 满足 ODE \(b_n′+a^{2}λ_nb_n=f_n(t)\)，用常数变易解；非齐次边界可先构造满足边界的特解 \texttt{w(x,t)}，令 \(v=u-w\) 化为齐次边界。\par
+\subsection{2.2 其它边界条件}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+边界条件 & 特征函数 & 特征值 \\
+\hline
+\endhead
+\(u(0)=u(L)=0\) & \(\sin(nπx/L)\) & \((nπ/L)^{2}, n≥1\) \\
+\(u_x(0)=u_x(L)=0\) & \(1, \cos(nπx/L)\) & \(0, (nπ/L)^{2}, n≥1\) \\
+\(u(0)=0, u_x(L)=0\) & \(\sin((2n+1)πx/(2L))\) & \(((2n+1)π/(2L))^{2}, n≥0\) \\
+Robin（如 \(u(0)+αu_x(0)=0\)） & 由超越方程定 & 可能有负特征值（Fourier 型；热方程出现指数增长的全域模态） \\
+\hline
+\end{longtable}
+（若 Robin 有负特征值，热方程解随时间指数增长——物理上对应不稳定边界反馈。）
+\subsection{2.3 轴对称圆盘上的热传导（了解）}
+极坐标径向 \(u=u(r,t)\)：
+\[
+\begin{gathered}
+u_t = a^{2}( u_{rr} + (1/r) u_r ), \quad 0<r<R_{0} , \\
+u(R_{0},t)=0 \text{（或其它边值），} \quad u \text{在} r=0 \text{有界} .
+\end{gathered}
+\]
+分离变量 \(u=R(r)T(t)\)：\(T′+a^{2}λT=0\)，径向方程
+\[
+R″ + (1/r)R′ + λR = 0 \quad \text{（零阶} Bessel \text{方程）}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 有界解：\(R(r)=J_0(\sqrt{λ} r)\)；边值 \(R(R_{0})=0\) ⇒ \(\sqrt{λ} R_{0} = μ_n\)（\(J_0(μ_n)=0\) 的正零点）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 解：\par
+\[
+u(r,t) = ∑_{n=1}^∞ c_n J_0( μ_n r/R_{0} ) · \exp( -a^{2} μ_n^{2} t/R_{0}^{2} ) ,
+\]
+\[
+\begin{gathered}
+c_n = [ ∫_0^{R_{0}} r·φ(r)·J_0(μ_n r/R_{0}) dr ] \\
+/ [ ∫_0^{R_{0}} r·J_0(μ_n r/R_{0})^{2} dr ] .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 非轴对称需加角向 \(\cos(nθ), \sin(nθ)\) 与 \(J_n\)（课程可能只要求轴对称，按课堂为准）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 极值原理与最大模估计（高频）}
+\subsection{3.1 弱极值原理}
+设 \(L u = u_t - a^{2}u_{xx}\)。在矩形 \(Q=(0,L)×(0,T)\) 上，若 \(Lu≤0\)（次解/\allowbreak{}下解），则 u 的最大值在\textbf{抛物边界} \(∂_{\mathrm{pQ}} = (\{0,L\}×[0,T])∪([0,L]×\{t=0\})\) 上取得：
+\[
+\max_{(x,t)∈{\bar{Q}}} u(x,t) = \max_{(x,t)∈∂_{\mathrm{pQ}}} u(x,t) .
+\]
+（对 \(Lu≥0\) 用最小值/\allowbreak{}下确界；对 \(Lu=0\) 两边都成立。）
+\textbf{证明思想}：若 \(Lu≤0\) 且内点取得正最大值，则 \(u_t≥0\)、\(u_{\mathrm{xx}}≤0\)，故 \(Lu=u_t-a^{2}u_{\mathrm{xx}}≥0\)；与 \(≤0\) 结合只能 \(Lu=0\)（退化情形）。用严格扰动 \(u_ε(x,t)=u(x,t)-ε t\)（则 \(Lu_ε≤-ε<0\)）排除内部最大，取 \(ε→0\) 即得结论。
+\textbf{推论（比较原理）}：若 \(Lu_1≤Lu_2\) 且 \(u_1≤u_2\) 在抛物边界上，则 \(u_1≤u_2\) 在全区域。
+\textbf{应用}：
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{唯一性}：差解满足 \(Lw=0\)、零初边值 ⇒ 用最大/\allowbreak{}最小原理 w≤0且w≥0 ⇒ w=0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{稳定性}：\(|u(x,t)|≤ \sup_{∂pQ}|g| + T·\sup_Q|f|\)？更准确：令 \(v=u-Mt\)，\(Lv=f-M≤0\)；若 \(f≤M\)，则 \texttt{v} 的最大值在边界；可得 \texttt{u(x,t)≤ sup|边界数据| + M t}。加上下界得\par
+\[
+\sup_Q |u| ≤ \sup_{∂pQ}|u| + T·\sup_Q|f| .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{整体 Cauchy 问题}：若 φ 有界，有 \(\sup|u|≤\sup|φ|+t \sup|f|\)（比较常数上下解 ±(supphi + Mt)）。\par
+\subsection{3.2 能量估计}
+对 \(u_t-a^{2}u_{xx}=f\)，零边界，乘以 u 积分：
+\[
+\tfrac{1}{2} d/dt ||u||^{2} ≤ -a^{2}||u_x||^{2} + ∫fu .
+\]
+用 Poincaré 不等式（\(∫_0^L u^{2} ≤ C∫u_x^{2}\)）或直接丢掉耗散项：\(d/dt||u||^{2}≤2||f||·||u||\)，Gronwall 得 \(||u(t)||≤||φ||+∫_0^t||f(s)||ds\)，给唯一性/\allowbreak{}稳定性（但不如最大原理给 sup 范数）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section*{第二部分：位势方程（第 4 章）}
+\section{4. 基本解、Green 公式与 Green 函数}
+\subsection{4.1 基本解}
+\textbf{定义}：\(Γ(x)\) 满足 \(-ΔΓ=δ\)（x=0 处奇性，x≠0 调和）。
+\par\noindent\hspace*{0.0em}\textbullet\ \(n=3\): \(Γ(x)=1/(4π|x|)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(n≥3\): \(Γ(x)=1/[(n-2)ω_n |x|^{n-2}]\)，\(ω_n\) 为 \(S^{n-1}\) 面积；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(n=2\): \(Γ(x)=-(1/(2π))·\ln|x|\)（\(Δ\ln|x|=2πδ\)）。\par
+检验：对 \(x≠0\) \(ΔΓ=0\)；在 \(B_ε\) 上积分 \(-ΔΓ=δ\) 由散度定理得 1。
+\subsection{4.2 Green 公式}
+对 \(u,v∈C^{2}(Ω)∩C^{1}({\bar{Ω}})\)，\(ν\) 为外法向：
+\textbf{第一 Green 公式}：
+\[
+∫_Ω ∇u·∇v dx = ∫_{∂Ω} v ∂_ν u dS - ∫_Ω vΔu dx .
+\]
+\textbf{第二 Green 公式}：
+\[
+∫_Ω (uΔv - vΔu) dx = ∫_{∂Ω} (u∂_ν v - v∂_ν u) dS .
+\]
+\textbf{Green 表示公式}（\(-ΔΓ=δ\)，取 \(v=Γ(x-y)\) 关于 y）：
+\[
+\begin{gathered}
+u(x) = ∫_Ω Γ(x-y)(-Δu(y)) dy \\
++ ∫_{∂Ω} [ Γ(x-y)∂_{ν_y}u(y) - u(y)∂_{ν_y}Γ(x-y) ] dS_y .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 对调和 u（\(Δu=0\)）：\(u(x)=∫_{∂Ω}[ Γ ∂νu - u ∂νΓ]dS\)，即内部值由边界值+法向导数表示（但两者不能独立给定——这就是椭圆边值问题的“非局部”约束）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 对全空间 Poisson 方程 \(-Δu=f\)（u 适当衰减）：\(u(x)=∫_{R^n}Γ(x-y)f(y)dy\)。\par
+\subsection{4.3 Green 函数（Dirichlet 问题）}
+\(Ω\) 上 Green 函数 \texttt{G(x,y)} 满足：
+\[
+\begin{gathered}
+-Δ_y G(x,y)=δ(x-y) \quad (y∈Ω) , \\
+G(x,y)=0 \quad (y∈∂Ω) .
+\end{gathered}
+\]
+对球/\allowbreak{}圆盘等规则区域可显式写：
+\[
+G(x,y) = Γ(x-y) + h(x,y) ,
+\]
+其中 \(h(·,y)\) 在 Ω 内调和，由镜像法（球/\allowbreak{}圆盘的 Kelvin 反射）选取使 \(G(x,y)=0\) 对 y∈∂Ω 成立；具体镜像表达式较繁（考试一般直接背圆盘 Poisson 核，或只要求写 G 应满足的条件与性质）。
+\textbf{性质}：对称 \(G(x,y)=G(y,x)\)；\(G≥0\)（Dirichlet 情形，由最大原理）；奇性同 \(Γ(x-y)\)。
+\textbf{Dirichlet 问题解的表示}（\(-Δu=f\) in Ω，u=g on ∂Ω）：
+\[
+u(x) = ∫_Ω G(x,y) f(y) dy - ∫_{∂Ω} g(y) ∂_{ν_y}G(x,y) dS_y
+\]
+（符号依 Green 公式约定；关键是“源 + 边界数据的 Poisson 核”）。
+\subsection{4.4 圆盘上的 Poisson 公式}
+单位圆盘（半径 R 同理）内调和、边界值 \(u(Re^{iφ})=g(φ)\)：
+\[
+u(r,θ) = 1/(2π) ∫_0^{2π} [ (R^{2}-r^{2})/(R^{2}-2Rr \cos(θ-φ)+r^{2}) ] g(φ) dφ , \quad r<R .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 核 \(P_R(r,θ-φ)\) 为 \textbf{Poisson 核}，正、积分为 1；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(r=0\) 给 \(u(0)=1/(2π)∫g\)（平均值性质）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ 调和函数是边界值的 Poisson 积分；证明用镜像法求圆盘 Green 函数。\par
+\section{5. 调和函数的极值原理与性质}
+\subsection{5.1 极值原理}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{弱极值原理}：非常数调和函数在区域内部不能取得最大值/\allowbreak{}最小值（若在内点达到最大则恒为常数）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{比较原理}：\(Δu≥0\)（下调和）且边界 \(u≤v\)（\(Δv=0\)）⇒ \(u≤v\)；用于 Dirichlet 问题唯一性：差解调和且零边界 ⇒ 0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{最大模估计}：\(|u(x)| ≤ \max_{∂Ω}|g| + C·\max|f|\)（Ω 有界、f 项用 Newton 势/\allowbreak{}Barrier 估计；常见公式 \(\sup_Ω|u|≤\sup_∂Ω|u|+C \sup_Ω|f|\)，C 依赖区域直径等）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{强极值原理}：若在内点达到最大值，则 u 在整个连通区域恒为最大（常数）。\par
+\subsection{5.2 平均值性质与结论}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{球面/\allowbreak{}球体平均值}：\texttt{u(x)} 调和 ⇒ 对 \(B_r(x)⊂Ω\)：\par
+\[
+u(x) = 1/|∂B_r| ∫_{∂B_r(x)} u dS = 1/|B_r| ∫_{B_r(x)} u dy .
+\]
+逆命题：连续函数若满足球面平均值公式 ⇒ 调和（了解证明：展开+拉普拉斯）。
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Liouville 定理}：全空间上有界（或上方有界）的调和函数为常数（用平均值+梯度估计 /\allowbreak{} 球体平均）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Hopf 引理/\allowbreak{}边界行为（了解）}：非恒定调和函数在边界最大点处外法向导数号确定（强极值原理推论）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{能量模估计}：对 \(-Δu=f\)、\(u|∂Ω=0\)：\par
+\[
+\begin{gathered}
+∫_Ω |∇u|^{2} dx = ∫_Ω f u dx ≤ ||f||_{L^{2}}||u||_{L^{2}} ≤ C||f||_{L^{2}}||∇u||_{L^{2}} \\
+⇒ ||∇u||_{L^{2}} ≤ C||f||_{L^{2}} .
+\end{gathered}
+\]
+（最后一步用 Poincaré 不等式 \(||u||≤C||∇u||\)。）给稳定性/\allowbreak{}唯一性。
+\section{6. 变分方法（Ritz–Galerkin）}
+\subsection{6.1 Dirichlet 原理与弱解}
+考虑：
+\[
+-Δu = f \quad in Ω ; \quad u=0 on ∂Ω .
+\]
+\textbf{泛函}：
+\[
+J(v) = \tfrac{1}{2}∫_Ω |∇v|^{2} dx - ∫_Ω f v dx , \quad v∈H_0^1(Ω) .
+\]
+\textbf{Dirichlet 原理}：u 是 J 在 \(H_0^1(Ω)\) 上的极小值点 ⇔ u 是弱解：
+\[
+∫_Ω ∇u·∇v dx = ∫_Ω f v dx , \quad ∀v∈H_0^1(Ω) .
+\]
+（变分：\(d/dε J(u+εv)|_{ε=0}=∫∇u·∇v-∫fv\)；凸性保证极小 ⇔ 变分为 0。）
+\textbf{空间}：\(H_0^1(Ω)\) 是 \(C_c^∞(Ω)\) 在 H¹ 范数下的闭包（在边界为 0 的可积函数、一阶弱导数平方可积）；\textbf{Poincaré 不等式} \(||u||_{L^{2}}≤C||∇u||_{L^{2}}\)（Ω 有界连通）。
+\subsection{6.2 Lax–Milgram 存在唯一性}
+设定双线性型 \(a(u,v)=∫∇u·∇v\)、线性泛函 \(l(v)=∫fv\)（在 Hilbert 空间 \(H_0^1\)）。
+\textbf{Lax–Milgram 定理}：若
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{a} \textbf{有界}：\(|a(u,v)|≤M||u||·||v||\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{a} \textbf{强制（coercive）}：\(a(u,u)≥α||u||^{2}\)（由 Poincaré 不等式：\(a(u,u)=||∇u||^{2}≥(1/(1+C_P))||u||_{H^{1}}^{2}\)）；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{l} 有界：\(|l(v)|≤C||v||\)（由 Cauchy–Schwarz \(|∫fv|≤||f||_{L^{2}}||v||_{L^{2}}≤C||v||_{H^{1}}\)），\par
+则存在唯一 \(u∈H_0^1\) 使 \(a(u,v)=l(v) ∀v\)；且 \(||u||≤(1/α)||l||\)（即 \(||u||_{H^{1}}≤C||f||_{L^{2}}\)）。
+\subsection{6.3 Ritz–Galerkin 近似}
+取有限维子空间 \(V_N⊂H_0^1\)（如有限元分片线性，或三角多项式/\allowbreak{}基函数）：
+\[
+\text{求} u_N∈V_N : \quad a(u_N, v_N)=l(v_N) \quad ∀v_N∈V_N .
+\]
+写基 \(\{φ_1,…,φ_N\}\)：\(u_N=∑c_jφ_j\)，解线性方程组
+\[
+A c = b , \quad A_{ij}=a(φ_i,φ_j)=∫∇φ_i·∇φ_j , b_i=l(φ_i)=∫fφ_i .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ A 对称正定（强制）；解存在唯一；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{收敛}：\(||u-u_N||_{H^{1}} ≤ C·\inf_{v_N∈V_N}||u-v_N||_{H^{1}}\)（Céa 引理）；若 \(V_N\) 是分片线性有限元（网格 h），\(||u-u_N||_{H^{1}}≤C h||u||_{H^{2}}\)（正则性够时），\(L^{2}\) 误差 \(O(h^{2})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 与 Ritz 法（解极小化 J）等价；了解椭圆投影/\allowbreak{}误差估计。\par
+\section{7. 椭圆方程 Cauchy 问题的不适定性（*§4）}
+例（Hadamard）：在上半平面（或带状区域 \(\{y>0\}\)）考虑 Laplace 方程 Cauchy 数据 \(u(x,0)=g(x)\)、\(u_y(x,0)=h(x)\)。取
+\[
+u_n(x,y) = (1/n^{2})·e^{ny}·\sin(nx) .
+\]
+则 \(Δu_n=0\)（\(u_{xx}=-n^{2}u_n\)，\(u_{yy}=n^{2}u_n\)），且边界数据
+\[
+\begin{gathered}
+u_n(x,0) = (1/n^{2})\sin(nx) → 0 \quad \text{一致} , \\
+∂_y u_n(x,0) = (1/n)\sin(nx) → 0 \quad \text{一致} .
+\end{gathered}
+\]
+但对任意固定 \(y_0>0\)，\(\sup_x |u_n(x,y_0)| = e^{n y_0}/n^{2} → ∞\)。边界数据任意小（一致趋 0），内部解却无界 ⇒ 解不连续依赖数据，\textbf{Cauchy 问题不适定}（与波动方程的双曲 Cauchy 问题形成对比；椭圆方程需提边值问题而非 Cauchy 问题）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{8. 高频结论汇总与易错点}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+方程 & 类型 & 典型解/\allowbreak{}工具 \\
+\hline
+\endhead
+\(u_t=a^{2}u_{xx}\) & 抛物 & 热核 \(G=1/(2a\sqrt{πt})e^{-x^{2}/(4a^{2}t)}\)；分离变量；极值原理 \\
+\(u_{tt}=a^{2}u_{xx}\) & 双曲 & d'Alembert；有限传播；特征线；能量守恒 \\
+\(Δu=0\) & 椭圆 & 平均值、极值原理、Poisson 积分、Green 函数、变分 \\
+\(-Δu=f\) & 椭圆 & Green 表示 \(u=∫Gf\)；弱解 \(∫∇u∇v=∫fv\) \\
+\hline
+\end{longtable}
+\textbf{易错点}：
+\par\noindent\hspace*{0.0em}1.\ 热核系数 \(2a\sqrt{πt}\) 与指数 \(4a^{2}t\)；别写成波动 \texttt{at}。\par
+\par\noindent\hspace*{0.0em}2.\ 半无界热方程：Dirichlet 奇延拓，Neumann 偶延拓；波动同样但时间导数也需同延拓。\par
+\par\noindent\hspace*{0.0em}3.\ 极值原理的“最大值取在抛物边界（t=0 与空间边界）”别漏 \(t=0\)。\par
+\par\noindent\hspace*{0.0em}4.\ 热方程极值原理给 \texttt{sup} 估计；能量估计给 \(L^{2}\) 估计，两者用途不同。\par
+\par\noindent\hspace*{0.0em}5.\ Green 公式符号依赖法向量方向（外法向）；表示公式的符号要按自己的推导一致。\par
+\par\noindent\hspace*{0.0em}6.\ Poisson 核在 r=R 退化为 δ；\(r=0\) 给平均值；圆外要用反射/\allowbreak{}衰减条件。\par
+\par\noindent\hspace*{0.0em}7.\ \(H_0^1\) 含“边界为 0”的条件，别与 \(H^1\) 混；Poincaré 不等式是有界连通区域。\par
+\par\noindent\hspace*{0.0em}8.\ Lax–Milgram 的三个条件（有界、强制、l 有界）要逐条验证；强制用 Poincaré。\par
+\par\noindent\hspace*{0.0em}9.\ Ritz–Galerkin 误差是能量范数最佳逼近（Céa 引理），不是随便收敛。\par
+\section{9. 自测}
+\par\noindent\hspace*{0.0em}1.\ 用 Fourier 变换推导热方程 Poisson 公式；验证热核积分 1。\par
+\par\noindent\hspace*{0.0em}2.\ 写热核 G 并说明无穷传播速度/\allowbreak{}平滑效应。\par
+\par\noindent\hspace*{0.0em}3.\ 半无界热方程 Dirichlet/\allowbreak{}Neumann 如何处理？\par
+\par\noindent\hspace*{0.0em}4.\ 从分离变量求两端零温热方程的有界杆解；\(t→∞\) 行为？\par
+\par\noindent\hspace*{0.0em}5.\ 述说热方程弱极值原理并证明（内点最大论证）；用它证唯一性与 \texttt{sup} 估计。\par
+\par\noindent\hspace*{0.0em}6.\ 写 3D/\allowbreak{}2D 基本解；写 Green 第二公式；Dirichlet 问题如何用 Green 函数表示？\par
+\par\noindent\hspace*{0.0em}7.\ 写圆盘 Poisson 公式；验证 r=0 时为边界平均。\par
+\par\noindent\hspace*{0.0em}8.\ 证调和函数极值原理/\allowbreak{}平均值性质；说明 Liouville 定理。\par
+\par\noindent\hspace*{0.0em}9.\ 写 Dirichlet 变分问题与弱形式；验证 Lax–Milgram 条件；Ritz–Galerkin 方程与 Céa 估计。\par
+\par\noindent\hspace*{0.0em}10.\ 为什么椭圆 Cauchy 问题不适定？给 Hadamard 例子。\par
+\end{document}

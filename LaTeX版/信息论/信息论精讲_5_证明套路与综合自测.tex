@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{信息论精讲（五）：证明题套路与综合自测}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{用法}：前四份精讲按章节读完后，用本文件做两件事：\\
+1. 背熟 8 个证明模板（考试证明题几乎都在其中）；\\
+2. 限时做 20 道综合自测（覆盖 exe1–exe11 对应章节），核对答案。\\
+\textbf{约定}：离散 log 以 2 为底（bit）；只要出现 \texttt{ln} 会注明 nat。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 八个证明模板}
+\subsection{模板 1：证明 \(D ≥ 0\) 或 \(I ≥ 0\)}
+\textbf{目标}：\(D(p‖q)≥0\)、\(I(X;Y)≥0\)、\(H(X|Y)≤H(X)\)、\(H(X)≤\log|X|\)。
+\textbf{两步}：
+\par\noindent\hspace*{0.0em}1.\ 写成 \texttt{D}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(I(X;Y)=D(p(X,Y)‖p(X)p(Y))\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(H(X)≤\log|S|\)：\(D(p‖u)=\log|S|-H(X)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(H(X|Y)≤H(X)\)：\(H(X)-H(X|Y)=I(X;Y)≥0\)。\par
+\par\noindent\hspace*{0.0em}2.\ 证 \(D≥0\)：用 \(\ln t ≤ t-1\)：\par
+\[
+-D_{\mathrm{\,\text{nat}}}(p‖q) = ∑ p \ln(q/p) ≤ ∑ p(q/p - 1) = ∑q - ∑p = 0 .
+\]
+或 Jensen：\(∑p \ln(q/p) ≤ \ln(∑p·q/p)=\ln1=0\)。等号 ⇔ \(p=q\)（Jensen 严格凹）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 2：链式法则拆解（处理多变量）}
+\par\noindent\hspace*{0.0em}\textbullet\ \(H(X_1…X_n) = Σ H(X_i|X^{i-1})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(I(X_1…X_n;Y) = Σ I(X_i;Y|X^{i-1})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 推导：\(p(x_1…x_n)=∏p(x_i|x^{i-1})\)，取 \(-\log\) 再求期望。\par
+\textbf{用法}：见到多变量联合熵/\allowbreak{}互信息就先拆成单变量条件项；见到条件互信息就用 \(I(X;Y|Z)=H(X|Z)-H(X|YZ)\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 3：数据处理不等式（DPI）}
+\textbf{命题}：\(U→X→Y→V\) ⇒ \(I(U;V)≤I(X;Y)\)；常用 \(X→Y→Z ⇒ I(X;Z)≤I(X;Y)\)。
+\textbf{证明（X→Y→Z）}：
+\[
+\begin{gathered}
+I(X;YZ) = I(X;Y) + I(X;Z|Y) = I(X;Y) \quad \text{（}Z⊥X|Y\text{）} \\
+I(X;YZ) = I(X;Z) + I(X;Y|Z) ≥ I(X;Z) \\
+⇒ I(X;Y) ≥ I(X;Z) .
+\end{gathered}
+\]
+\textbf{充分统计量}：\(θ→T(X)→Y\) ⇒ \(I(θ;Y)=I(θ;T(X))\)（DPI 等号 ⇔ T 充分）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 4：Fano 不等式及其变体}
+\textbf{要背}：\(H(X|Y) ≤ h_b(P_e) + P_e \log(M-1)\)，\(M=|X|\)。
+\textbf{证明固定套路}：引入错误指示 \texttt{E}：
+\[
+H(X|Y) ≤ H(X,E|Y) = H(E|Y)+H(X|E,Y) ≤ h_b(P_e) + P_e \log(M-1) .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \(E=0\) 时 X 由 Y 确定 ⇒ \(H(X|E=0,Y)=0\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(E=1\) 时 X 至多 M−1 种选择 ⇒ \(≤\log(M-1)\)。\par
+\textbf{用途}：信道编码逆定理（第 7 章）、二元率失真下界（第 10 章）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 5：凸性 /\allowbreak{} 凹性（用 log-sum）}
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{H(p)} 关于 p 凹：用 \(H(p)=-D(p‖u)+\log|S|\)（凹 = 常数 − 凸）；或直接 log-sum。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(D(p‖q)\) 关于 \texttt{(p,q)} 联合凸：对两组 \((p_1,q_1),(p_2,q_2)\) 用 log-sum 于 \(λp_1+(1-λ)p_2\) 与 \(λq_1+(1-λ)q_2\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \texttt{I(X;Y)} 关于输入分布 \texttt{p(x)} 凹、关于信道 \(p(y|x)\) 凸：固定一个，把互信息写成 \texttt{D} 或利用 log-sum。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 条件作用降熵的“凹性证明”：\(H(Y|X)=∑p(x)H(Y|X=x)\) 是凹函数的凸组合？注意权重依赖 p(x)，用联合凸性更稳。\par
+\textbf{考试写法}：写出 \texttt{D}、用 log-sum，一行即可；“等号条件”要检查 Jensen 取等。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 6：AEP /\allowbreak{} 典型集证明}
+\textbf{三件套}：
+\par\noindent\hspace*{0.0em}1.\ \(-(1/n)\log p(X^n) = (1/n)∑Y_i → E[Y_1]=H(X)\)（WLLN）。\par
+\par\noindent\hspace*{0.0em}2.\ 由定义得单序列概率界；\par
+\par\noindent\hspace*{0.0em}3.\ 两边对典型集求和：\(1-ε ≤ P(A) ≤ |A|·2^{-n(H-ε)}\) 与 \(1 ≥ P(A) ≥ |A|·2^{-n(H+ε)}\)，分别给下界和上界。\par
+\textbf{高概率集}：\(P(B)≥1-δ\) ⇒ \(|B|≥(1-δ-ε)2^{n(H-ε)}\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 7：容量上界 + 可达性}
+\textbf{上界}：
+\[
+\begin{gathered}
+I(X;Y) = H(Y) - H(Y|X) \\
+≤ \log|Y| - H(row) \quad \text{（对称信道）} \\
+= 1 - h_b(p) \quad \text{（}BSC\text{）} \\
+= (1-ε)H(X) ≤ 1-ε \quad \text{（}BEC\text{）}
+\end{gathered}
+\]
+或高斯：\(I(X;Y)=h(Y)-h(Z)≤\tfrac{1}{2}\ln(2πe(P+N))-\tfrac{1}{2}\ln(2πeN)=\tfrac{1}{2}\ln(1+P/N)\)。
+\textbf{可达}：指出一个输入分布使所有不等号取等（均匀/\allowbreak{}高斯），必要时加一句“故 \(C=...\)”。
+\textbf{逆定理}：Fano + \(I(X^n;Y^n)≤nC\)：
+\[
+R(1-P_e) ≤ C + 1/n \quad ⇒ \quad P_e→0 \text{时} R≤C .
+\]
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{模板 8：最大熵与率失真}
+\textbf{最大熵}（矩约束 \(E[r_k(X)]=α_k\)）：
+\par\noindent\hspace*{0.0em}1.\ 写泛函或直接用 \(D(g‖f*)≥0\)；\par
+\par\noindent\hspace*{0.0em}2.\ 得 \(f*=\exp(λ_0+Σλ_k r_k)\)；\par
+\par\noindent\hspace*{0.0em}3.\ 说明可积条件与参数方程 \(∂lnZ/∂λ_k=α_k\)；\par
+\par\noindent\hspace*{0.0em}4.\ 比较两个约束族熵大小时用“可行集包含 + \(D(f_A‖f_B)=h_B-h_A\)”。\par
+\textbf{率失真}：
+\par\noindent\hspace*{0.0em}1.\ 下界：\(I(X;{\hat{X}})=H(X)-H(X|{\hat{X}})\)（或 \texttt{h}），用 Fano/\allowbreak{}给定二阶矩最大熵控制条件熵；\par
+\par\noindent\hspace*{0.0em}2.\ 可达：构造测试信道使 \(E d=D\) 且条件熵取到上界（二元：错误事件与 \({\hat{X}}\) 独立；高斯：加性高斯 /\allowbreak{} \(α(X+Z)\)）；\par
+\par\noindent\hspace*{0.0em}3.\ 两界相等得 \texttt{R(D)}；写明 \texttt{D} 的范围。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 计算题检查表}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*4)/2\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*4)/2\relax}}
+\hline
+题型 & 必查 \\
+\hline
+\endhead
+联合表求 \texttt{H,I,D} & 边缘是否归一；\(0\log0=0\)；底数一致 \\
+二元熵计算 & \(h_b(0.5)=1\)；对称 \(h_b(p)=h_b(1-p)\) \\
+典型集 & \texttt{n}、\texttt{H}、\(ε\) 都要带；单位 bit \\
+Markov 熵率 & 先解 \(μP=μ\)；用 \(Σμ_i H(p_i·)\)；别用 m 步转移 \\
+Huffman & 每次合并最小两个；\(L=∑p_i l_i\)；可与 \texttt{H} 核对 \\
+Kraft & \(∑2^{-l_i}≤1\)；UD 也要满足 \\
+信道容量 & 对称信道先看列和；均匀输入验证 \\
+高斯容量 & \texttt{P/\allowbreak{}N} 无量纲；nat vs bit 换算 \\
+注水 & \(ν\) 要解 \(∑(ν-N_i)^+=P\)；检查激活数 k \\
+\texttt{h(AX)} & 可逆 A：\(+\ln|\det A|\)；标量：\(+\ln|a|\) \\
+率失真 & \texttt{D} 范围；二元 \(D_{\mathrm{\max}}=\min(p,1-p)\)；高斯单位 \\
+最大熵 & \texttt{x} 最高次系数 \(<0\)；参数方程个数 = 矩约束数 \\
+\hline
+\end{longtable}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 综合自测（20 题，答案速查）}
+\par\noindent\hspace*{0.0em}1.\ 证明 \(H(X,Y)≤\log|X||Y|=\log|X|+\log|Y|\)，并给出等号条件。\par
+\par\noindent\hspace*{0.0em}2.\ 设 \texttt{X,Y} 为公平比特，\(P(X≠Y)=0.15\)。求 \(H(Y|X)\) 和 \texttt{I(X;Y)}。\par
+\par\noindent\hspace*{0.0em}3.\ 证明：若 \(X→Y→Z\) 为马尔可夫链，则 \(I(X;Y|Z)≤I(X;Y)\)。\par
+\par\noindent\hspace*{0.0em}4.\ 举一个例子说明一般情况下 \(I(X;Y|Z)\) 可以大于 \texttt{I(X;Y)}。\par
+\par\noindent\hspace*{0.0em}5.\ \texttt{X} 均匀取 4 个值，由 \texttt{Y} 估计 \texttt{X}，\(H(X|Y)=1.5\) bit。用 Fano 粗略推出 \(P_e≥0.25\)，并说明精确 Fano 式。\par
+\par\noindent\hspace*{0.0em}6.\ 信源 \texttt{X} 取 \texttt{\{1,2,3\}}，概率 \texttt{(1/\allowbreak{}2,1/\allowbreak{}4,1/\allowbreak{}4)}。写 \texttt{H(X)}；用 \(A_ε^{n}\) 写 \(P(X^n∈A_ε^{n})≥1-ε\) 对应的典型集大小上下界。\par
+\par\noindent\hspace*{0.0em}7.\ 平稳马尔可夫链 \(P=[[0.8,0.2],[0.3,0.7]]\)。求平稳分布与熵率。\par
+\par\noindent\hspace*{0.0em}8.\ 无向图是星图 \(K_{1,3}\)（中心度 3，三个叶子度 1）。随机游动的平稳分布与熵率各是多少？\par
+\par\noindent\hspace*{0.0em}9.\ 码长 \texttt{(1,2,3,3)} 和 \texttt{(2,2,2,3,3)} 是否可能分别是前缀码？验证 Kraft。\par
+\par\noindent\hspace*{0.0em}10.\ \(p=(0.35,0.2,0.2,0.15,0.1)\)。构造 Huffman 码，求码长、平均码长，并与 \texttt{H(p)} 比较。\par
+\par\noindent\hspace*{0.0em}11.\ BSC：\(p=0.1\) 时容量是多少 bit？\(p=1/2\) 呢？\par
+\par\noindent\hspace*{0.0em}12.\ 三元对称信道，每行是 \texttt{(1/\allowbreak{}2,1/\allowbreak{}3,1/\allowbreak{}6)} 的置换，列和相等。求容量。\par
+\par\noindent\hspace*{0.0em}13.\ \(Y=X+Z \bmod 11\)，\texttt{Z} 在 \texttt{\{1,2,3\}} 上均匀且与 X 独立。求容量（bit）。\par
+\par\noindent\hspace*{0.0em}14.\ AWGN：\(P/N=3\)，求每符号容量；并联两个信道 \(N_1=1,N_2=3,P=4\)，求注水功率与容量（bit）。\par
+\par\noindent\hspace*{0.0em}15.\ \texttt{X\textasciitilde{}Uniform[0,2]}。求 \texttt{h(X)}（nat）；求 \texttt{h(3X)}、\texttt{h(X+5)}。\par
+\par\noindent\hspace*{0.0em}16.\ 已知 \(E[X]=0, \operatorname{Var}(X)=4\)，求最大熵（nat 与 bit）及达到它的分布。\par
+\par\noindent\hspace*{0.0em}17.\ 输出功率约束 \(E[Y^{2}]≤5\)、噪声 \texttt{Z\textasciitilde{}N(0,1)}，\(Y=X+Z\)。求 \texttt{C}（nat）。\par
+\par\noindent\hspace*{0.0em}18.\ \texttt{X\textasciitilde{}Bernoulli(1/\allowbreak{}4)}，Hamming 失真。求 \texttt{R(0.1)} 与 \texttt{R(0.25)}（bit）。高斯 \(σ^{2}=4,D=1\) 时 \texttt{R(D)} 多少 bit？\par
+\par\noindent\hspace*{0.0em}19.\ 写出 \(E[X^{8}]=a,E[X^{16}]=b\) 的最大熵密度；写出 \(E[X^{8}+X^{16}]=a+b\) 的最大熵密度；说明哪个熵大。\par
+\par\noindent\hspace*{0.0em}20.\ 证明：给定方差 \(σ^{2}\)，\(h(X)≤\tfrac{1}{2}\ln(2πeσ^{2})\)，等号当且仅当高斯。\par
+\subsection{答案速查}
+\par\noindent\hspace*{0.0em}1.\ \texttt{X,Y} 均匀独立取 \(|X|×|Y|\) 个值时 \(H(X,Y)=\log|X|+\log|Y|\)；一般 \(H(X,Y)≤\log|X||Y|\) 由 \(D(p‖u_{\mathrm{XY}})=\log(|X||Y|)-H(X,Y)≥0\)。\par
+\par\noindent\hspace*{0.0em}2.\ \(H(Y|X)=h_b(0.15)≈0.6098\) bit；\(I=1-h_b(0.15)≈0.3902\) bit。\par
+\par\noindent\hspace*{0.0em}3.\ \(I(X;Y|Z)=H(X|Z)-H(X|YZ)=H(X|Z)-H(X|Y)≤H(X)-H(X|Y)=I(X;Y)\)（用 X⊥Z|Y 与条件作用降熵）。\par
+\par\noindent\hspace*{0.0em}4.\ \texttt{X,Y} 公平独立，\(Z=X⊕Y\)：\(I(X;Y)=0\)，\(I(X;Y|Z)=1\) bit。\par
+\par\noindent\hspace*{0.0em}5.\ 粗 Fano：\(1.5≤h_b(Pe)+Pe \log2 3\)；粗界 \(Pe≥(1.5-1)/\log2 4=0.25\)。精确式 \(h_b(Pe)+Pe \log2 3≥1.5\) 解出的 \texttt{Pe} 更大。\par
+\par\noindent\hspace*{0.0em}6.\ \(H=1.5\) bit。\((1-ε)2^{n(1.5-ε)}≤|A_ε^{n}|≤2^{n(1.5+ε)}\)（n 充分大）。\par
+\par\noindent\hspace*{0.0em}7.\ \(μ=(0.6,0.4)\)；\(H=0.6h_b(0.2)+0.4h_b(0.3)≈0.6×0.7219+0.4×0.8813≈0.7857\) bit/\allowbreak{}符号。\par
+\par\noindent\hspace*{0.0em}8.\ \texttt{π\_\allowbreak{}中心=1/\allowbreak{}2}，每叶 \texttt{1/\allowbreak{}6}；\(H=\tfrac{1}{2}\log_{2}3≈0.7925\) bit。\par
+\par\noindent\hspace*{0.0em}9.\ \texttt{(1,2,3,3)}：\(1/2+1/4+1/8+1/8=1\)，可以；\texttt{(2,2,2,3,3)}：\(3/4+2/8=1\)，可以（例如按完全四叉/\allowbreak{}二叉构造）。\par
+\par\noindent\hspace*{0.0em}10.\ Huffman 一种结果：\texttt{0.35} 长 2；两个 \texttt{0.2} 长 2；\texttt{0.15,0.1} 长 3（即长度 \texttt{(2,2,2,3,3)}）；\(L=2.25\) bit，\(H≈2.202\) bit，\(L-H≈0.048\)。\par
+\par\noindent\hspace*{0.0em}11.\ \(p=0.1\)：\(C=1-h_b(0.1)≈1-0.469=0.531\) bit；\(p=0.5\)：\(C=0\)。\par
+\par\noindent\hspace*{0.0em}12.\ 对称信道：\(C=\log_{2}3-H(1/2,1/3,1/6)≈1.585-1.459=0.126\) bit。\par
+\par\noindent\hspace*{0.0em}13.\ \(C=\log_{2}11-\log_{2}3=\log_{2}(11/3)≈1.875\) bit。\par
+\par\noindent\hspace*{0.0em}14.\ AWGN：\(\tfrac{1}{2}\log_{2}(1+3)=1\) bit/\allowbreak{}次使用。并联：\(ν=4,P_1=3,P_2=1\)；\(C=\tfrac{1}{2}\log_{2}(4)+\tfrac{1}{2}\log_{2}(4/3)=1+0.5\log_{2}(4/3)≈1.2075\) bit。\par
+\par\noindent\hspace*{0.0em}15.\ \(h(X)=\ln2\) nat；\(h(3X)=\ln2+\ln3=\ln6\) nat；\(h(X+5)=\ln2\) nat。\par
+\par\noindent\hspace*{0.0em}16.\ 最大熵为 \texttt{N(0,4)}；\(h=\tfrac{1}{2}\ln(2πe·4)=\tfrac{1}{2}\ln(8πe)≈2.112\) nat（约 \texttt{3.047} bit）。\par
+\par\noindent\hspace*{0.0em}17.\ \(C=\tfrac{1}{2}\ln(5/1)=\tfrac{1}{2}\ln5≈0.8047\) nat（因 \(P=5\)、\(σ^{2}=1\)；若 \(P≤σ^{2}\) 则 0）。\par
+\par\noindent\hspace*{0.0em}18.\ \(H_b(1/4)=0.8113\)，\(h_b(0.1)=0.4690\) ⇒ \(R(0.1)=0.3423\) bit；\(R(0.25)=h_b(1/4)-h_b(1/4)=0\)。高斯：\(\tfrac{1}{2}\log_{2}(4/1)=1\) bit。\par
+\par\noindent\hspace*{0.0em}19.\ (a) \(f=(1/Z)\exp(λ_{8}x^{8}+λ_{16}x^{16})\)，\(λ_{16}<0\)，\(λ_{8}∈R\)，参数由 \(∂lnZ/∂λ_{8}=a, ∂lnZ/∂λ_{16}=b\) 定；(b) \(f=(1/Z)\exp(-β(x^{8}+x^{16}))\)，\(β>0\)，由 \(E[X^{8}+X^{16}]=a+b\) 定；(b) 的熵更大（一般严格），因约束更弱/\allowbreak{}可行集更大；等号仅当 \texttt{(a,b)} 落在一参数族 \(\exp(-β(x^{8}+x^{16}))\) 的矩曲线上。\par
+\par\noindent\hspace*{0.0em}20.\ 设 \(φ=N(0,σ^{2})\)，任取 \texttt{g} 同方差（均值同或平移不影响）：\(0≤D(g‖φ)=-h(g)-∫g \lnφ\)；而 \(∫g \lnφ\) 只由 \(∫g=1\) 与 \(∫gx^{2}=σ^{2}\) 决定，等于高斯自身的 \(∫φ \lnφ=-h(φ)\)，故 \(h(g)≤h(φ)\)。等号 ⇔ \(g=φ\)。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 考前 24 小时顺序}
+\par\noindent\hspace*{0.0em}1.\ \textbf{第 2 章}：八个恒等式 + 三个不等式（\(D≥0\)、DPI、Fano），做一份联合表计算。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{第 3–5 章}：AEP 三性质；稳态 Markov 熵率 + 图随机游动；Kraft + Huffman 例子 + \(L≥H\) 证明。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{第 7 章}：BSC/\allowbreak{}BEC/\allowbreak{}对称容量推导；联合典型译码随机编码上界与 Fano 逆定理；反馈/\allowbreak{}信源信道分离结论。\par
+\par\noindent\hspace*{0.0em}4.\ \textbf{第 8–9 章}：微分熵表格；变换公式；高斯最大熵证明；AWGN 容量推导；并联注水算例；\(ρ=-1\) 无穷例。\par
+\par\noindent\hspace*{0.0em}5.\ \textbf{第 10、12 章}：二元/\allowbreak{}高斯 \texttt{R(D)} 完整推导；指数族最大熵证明；12.14 结论。\par
+\par\noindent\hspace*{0.0em}6.\ 最后只看：第一份的“易错点”、第二份的“自测”、第三份的“自测”、文件四的“易错点”。\par
+\begin{mdquote}
+若某一块仍觉得抽象，直接问“把 xx 的推导再展开”，我可以按“为什么这样想 → 每步依据 → 常见变式”再讲一遍。
+\end{mdquote}
+\end{document}

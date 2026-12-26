@@ -1,0 +1,467 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{数理统计期末复习提纲（按 数理统计/\allowbreak{} 文件夹）}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{教材}：Hogg, McKean, Craig, *Introduction to Mathematical Statistics* (8th ed.)；文件夹内另有中文版（7 页片段）与两本相同英文教材（取任意一本即可）。\\
+\textbf{资料分组原则}：本文件按你 \texttt{数理统计/\allowbreak{}} 文件夹中的课件/\allowbreak{}讲义的\textbf{实际文件}整理；重复版本只保留最新/\allowbreak{}最完整的一份：\\
+- 第 6 章 MLE：用 \texttt{chapter6\_\allowbreak{}mle\_\allowbreak{}beamer\_\allowbreak{}cs\_\allowbreak{}revised.pdf}（111 页，较 \texttt{chapter6\_\allowbreak{}mle\_\allowbreak{}beamer.pdf} 修订）；\\
+- 第 6 章检验：用 \texttt{chapter6\_\allowbreak{}tests\_\allowbreak{}interval\_\allowbreak{}v10.pdf}（44 页，较 \texttt{...\_\allowbreak{}final.pdf} 新）；\\
+- 非参数：用 \texttt{nonparametric\_\allowbreak{}estimation\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v26.pdf}（68 页，最新）；\\
+- 第 7 章用 \texttt{chapter7\_\allowbreak{}1\_\allowbreak{}2\_\allowbreak{}sufficiency\_\allowbreak{}v8.pdf}、\texttt{chapter7\_\allowbreak{}3\_\allowbreak{}1\_\allowbreak{}rao\_\allowbreak{}blackwell.pdf}、\texttt{chapter7\_\allowbreak{}4\_\allowbreak{}completeness.pdf}；\\
+- 多参数用 \texttt{chapter6\_\allowbreak{}4\_\allowbreak{}multiparameter\_\allowbreak{}short.pdf}；回归用 \texttt{linear\_\allowbreak{}regression\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v5.pdf}；logistic 用 \texttt{logistic\_\allowbreak{}mle\_\allowbreak{}beamer.pdf}；Bayes 用 \texttt{bayes\_\allowbreak{}beamer\_\allowbreak{}zh.pdf}。\\
+- \texttt{4.1 notes.pdf}、\texttt{4.2/\allowbreak{}4.3 notes/\allowbreak{}beamer}、\texttt{4.5-4.10.pdf} 是 Hogg 第 4 章的英文讲义/\allowbreak{}证明；\texttt{概率6-1.pdf}、\texttt{概率6-2.pdf} 和 \texttt{概率7-*.ppt}、\texttt{第七章习题课.ppt} 是更早的中文基础课件（PPT 为旧版二进制，正文未能提取，只按主题列在“早期基础”中）。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{0. 时间线与期末优先级（由文件日期推断）}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax}}
+\hline
+阶段 & 文件 & 主题 & 期末处理 \\
+\hline
+\endhead
+早期（9–10 月） & 概率6-1、6-2；4.1–4.3；4.5–4.10；概率7-1\textasciitilde{}7-4、第七章习题课 & 抽样分布、点估计、区间估计、假设检验、卡方、Monte Carlo、bootstrap、容忍限 & 作为\textbf{工具/\allowbreak{}基础}复习；若期中已考，可只背公式与典型步骤 \\
+11 月中–12 月 & \texttt{bayes\_\allowbreak{}beamer\_\allowbreak{}zh.pdf}、\texttt{nonparametric\_\allowbreak{}estimation\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v26.pdf}、\texttt{chapter6\_\allowbreak{}*}、\texttt{chapter7\_\allowbreak{}*}、\texttt{linear\_\allowbreak{}regression\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v5.pdf}、\texttt{logistic\_\allowbreak{}mle\_\allowbreak{}beamer.pdf} & Bayes 估计、非参数、MLE/\allowbreak{}CRLB/\allowbreak{}多参数/\allowbreak{}似然检验、充分性/\allowbreak{}Rao-Blackwell/\allowbreak{}完备性、回归、logistic MLE & \textbf{期末主攻}（本课程今年新讲/\allowbreak{}深化部分） \\
+\hline
+\end{longtable}
+\begin{mdquote}
+说明：文件夹里没有更细的“期末范围”说明；上面按时间线给优先级。若老师划了范围，按范围再删减。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{1. 复习主线（先建立框架）}
+\begin{mdpseudo}
+\noindent\hspace*{0.00em}\(\text{早期基础（第}4\text{章}\ +\ \text{概率）}\)\par
+\noindent\hspace*{1.10em}\(\text{├─}\ \text{抽样分布}\ χ^{2},t,F\ →\ \text{区间估计、假设检验}\)\par
+\noindent\hspace*{1.10em}\(\text{└─}\ χ^{2}\text{检验、}Monte\ Carlo\text{、}Bootstrap\text{、容忍限}\)\par
+\noindent\hspace*{4.40em}\(↓\text{（补充：贝叶斯视角）}\)\par
+\noindent\hspace*{0.00em}\(Bayes\ \text{估计（第}11\text{章）：先验}+\text{似然}→\text{后验}→\text{后验均值}/\text{中位数}/MAP→\text{可信区间}/\text{预测}\)\par
+\noindent\hspace*{4.40em}\(↓\text{（非参数：不假定分布形式）}\)\par
+\noindent\hspace*{0.00em}\(\text{核密度估计}\ →\ \text{偏差}-\text{方差}-\text{最优窗宽}\ n^{-1/5}\ →\ Nadaraya-Watson\ \text{核回归}\ →\ \text{留一交叉验证}\)\par
+\noindent\hspace*{4.40em}\(↓\text{（参数化：第}6\text{章）}\)\par
+\noindent\hspace*{0.00em}\(MLE\ →\ score\ \text{方程}\ →\ Fisher\ \text{信息}\ →\ CRLB\ →\ \text{渐近正态}\ →\ \text{多参数}\ →\ \text{似然比}/Wald/Score\ \text{检验}\)\par
+\noindent\hspace*{4.40em}\(↓\text{（第}7\text{章：怎样找}“\text{最好}”\text{的无偏估计）}\)\par
+\noindent\hspace*{0.00em}\(\text{充分性（因子分解）}→\ Rao-Blackwell\ →\ \text{完备性}\ →\ Lehmann-Scheff{\text{é}}\ →\ MVUE\)\par
+\noindent\hspace*{4.40em}\(↓\text{（应用）}\)\par
+\noindent\hspace*{0.00em}\(\text{线性回归（}OLS/MLE\text{、}t\ \text{检验）；}Logistic\ MLE\text{（}Newton\text{、}Fisher\ \text{信息、模拟）}\)\par
+\end{mdpseudo}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{2. 早期基础速览（第 4 章 + 概率 6/\allowbreak{}7，简略）}
+\subsection{2.1 抽样分布（概率6-1、6-2）}
+\par\noindent\hspace*{0.0em}\textbullet\ 总体、样本、统计量、样本均值 \({\bar{X}}\)、样本方差 \(S^{2} = (1/(n-1))Σ(X_i-{\bar{X}})^{2}\)（无偏）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 三大分布：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(χ^{2}(n)\)：\(Z_i \sim \quad N(0,1)\) iid ⇒ \(ΣZ_i^{2} \sim \quad χ^{2}(n)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \texttt{t(n)}：\texttt{Z \textasciitilde{} N(0,1)}，\(U \sim \quad χ^{2}(n)\) 独立 ⇒ \(Z/\sqrt{U/n} \sim \quad t(n)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \texttt{F(m,n)}：\(U/m ÷ V/n\)，\(U\sim χ^{2}(m), V\sim χ^{2}(n)\) 独立。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 正态总体抽样定理：\({\bar{X}} \sim \quad N(μ, σ^{2}/n)\)；\((n-1)S^{2}/σ^{2} \sim \quad χ^{2}(n-1)\)；\({\bar{X}} ⊥ S^{2}\)；\par
+\(\sqrt{n}({\bar{X}}-μ)/S \sim \quad t(n-1)\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 两样本：\({\bar{X}}-{\bar{Y}}\) 正态；合并方差 \(S_p^{2}\)；两样本 t/\allowbreak{}F 检验。\par
+\subsection{2.2 点估计与区间估计（4.1–4.3）}
+\par\noindent\hspace*{0.0em}\textbullet\ 无偏性 \(E({\hat{θ}})=θ\)；MSE = Bias² + Var。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 置信区间：枢轴量法。正态均值（σ 已知：\({\bar{X}}±z_{α/2}σ/\sqrt{n}\)；σ 未知：\({\bar{X}}±t_{n-1,α/2}S/\sqrt{n}\)）；\par
+方差：\(((n-1)S^{2}/χ^{2}_{n-1,1-α/2}, (n-1)S^{2}/χ^{2}_{n-1,α/2})\)； 比例 p：Wald 区间 \({\hat{p}}±z_{α/2}\sqrt{{\hat{p}}(1-{\hat{p}})/n}\)； 两个正态均值差、方差比；离散参数的精确区间（二项、Poisson，用分布函数反解——\texttt{4.3 notes} 的定理 4.2.A）。
+\par\noindent\hspace*{0.0em}\textbullet\ 例 4.2.1（\texttt{4.2 beamer}）：\(n=20, {\bar{x}}=81.2\)，样本方差 25.6（即 s≈5.06；讲义解答处把 s 误写成 26.5，按其计算过程理解方法即可）；\par
+\(t_{0.05,19}=1.729, t_{0.025,19}=2.093, t_{0.005,19}=2.861\)； 90\%/\allowbreak{}95\%/\allowbreak{}99\% 置信区间长度随置信度增大。
+\subsection{2.3 假设检验（4.5–4.6）}
+\par\noindent\hspace*{0.0em}\textbullet\ \(H_{0}: θ∈ω_{0}\) vs \(H_{1}: θ∈ω_{1}\)；拒绝域 \texttt{C}；功效函数 \(γ(θ)=P_θ(X∈C)\)；水平 \(α=\max_{θ∈ω_{0}} γ(θ)\)；两类错误（弃真 α，取伪 β）；\texttt{p} 值。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 常见检验：单样本 t（\(H_{0}: μ=μ_{0}\)）、两样本 t、方差检验、比例大样本 z 检验、配对 t（例 4.5.2）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 检验与置信区间对偶（定理 4.6.3）：\(H_{0}: θ=θ_{0}\) 在水平 α 不拒绝 ⇔ \(θ_{0}\) 落在 \(1-α\) 置信区间内。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 逻辑：构造统计量 → \texttt{H0} 下分布 → 拒绝域/\allowbreak{}尾概率（p 值）→ 结论（“不拒绝”≠“接受”）。\par
+\subsection{2.4 卡方检验（4.7）}
+\par\noindent\hspace*{0.0em}\textbullet\ Pearson 拟合优度：\(Q = Σ_{i=1}^k (O_i - E_i)^{2}/E_i\)，在 \texttt{H0} 下近似 \(χ^{2}(k-1-r)\)（r 为估计的参数个数）；\(E_i = n p_i({\hat{θ}})\)；拒绝域 \(Q > χ^{2}_{1-α}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 独立性/\allowbreak{}列联表：\(r×c\) 表，\texttt{E\_\allowbreak{}\{ij\} = (行和×列和)/\allowbreak{}n}，自由度 \((r-1)(c-1)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 注意每个格子期望频数不能太小（通常 ≥5），否则合并。\par
+\subsection{2.5 Monte Carlo 与 Bootstrap（4.8–4.9）}
+\par\noindent\hspace*{0.0em}\textbullet\ 逆变换法：\texttt{U\textasciitilde{}U(0,1)} ⇒ \(X=F^{-1}(U)\) 的分布为 F（指数分布例：\(X=-(1/λ)\log U\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 蒙特卡洛积分：\(E[g(X)] ≈ (1/n)Σg(X_i)\)；误差阶 \(O(n^{-1/2})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Box–Muller：\(Z_1=\sqrt{-2\log U_1}\cos(2πU_2)\)，\(Z_2=\sqrt{-2\log U_1}\sin(2πU_2)\) 独立 N(0,1)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 接受–拒绝：\(c g(x) ≥ f(x)\)，接受概率 \texttt{f/\allowbreak{}(cg)}。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Bootstrap：用经验分布 \({\hat{F}}_n\) 代替 F 重抽样；\(E(T^*|X)\)；bootstrap 标准误/\allowbreak{}置信区间（百分位、t 区间等）。\texttt{4.9} 重点是条件矩与重抽样思想。\par
+\subsection{2.6 容忍限（4.10）}
+\par\noindent\hspace*{0.0em}\textbullet\ 分布无关容忍区间：用次序统计量 \([X_{r}, X_{s}]\)；覆盖概率（内容）\(P_F(X_{r} ≤ X ≤ X_{s}) = F(X_{s})-F(X_{r-1})\)；\par
+\(F(X_{j})\) 的分布为 Beta(j, n+1−j)；定理 4.10.1 给出均匀间距；例 4.10.1 全样本极差。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{3. 贝叶斯估计（\texttt{bayes\_\allowbreak{}beamer\_\allowbreak{}zh.pdf}，第 11 章）}
+\subsection{3.1 基本公式}
+\par\noindent\hspace*{0.0em}\textbullet\ 先验 \(π(θ)\)，给定 θ 的样本密度 \(f(x_i|θ)\)；后验：\par
+\(π(θ|x) = π(θ)∏ f(x_i|θ) / ∫ π(t)∏f(x_i|t)dt ∝ π(θ)∏f(x_i|θ)\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 离散参数：\(P(Θ=t_j|D) = p_j P(D|Θ=t_j) / Σ_r p_r P(D|Θ=t_r)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 共轭先验：后验仍属同一族。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{三个共轭模型（必背）}：\par
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*6)/3\relax}}
+\hline
+样本模型 & 先验 & 后验 \\
+\hline
+\endhead
+\(X_i\sim Bernoulli(θ)\)，\(s=Σx_i\) & \(Beta(α,β)\) & \(Beta(α+s, β+n-s)\) \\
+\(X_i\sim Poisson(θ)\)，\(s=Σx_i\) & \(Gamma(α,β)\)（率参数） & \(Gamma(α+s, β+n)\) \\
+\(X_i\sim N(θ,σ^{2})\)（σ² 已知），\({\bar{x}}\) & \(N(μ_0,τ_0^{2})\) & \(N(μ_n,τ_n^{2})\) \\
+\hline
+\end{longtable}
+\par\noindent\hspace*{0.6em}\textbullet\ 正态–正态：记 \(w_0=1/τ_0^{2}\)，\(w_x=n/σ^{2}\)（精度）；\par
+\(μ_n=(w_0μ_0+w_x {\bar{x}})/(w_0+w_x)\)，\(τ_n^{2}=1/(w_0+w_x)\)。
+\par\noindent\hspace*{0.6em}\textbullet\ 后验均值可以看作先验均值与样本均值的精度加权平均。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Beta 分布：\(Beta(α,β)\) 密度 \(t^{α-1}(1-t)^{β-1}/B(α,β)\)，均值 \(α/(α+β)\)，方差 \(αβ/[(α+β)^{2}(α+β+1)]\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Gamma 分布（率参数 β）：\(Gamma(α,β)\) 均值 \(α/β\)，方差 \(α/β^{2}\)；Beta 与 Gamma 的关系：若 X\textasciitilde{}Gamma(a,β)、Y\textasciitilde{}Gamma(b,β) 独立，则 X/\allowbreak{}(X+Y)\textasciitilde{}Beta(a,b) 且与 X+Y 独立。\par
+\subsection{3.2 损失函数与点估计}
+\par\noindent\hspace*{0.0em}\textbullet\ 行动空间 A，损失 \(ℓ(θ,a)\)，给定 x 的后验风险 \(ρ(a|x)=E[ℓ(Θ,a)|x]\)，贝叶斯估计 \({\hat{θ}}_B(x)∈argmin ρ(a|x)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{平方损失} \((θ-a)^{2}\)：最优为\textbf{后验均值} \(E[Θ|x]\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{绝对损失} \(|θ-a|\)：最优为\textbf{后验中位数}。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{0–1 损失/\allowbreak{}有限状态}：最优为\textbf{最大后验（MAP）}，\(argmax P(Θ=t_j|x)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 连续后验的 MAP：后验密度最大点（注意不是“后验均值”）。\par
+\subsection{3.3 可信区间与后验预测}
+\par\noindent\hspace*{0.0em}\textbullet\ \(1-α\) 可信区间 \texttt{[l,u]}：\(P(l≤Θ≤u|x)=1-α\)；等尾取 \(l=F^{-1}(α/2)\), \(u=F^{-1}(1-α/2)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 可信区间与频率派置信区间区别：可信区间的概率是“给定数据下参数的后验概率”；置信区间的 95\% 是重复抽样的覆盖频率。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 后验预测：\(P(Y∈A|x)=∫ P(Y∈A|θ)π(θ|x)dθ\)（给定 θ 时 Y 与 X 条件独立）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 例：Beta-Bernoulli 的后验预测（Beta-Binomial）；未来成功次数/\allowbreak{}合格概率。\par
+\subsection{3.4 共轭之外 + 数值积分}
+\par\noindent\hspace*{0.0em}\textbullet\ 非共轭先验：后验无闭式，可用网格近似/\allowbreak{}数值积分；常见技巧：先算 \(\log h(t_j)\)，减去最大值后取指数，避免溢出；再归一化/\allowbreak{}求尾概率或分位数（例 4.4）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 后验可为任意形状（多峰）；数值积分注意网格宽度与尾部误差。\par
+\subsection{3.5 贝叶斯网络与分类}
+\par\noindent\hspace*{0.0em}\textbullet\ 有向无环图（DAG）+ 条件分布；联合分解 \(p(z_1..z_m)=∏ p(z_j | z_{pa(j)})\)；根节点为边缘分布。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 朴素贝叶斯：\(p(y,x_1,x_2)=p(y)p(x_1|y)p(x_2|y)\)；训练=估计 \(η=P(Y=1)\)、\(q_{jy}=P(X_j=1|Y=y)\) 五参数（用频率或后验）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 不等代价分类：正类概率 p；误报（FP）代价 \(c_{\mathrm{FP}}\)、漏报（FN）代价 \(c_{\mathrm{FN}}\)；判为正类当\par
+\(p > c_{\mathrm{FP}}/(c_{\mathrm{FP}}+c_{\mathrm{FN}})\)；等代价阈值 1/\allowbreak{}2。
+\par\noindent\hspace*{0.0em}\textbullet\ 分类器评估：后验概率→按阈值决策；注意“概率估计”和“决策规则”分开。\par
+\subsection{3.6 常见题型}
+\par\noindent\hspace*{0.0em}1.\ 给先验和样本模型，推后验（Bernoulli/\allowbreak{}Poisson/\allowbreak{}正态），算后验均值/\allowbreak{}中位数/\allowbreak{}MAP。\par
+\par\noindent\hspace*{0.0em}2.\ 平方/\allowbreak{}绝对/\allowbreak{}0–1 损失下的贝叶斯估计。\par
+\par\noindent\hspace*{0.0em}3.\ 求可信区间（Beta 分位数可能要查表/\allowbreak{}近似）。\par
+\par\noindent\hspace*{0.0em}4.\ 后验预测（下一次观测/\allowbreak{}新产品）。\par
+\par\noindent\hspace*{0.0em}5.\ 共轭先验选择（如 Beta 先验参数的含义：α+β 是“先验样本量”）。\par
+\par\noindent\hspace*{0.0em}6.\ 贝叶斯网络分解、朴素贝叶斯计数、代价阈值。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{4. 非参数估计（\texttt{nonparametric\_\allowbreak{}estimation\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v26.pdf}）}
+\subsection{4.1 核密度估计（KDE）}
+\par\noindent\hspace*{0.0em}\textbullet\ 定义：\({\hat{f}}_h(x) = (1/(nh)) Σ_{i=1}^n K((x-X_i)/h)\)，h\textgreater{}0 窗宽。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 核条件：\(K≥0\)，\(∫K=1\)，\(∫uK(u)du=0\)，\(μ_2(K)=∫u^{2}K(u)du<∞\)，\(R(K)=∫K^{2}(u)du<∞\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 非负、积分为 1（命题 1.1）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 点态均方相合（定理 1.1）：若 f 有界且在 x 处连续，核满足条件，\(h_n→0\), \(nh_n→∞\)，则 \(E[({\hat{f}}_{h_n}(x)-f(x))^{2}]→0\)，从而依概率收敛。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 偏差–方差分解：\par
+\(Bias({\hat{f}}_h(x)) = (h^{2}/2) μ_2(K) f″(x) + o(h^{2})\)； \(\operatorname{Var}({\hat{f}}_h(x)) = f(x)R(K)/(nh) + o((nh)^{-1})\)； \(MSE = Bias^{2} + \operatorname{Var} ≈ (μ_2^{2}[f″]^{2}/4) h^{4} + f(x)R(K)/(nh)\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 最优窗宽（点态/\allowbreak{}AMSE）：\par
+\(h_{\mathrm{opt}} ≍ n^{-1/5}\)； 精确常数：\(h_{\mathrm{AMSE}}(x) = \{ f(x)R(K) / (μ_2^{2}(K)[f″(x)]^{2}) \}^{1/5} n^{-1/5}\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 直观：h 小 → 方差大（曲线抖动）；h 大 → 偏差大（过度平滑）。\(n^{-1/5}\) 是搜索尺度，有限样本需调常数。\par
+\subsection{4.2 Nadaraya–Watson 核回归}
+\par\noindent\hspace*{0.0em}\textbullet\ 模型：\(m(x)=E[Y|X=x]\)；不假定线性。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 估计：\({\hat{m}}_h(x) = Σ_i K((x-X_i)/h) Y_i / Σ_i K((x-X_i)/h) = Σ_i w_i(x)Y_i\)，\(Σw_i=1\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 偏差/\allowbreak{}方差（\texttt{g} 为 X 的密度，\(σ^{2}(x)=\operatorname{Var}(Y|X=x)\)）：\par
+\(Bias ≈ (h^{2}/2) μ_2(K)[m″(x) + 2m′(x) g′(x)/g(x)]\)； \(\operatorname{Var} ≈ σ^{2}(x)R(K)/(nh g(x))\)； \(MSE ≈ A h^{4} + B/(nh)\) ⇒ \(h_{\mathrm{opt}} ≍ n^{-1/5}\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 与 KDE 比较：同阶 \(Bias O(h^{2})\)、\(\operatorname{Var} O((nh)^{-1})\)、最优带宽 \(n^{-1/5}\)；估计对象不同（密度 vs 条件均值）。\par
+\subsection{4.3 留一交叉验证（LOOCV）}
+\par\noindent\hspace*{0.0em}\textbullet\ 思想：留出第 i 个，用其余 n−1 个估计，再在留出点评价；避免“用训练数据评价自己”的乐观偏差。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 密度 CV（最小二乘 CV）：\par
+\(CV_f(h) = ∫ {\hat{f}}_h^{2}(x)dx - (2/n) Σ_i {\hat{f}}_{-i,h}(X_i)\)， 其中 \({\hat{f}}_{-i,h}(x)= (1/((n-1)h)) Σ_{j≠i} K((x-X_j)/h)\)。
+\par\noindent\hspace*{0.6em}\textbullet\ 为什么不是 \(({\hat{f}}_{-i,h}(X_i)-f(X_i))^{2}\)：真实 f(\(X_i\)) 未知；用交叉积的无偏估计代替（命题 4.1）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \textbf{命题 4.1}：\(E[CV_f(h)] = MISE(h) - ∫f^{2}(x)dx\)；故最小化期望 CV 等价于最小化 MISE。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 回归 CV：\(CV_m(h) = (1/n) Σ_i [Y_i - {\hat{m}}_{-i,h}(X_i)]^{2}\)；必须同时删去 \((X_i,Y_i)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 实际操作：候选 \(h = c n^{-1/5}\)，\(c∈[0.5,2]\) 粗搜+加密；选 CV 最小；若最小值在边界，扩大范围。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 密度 CV 与回归 CV 区别：留出的对象不同（\(X_i\) vs (\(X_i\),\(Y_i\))），评价准则不同。\par
+\subsection{4.4 常见题型}
+\par\noindent\hspace*{0.0em}\textbullet\ 给 K 和 h，写出/\allowbreak{}计算 f̂\_\allowbreak{}h(x) 或 m̂\_\allowbreak{}h(x)（如均匀核、高斯核）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 推导/\allowbreak{}验证偏差、方差主项，求最优窗宽阶。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 说明 h 太大/\allowbreak{}太小的影响（偏差-方差权衡）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 写 LOOCV 公式、解释为什么删去观测、E[CV] 与 MISE 的关系。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 判断哪些核满足条件（非负、归一、对称、有限二阶矩）。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{5. 第六章：极大似然方法（MLE、Fisher 信息、CRLB、多参数、似然检验）}
+文件：\texttt{chapter6\_\allowbreak{}mle\_\allowbreak{}beamer\_\allowbreak{}cs\_\allowbreak{}revised.pdf}（6.1–6.2）、\texttt{chapter6\_\allowbreak{}4\_\allowbreak{}multiparameter\_\allowbreak{}short.pdf}（6.4）、\texttt{chapter6\_\allowbreak{}tests\_\allowbreak{}interval\_\allowbreak{}v10.pdf}（6.3 区间原假设检验）。
+\subsection{5.1 6.1 MLE}
+\par\noindent\hspace*{0.0em}\textbullet\ 测度论背景（理解即可）：绝对连续 \(ν≪μ\)；Radon–Nikodym 导数 \(dν/dμ\)；i.i.d. 样本联合密度 \(∏ f_θ(x_i)\)；似然 \(L(θ;x)=∏f_θ(x_i)\)，log-likelihood \(ℓ_n(θ)=Σ \log f_θ(x_i)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ MLE：\({\hat{θ}}∈argmax L(θ;x)\)；不变性：\(η=g(θ)\) 的 MLE 为 \(g({\hat{θ}})\)（定理 6.1.2）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Score：\(s_θ(x)=∂_θ \log f_θ(x)\)；样本 score \(Z_n(θ)=ℓ′_n(θ)=Σ s_θ(x_i)\)；内部可微最大点满足似然方程 \(Z_n({\hat{θ}})=0\)（必要非充分；需查边界、二阶导、全局最大）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 典型 MLE：\par
+\par\noindent\hspace*{0.6em}\textbullet\ Bernoulli：\({\hat{θ}}={\bar{x}}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Poisson：\({\hat{λ}}={\bar{x}}\)（见课件例、照片）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 正态（σ² 未知）：\({\hat{μ}}={\bar{x}}\), \({\hat{σ}}^{2}=(1/n)Σ(x_i-{\bar{x}})^{2}\)（MLE 有偏，无偏是除以 n−1）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 指数（率 θ）：\({\hat{θ}}=n/Σx_i\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Laplace 位置：中位数（不可微，似然方程不适用）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Logistic 位置：见第 8 节；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Beta(θ,1)：\({\hat{θ}}=-n/Σ\log X_i\)。\par
+\subsection{5.2 补充 A/\allowbreak{}B：概率有界、Slutsky、Delta 方法}
+\par\noindent\hspace*{0.0em}\textbullet\ \(O_P(1)\)：依概率有界；\(o_P(1)\)：依概率趋于 0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 收敛分布 ⇒ \(O_P(1)\)；依概率收敛 ⇒ \(O_P(1)\)；\(O_P(1)·o_P(1)=o_P(1)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Slutsky}：\(X_n→D X\)，\(A_n→P a\)，\(B_n→P b\) ⇒ \(A_n+B_n X_n →D a+bX\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Delta（一维）}：\(\sqrt{n}(T_n-θ)→D N(0,σ^{2})\)，g 在 θ 可微且 \(g′(θ)≠0\) ⇒\par
+\(\sqrt{n}(g(T_n)-g(θ))→D N(0,[g′(θ)]^{2}σ^{2})\)。
+\par\noindent\hspace*{0.6em}\textbullet\ 例：Bernoulli logit：\(\sqrt{n}(\log({\hat{p}}/(1-{\hat{p}}))-\log(p/(1-p)))→D N(0, 1/[p(1-p)])\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 多参数：\(\sqrt{n}(g({\hat{θ}})-g(θ))→D N(0, ∇g^{T} I(θ)^{-1} ∇g)\)。\par
+\subsection{5.3 6.2 Fisher 信息、CRLB、效率}
+\par\noindent\hspace*{0.0em}\textbullet\ 正则条件 R0–R4：\par
+\par\noindent\hspace*{0.6em}\textbullet\ R0 可识别；R1 共同支撑；R2 参数内点；\par
+\par\noindent\hspace*{0.6em}\textbullet\ R3 关于 θ 二阶可微；\par
+\par\noindent\hspace*{0.6em}\textbullet\ R4 积分号下可求导两次（score 均值为 0、Fisher 信息两种表达式的来源）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 单个观测 Fisher 信息：\par
+\(I(θ)=E_θ[s_θ(X)^{2}]=\operatorname{Var}_θ(s_θ(X))=-E_θ[∂^{2}_θ \log f_θ(X)]\)（R0–R4 下）。
+\par\noindent\hspace*{0.0em}\textbullet\ 样本信息 \(I_n(θ)=nI(θ)\)；\(E[Z_n]=0\), \(\operatorname{Var}(Z_n)=nI(θ)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 常见 \(I(θ)\)：\par
+\par\noindent\hspace*{0.6em}\textbullet\ Bernoulli(p)：\(1/[p(1-p)]\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Poisson(λ)：\(1/λ\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ N(μ,σ²)（σ² 已知，位置）：\(1/σ^{2}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 指数（率 θ）：\(1/θ^{2}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Beta(θ,1)：\(1/θ^{2}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Logistic 位置：\texttt{1/\allowbreak{}3}。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Cramér–Rao 下界（定理 6.2.1）}：\(Y=u(X_1..X_n)\)，\(E_θY=k(θ)\)：\par
+\(\operatorname{Var}_θ(Y) ≥ [k′(θ)]^{2}/[nI(θ)]\)；无偏时 \(k(θ)=θ\)：\(\operatorname{Var} ≥ 1/[nI(θ)]\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 有效估计：无偏且达到 CRLB；效率 \(e(Y)=CRLB/\operatorname{Var}(Y)∈[0,1]\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{MLE 渐近正态（定理 6.2.2）}：在 R0–R5 下，\({\hat{θ}}_n\) 为似然方程的一致解序列，\(0<I(θ_0)<∞\)：\par
+\(\sqrt{n}({\hat{θ}}_n-θ_0)→D N(0, 1/I(θ_0))\)，即 \({\hat{θ}}_n ≈ N(θ_0, 1/(nI(θ_0)))\)。
+\par\noindent\hspace*{0.6em}\textbullet\ 证明：\(ℓ′_n({\hat{θ}})=0\) 在 θ0 处 Taylor 展开；分子 \(n^{-1/2}ℓ′_n(θ_{0})→D N(0,I(θ_{0}))\)（CLT），分母 \(-n^{-1}ℓ″_n(θ_{0})→P I(θ_{0})\)（大数律）；再用 Slutsky。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 渐近有效：MLE 的渐近方差 = CRLB 的一阶项；但有限样本未必无偏/\allowbreak{}有效。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{渐近置信区间}：\({\hat{θ}} ± z_{1-α/2} / \sqrt{n I({\hat{θ}})}\)（或直接用 \(se({\hat{θ}})=1/\sqrt{nI({\hat{θ}})}\)）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ Beta(θ,1) 例：\({\hat{θ}}≈N(θ, θ^{2}/n)\)，区间 \({\hat{θ}}±z_{α/2}{\hat{θ}}/\sqrt{n}\)。\par
+\subsection{5.4 6.4 多参数估计}
+\par\noindent\hspace*{0.0em}\textbullet\ 参数 \(θ=(θ_1..θ_p)\)；score 向量 \(S=∇_θ \log f(X;θ)\)；\(E[S]=0\)；样本 \(U_n=ΣS(X_i)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Fisher 信息矩阵：\(I(θ)=E[S S^{T}]=-E[∇^{2}_θ \log f(X;θ)]\)；\(\operatorname{Cov}(U_n)=nI(θ)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{矩阵 CR 不等式}：\texttt{T} 为 θ 的无偏估计，\(\operatorname{Cov}(T) ≽ (1/n)I(θ)^{-1}\)，即对任意 c：\par
+\(\operatorname{Var}(c^{T}T) ≥ (1/n)c^{T} I(θ)^{-1} c\)；特别 \(\operatorname{Var}(T_j) ≥ (1/n)(I^{-1})_{jj}\)（注意不是 \(1/(nI_{jj})\)！）。
+\par\noindent\hspace*{0.0em}\textbullet\ 正态模型 \(N(μ,v)\)（v=σ²）：\par
+\(I(μ,v)=\operatorname{diag}(1/v, 1/(2v^{2}))\)，\(I^{-1}=\operatorname{diag}(v, 2v^{2})\)； CRLB：\(\operatorname{Var}({\hat{μ}})≥v/n\)，\(\operatorname{Var}({\hat{v}})≥2v^{2}/n\)。 样本均值达到下界；\(S^{2}\) 方差 \(2v^{2}/(n-1)\)，渐近达到；MLE \({\hat{v}}=(1/n)Σ(X_i-{\bar{X}})^{2}\) 有偏但渐近有效。
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{联合渐近正态}：\(\sqrt{n}({\hat{θ}}_n-θ)→D N_p(0, I(θ)^{-1})\)；MLE 渐近有效（一阶协方差达到矩阵 CR 下界）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 讲义课后思考：\(I=[[a,c],[c,b]]\) 求逆、非对角项对下界的影响；\(g(θ)=θ_1+θ_2\) 的方差下界（\(∇g=(1,1)\)）。\par
+\subsection{5.5 6.3 区间原假设的似然比检验（课件特色内容）}
+\par\noindent\hspace*{0.0em}\textbullet\ 问题：\(H_0: θ∈[a,b]\) vs \(H_1: θ∉[a,b]\)（指数模型 \(f(x;θ)=θ^{-1}e^{-x/θ}\) 为例，\({\hat{θ}}_n={\bar{X}}_n\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 受约束 MLE：\({\tilde{θ}}_n = Π_{[a,b]}({\bar{X}}_n) = \min(\max({\bar{X}}_n,a),b)\)（把无约束 MLE 投影到区间）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 似然比统计量：\(Λ_n = \sup_{θ∈[a,b]} L_n(θ)/\sup_θ L_n(θ) = L_n({\tilde{θ}}_n)/L_n({\hat{θ}}_n)\)；\par
+\(T_{LR,n} = -2 \log Λ_n = 2\{ℓ_n({\hat{θ}}_n)-ℓ_n({\tilde{θ}}_n)\}\)。
+\par\noindent\hspace*{0.6em}\textbullet\ 当 \({\bar{X}}_n<a\)：\(T_{LR,n}=2n h({\bar{X}}_n/a)\)，\(h(t)=t-1-\log t\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 当 \({\bar{X}}_n>b\)：\(T_{LR,n}=2n h({\bar{X}}_n/b)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 当 \(a≤{\bar{X}}_n≤b\)：0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{边界极限（重要，与通常 χ² 不同）}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 真实 \(θ=a\)：\(T_{LR,n}→D Z^{2} 1\{Z<0\}\)，\texttt{Z\textasciitilde{}N(0,1)}；\(P(T>c)=\tfrac{1}{2}P(χ^{2}_1>c)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 真实 \(θ=b\)：极限 \(Z^{2}1\{Z>0\}\)，尾概率同为 \(\tfrac{1}{2}P(χ^{2}_1>c)\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 真实 \(a<θ<b\)：\(T_{LR,n}→P 0\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 临界值：\(c_α=z_{1-α}^{2}=χ^{2}_{1,1-2α}\)（因为 \(\tfrac{1}{2}P(χ^{2}_1>c)=α\)）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 拒绝域：\({\bar{X}}_n<a\) 且 \(2n h({\bar{X}}_n/a)>c_α\)，或 \({\bar{X}}_n>b\) 且 \(2n h({\bar{X}}_n/b)>c_α\)；渐近等价于 \(Z_{a,n}<-z_{1-α}\) 或 \(Z_{b,n}>z_{1-α}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Wald /\allowbreak{} Score（区间约束）}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ Wald：\(T_{W,n}= ({\hat{θ}}_n-{\tilde{θ}}_n)^{2}/se({\hat{θ}}_n)^{2} = nI({\hat{θ}}_n)({\hat{θ}}_n-{\tilde{θ}}_n)^{2}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Score：\(T_{S,n}=U_n({\tilde{θ}}_n)^{2}/(nI({\tilde{θ}}_n))\)，\(U_n=ℓ′_n\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 指数模型代入 \(I=1/θ^{2}\) 得显式分段式（课件 p38）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{定理 6.3.1（渐近等价）}：对任意 \(θ∈[a,b]\)，\(T_{LR,n}-T_{W,n}→P 0\)，\(T_{W,n}-T_{S,n}→P 0\)；边界极限同为 \(Z^{2}1\{Z<0\}\) /\allowbreak{} \(Z^{2}1\{Z>0\}\)，内部趋于 0。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 理解：区间原假设下，三个统计量都只在无约束 MLE 落到区间外时为正；在边界处因为有一半概率落在区间内，极限是“半 χ²”型。\par
+\subsection{5.6 常见题型}
+\par\noindent\hspace*{0.0em}\textbullet\ 求 MLE（含不可微/\allowbreak{}边界例，如 Uniform(0,θ)：\({\hat{θ}}=X_{n}\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 求 Fisher 信息、CRLB、判断有效率/\allowbreak{}是否达到下界。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 用 Delta 方法求变换后渐近分布与置信区间。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 多参数信息矩阵、矩阵 CRLB、正态模型例子。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 区间原假设：求受约束 MLE、LR/\allowbreak{}Wald/\allowbreak{}Score、边界极限、临界值。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{6. 第七章：充分统计量与 MVUE}
+文件：\texttt{chapter7\_\allowbreak{}1\_\allowbreak{}2\_\allowbreak{}sufficiency\_\allowbreak{}v8.pdf}、\texttt{chapter7\_\allowbreak{}3\_\allowbreak{}1\_\allowbreak{}rao\_\allowbreak{}blackwell.pdf}、\texttt{chapter7\_\allowbreak{}4\_\allowbreak{}completeness.pdf}。
+\subsection{6.1 质量准则与 MVUE}
+\par\noindent\hspace*{0.0em}\textbullet\ 无偏：\(E_θ(Y)=θ\)；MVUE/\allowbreak{}UMVUE：对所有 θ 同时方差最小（一致最小方差无偏估计）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 达到 CRLB 的无偏估计一定是 MVUE；反之不一定。\par
+\subsection{6.2 充分统计量}
+\par\noindent\hspace*{0.0em}\textbullet\ 充分：给定 \(Y_1=u_1(X)\) 后，样本条件分布与 θ 无关；直白说“\(Y_1\) 保留了样本中关于 θ 的全部信息”。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 判别：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 定义/\allowbreak{}条件分布：\(p(x|y_1;θ)\) 与 θ 无关；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 比值判据（连续/\allowbreak{}离散）：\(∏f(x_i;θ)/g_1(u_1(x);θ)\) 与 θ 无关；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \textbf{Neyman 因子分解定理（定理 7.2.1）}：\(∏_{i=1}^n f(x_i;θ)=k_1(u_1(x);θ) k_2(x)\)，其中 \(k_1\) 只通过 \(u_1(x)\) 依赖样本、\(k_2\) 与 θ 无关 ⇔ \(Y_1=u_1(X)\) 充分。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 典型例子（必须熟）：\par
+\par\noindent\hspace*{0.6em}\textbullet\ Bernoulli：\(ΣX_i\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Poisson：\(ΣX_i\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 指数（率 θ）：\(ΣX_i\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(N(θ,σ^{2})\)（σ² 已知）：\({\bar{X}}\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(N(μ,σ^{2})\)（μ,σ² 未知）：\(({\bar{X}}, ΣX_i^{2})\)（或 \(({\bar{X}},S^{2})\)）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Uniform(0,θ)：\(X_{n}=\max X_i\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 均匀分布 \(U(θ_1,θ_2)\)：\((X_{1}, X_{n})\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 平移指数/\allowbreak{}位置族：最小次序统计量等。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 连续情形因子分解等式“对每个 θ 几乎处处成立”。\par
+\subsection{6.3 充分统计量的性质}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Rao–Blackwell（定理 7.3.1）}：\(Y_1\) 充分，\(Y_2\) 是 \(E[Y_2^{2}]<∞\) 的无偏估计；令 \(φ(Y_1)=E_θ[Y_2|Y_1]\)，则：\par
+\par\noindent\hspace*{0.6em}1.\ \(φ(Y_1)\) 是统计量（条件分布与 θ 无关）；\par
+\par\noindent\hspace*{0.6em}2.\ \(E_θ[φ(Y_1)]=θ\)（无偏，用全期望公式）；\par
+\par\noindent\hspace*{0.6em}3.\ \(\operatorname{Var}_θ(φ(Y_1)) ≤ \operatorname{Var}_θ(Y_2)\)（全方差公式：\(\operatorname{Var}(Y_2)=E[\operatorname{Var}(Y_2|Y_1)]+\operatorname{Var}(E[Y_2|Y_1])\)）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 直观：对充分统计量取条件期望，保留无偏性并降低方差。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{充分统计量与 MLE（定理 7.3.2）}：若 \(Y_1\) 充分，MLE \({\hat{θ}}\) 存在且唯一，则 \({\hat{θ}}\) 是 \(Y_1\) 的函数（由因子分解：\({\hat{θ}}=argmax k_1(Y_1;θ)\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 例：指数分布速率 θ：\({\hat{θ}}=n/ΣX_i\) 有偏，\(E{\hat{θ}}=nθ/(n-1)\)，修正 \((n-1)/ΣX_i\) 无偏；由 Rao-Blackwell 也是（若进一步完备）MVUE。\par
+\subsection{6.4 完备性与 Lehmann–Scheffé}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{完备性（定义 7.4.1）}：对任意不依赖 θ 的可测 u（满足 \(E_θ|u(Y_1)|<∞\)），\par
+\(E_θ[u(Y_1)]=0 \quad ∀θ\) ⇒ \(P_θ(u(Y_1)=0)=1 ∀θ\)，称 \(Y_1\) 的分布族完备/\allowbreak{}\(Y_1\) 完备统计量。
+\par\noindent\hspace*{0.6em}\textbullet\ 例：\(Bin(n,θ)\) 中 \(Y_1=ΣX_i\) 完备（若 \(Σ_{y=0}^n u(y)C(n,y)θ^y(1-θ)^{n-y}=0\) 对 θ 恒成立 ⇒ 多项式恒等 ⇒ 各 \(u(y)=0\)）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 反例：\(Uniform(0,θ)\) 中 \(Y=2X_1\) 无偏但不完备（或 \(Z-θ\) 期望 0 但非零）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 若 \(Y_1\) 完备，则只依赖 \(Y_1\) 的无偏估计唯一（几乎必然意义下），命题 7.4.1。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Lehmann–Scheffé（定理 7.4.1）}：\(Y_1\) 是 θ 的\textbf{完备充分统计量}；若 \(φ(Y_1)\) 无偏（\(Eθ(φ(Y_1))=θ\)，有限二阶矩），则 \(φ(Y_1)\) 是唯一的 MVUE。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 求 MVUE 流程：找完备充分统计量 \(Y_1\) → 找它的无偏函数 \(φ(Y_1)\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ 与非完备情形区别：若 \(Y_1\) 充分但非完备，Rao-Blackwell 得到的无偏函数可能不唯一（可进一步取条件期望才能到 MVUE）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{例：Uniform(0,θ)}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(Y_1=X_{n}\) 充分且完备（密度 \(n y^{n-1}/θ^n\), \(0<y<θ\)；\(E_θ[u(Y_1)]=0 ∀θ\) ⇒ 对 t 求导得 \(u(t)=0\) a.e.）。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(E[Y_1]=nθ/(n+1)\) ⇒ \(φ(Y_1)=(n+1)Y_1/n\) 无偏 ⇒ 是 UMVUE。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(\operatorname{Var}(φ)=θ^{2}/[n(n+2)]\)；\(E[Y_1^{2}]=nθ^{2}/(n+2)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 指数分布族/\allowbreak{}选讲：\(U(0,θ)\) 例 7.4.2 是重点；指数族完备性（例 7.4.1 选讲）了解。\par
+\subsection{6.5 常见题型}
+\par\noindent\hspace*{0.0em}\textbullet\ 用因子分解定理判断充分统计量（尤其 Uniform(0,θ) 的 max，注意示性函数 \(1\{\max x_i<θ\}\) 的因式分解）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 用 Rao-Blackwell 改进无偏估计（条件期望计算）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 证明完备性（二项/\allowbreak{}泊松/\allowbreak{}指数/\allowbreak{}均匀最大）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 用 Lehmann–Scheffé 求 MVUE（\(U(0,θ)\) 的 \((n+1)X_{n}/n\)；指数速率的 \((n-1)/ΣX_i\) 等）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 判断“充分但不完备”“完备但不充分”的例子。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{7. 线性回归（\texttt{linear\_\allowbreak{}regression\_\allowbreak{}beamer\_\allowbreak{}zh\_\allowbreak{}v5.pdf}，教材 §9.6）}
+\subsection{7.1 一元正态线性回归}
+\par\noindent\hspace*{0.0em}\textbullet\ 模型：\(Y_i=α+βx_i+ε_i\)，\(ε_i\) iid \(N(0,σ^{2})\)，\(x_i\) 非随机、不全相同；\(Y_i\) 独立 \(N(α+βx_i,σ^{2})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 最小二乘：\(Q(a,b)=Σ(Y_i-a-b x_i)^{2}\)；正规方程 \(Σ(Y_i-{\hat{α}}-{\hat{β}}x_i)=0\)，\(Σx_i(Y_i-{\hat{α}}-{\hat{β}}x_i)=0\)；\par
+\(S_{\mathrm{xx}}=Σ(x_i-{\bar{x}})^{2}\)，\(S_{\mathrm{xy}}=Σ(x_i-{\bar{x}})(Y_i-{\bar{Y}})\)； \({\hat{β}}=S_{\mathrm{xy}}/S_{\mathrm{xx}}\)，\({\hat{α}}={\bar{Y}}-{\hat{β}}{\bar{x}}\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 残差 \(e_i=Y_i-{\hat{α}}-{\hat{β}}x_i\)，\(Σe_i=0\)，\(Σx_i e_i=0\)；\(RSS=Σe_i^{2}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 正态模型下 MLE：\({\hat{α}},{\hat{β}}\) 同上；\({\hat{σ}}^{2}_{\mathrm{ML}}=RSS/n\)（有偏）；无偏 \(s^{2}=RSS/(n-2)\)（\(E[RSS]=(n-2)σ^{2}\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{分布（定理 3.1、3.2）}：\par
+\par\noindent\hspace*{0.6em}\textbullet\ \({\hat{β}}-β \sim \quad N(0, σ^{2}/S_{\mathrm{xx}})\)；\({\hat{α}}-α \sim \quad N(0, σ^{2}(1/n + {\bar{x}}^{2}/S_{\mathrm{xx}}))\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(RSS/σ^{2} \sim \quad χ^{2}(n-2)\)；\(({\hat{α}},{\hat{β}})\) 与 \(s^{2}\) 独立；\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(T=({\hat{β}}-β)/(s/\sqrt{S}_{\mathrm{xx}}) \sim \quad t(n-2)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 置信区间与检验（斜率）：\({\hat{β}} ± t_{n-2,1-δ/2} s/\sqrt{S}_{\mathrm{xx}}\)；\(H_{0}:β=β_{0}\) 看 \(|T(β_{0})|>t_{n-2,1-δ/2}\)；与区间对偶。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 例 1.1：\(n=5, {\hat{β}}=5.4, S_{\mathrm{xx}}=10, RSS=68.4, s^{2}=22.8, SE({\hat{β}})=\sqrt{22.8/10}≈1.510, T(0)=3.576 > t_{3,0.975}=3.182\)，拒绝 \(β=0\)；95\% CI \texttt{(0.595,10.205)}。\par
+\subsection{7.2 多元线性回归（矩阵）}
+\par\noindent\hspace*{0.0em}\textbullet\ \(Y=Xβ+ε\)，\(X∈R^{n×p}\)，\(\operatorname{rank}(X)=p<n\)，\(ε\sim N_n(0,σ^{2}I)\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \({\hat{β}}=(X^{T}X)^{-1}X^{T}Y\)；\({\hat{β}}\sim N_p(β, σ^{2}(X^{T}X)^{-1})\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(s^{2}=RSS/(n-p)\)；\(RSS/σ^{2}\sim χ^{2}(n-p)\)；单个系数 \texttt{t} 检验（用 \(s\sqrt{(X^{T}X)^{-1}}_{jj}\)）。\par
+\subsection{7.3 常见题型}
+\par\noindent\hspace*{0.0em}\textbullet\ 给数据求 \({\hat{α}},{\hat{β}},RSS,s^{2}\)；求 \(β\) 的置信区间/\allowbreak{}检验。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 证明 \({\hat{β}}\) 无偏、方差公式、\(E[RSS]=(n-2)σ^{2}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 区分 \({\hat{σ}}^{2}_{\mathrm{ML}}=RSS/n\) 与 \(s^{2}=RSS/(n-2)\)；自由度为什么是 n−2。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 多元回归写矩阵公式、\({\hat{β}}\) 的分布、置信区间。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{8. Logistic 位置模型的 MLE（\texttt{logistic\_\allowbreak{}mle\_\allowbreak{}beamer.pdf} + 黑板作业）}
+\subsection{8.1 模型与基本量}
+\par\noindent\hspace*{0.0em}\textbullet\ 密度 \(f(x;θ)=e^{-(x-θ)}/(1+e^{-(x-θ)})^{2}\)，\(x∈R\)；CDF \(F_θ(x)=1/(1+e^{-(x-θ)})\)；位置参数 θ；\(F_θ(θ)=1/2\)，θ 为总体中位数。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 逆变换抽样：\texttt{U\textasciitilde{}U(0,1)} ⇒ \(X=θ+\log(U/(1-U))\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 对数似然：\(ℓ_n(t)=nt-Σx_i-2Σ\log(1+e^{t-x_i})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 记 \(p_i(t)=F_t(x_i)=1/(1+e^{t-x_i})\)：\par
+\par\noindent\hspace*{0.6em}\textbullet\ Score：\(Z_n(t)=ℓ′_n(t)=n-2Σ e^{t-x_i}/(1+e^{t-x_i}) = Σ[2p_i(t)-1]\)；\par
+\par\noindent\hspace*{0.6em}\textbullet\ Hessian：\(ℓ″_n(t)=-2Σp_i(t)[1-p_i(t)]<0\)，ℓ 严格凹；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 在 \(t=\min x_i\) 处 \(Z_n≥0\)，在 \(t=\max x_i\) 处 \(Z_n≤0\) ⇒ 唯一零点 \({\hat{θ}}_n\) 为 MLE。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{Fisher 信息}：单个得分 \(s_θ(X)=∂_θ \log f(X;θ)=2F_θ(X)-1\)；\(U=F_θ(X)\sim U(0,1)\) ⇒\par
+\(I(θ)=E[(2U-1)^{2}]=1/3\)；\(I_n(θ)=n/3\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 渐近正态：\(\sqrt{n}({\hat{θ}}_n-θ_0)→D N(0,3)\)，即 \({\hat{θ}}_n≈N(θ_0, 3/n)\)；标准误 \(\sqrt{3/n}\)。\par
+\par\noindent\hspace*{0.6em}\textbullet\ \(n=100\)：方差 0.03，标准差 0.1732；\(n=500\)：se≈0.07746；\(n=1000\)：se≈0.05477。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Newton 迭代：\(t_{k+1}=t_k-Z_n(t_k)/Z_n′(t_k)\)；初值可取样本中位数；\(Z_n′<0\) 且严格凹，通常收敛快；程序中若越界可用区间中点。\par
+\subsection{8.2 黑板作业（Logistic 分布 MLE 模拟）}
+黑板记录（照片 \texttt{81757...jpg}）：
+\begin{mdquote}
+作业：Logit 分布 MLE\\
+(1) 模拟 \(X_1,…,X_n\)；\\
+(2) \(ℓ′_n(θ)=0\) 是什么；\\
+(3) Newton 法解出 \({\hat{θ}}_n\)；\\
+(4) \(n=[500,1000]\)，\({\hat{θ}}_n →P θ\)？\\
+(5) \texttt{n} 固定且较大，\texttt{N} 次重复画直方图与正态比较（渐近有效性）\texttt{N(0, ...)}。
+\end{mdquote}
+\textbf{逐项答案要点}：
+\par\noindent\hspace*{0.0em}1.\ 取真值 \(θ_0=2\)；生成 \(U_i\sim U(0,1)\)，\(X_i=θ_0+\log(U_i/(1-U_i))\)（向量化即可），或用 \(rlogis(n, location=θ_{0})\)。\par
+\par\noindent\hspace*{0.0em}2.\ 似然方程：\(Z_n(θ)=Σ[2p_i(θ)-1]=0\)，即 \(Σ e^{θ-X_i}/(1+e^{θ-X_i})=n/2\)，等价于 \(Σ p_i(θ)=n/2\)（\(p_i=F_θ(X_i)\)）；这是 \(ℓ_n\) 唯一最大点满足的一阶条件（因 ℓ 严格凹，零点即全局最大）。\par
+\par\noindent\hspace*{0.0em}3.\ Newton：\(θ_{k+1}=θ_k - Z_n(θ_k)/ℓ″_n(θ_k)\)，其中 \(Z_n(θ)=n-2Σ e^{θ-X_i}/(1+e^{θ-X_i})\)，\(ℓ″(θ)=-2Σ p_i(1-p_i)\)；初值 \texttt{median(X)}，迭代到 \(|Δ|<10^{-8}\)。\par
+\par\noindent\hspace*{0.0em}4.\ 由 MLE 一致性（或显式：\(p_i(θ)\) 的方程、大数律），\({\hat{θ}}_n→P θ_0=2\)。模拟中 n 从 500 到 1000，估计值应在 2 附近波动减小。\par
+\par\noindent\hspace*{0.0em}5.\ n 固定较大（如 n=100, 500, 1000），重复 N 次（如 10⁴）得 \({\hat{θ}}_n\) 的直方图；应与 \(N(θ_0, 3/n)\) 比较：\par
+\par\noindent\hspace*{0.6em}\textbullet\ 标准化 \(\sqrt{n/3}({\hat{θ}}_n-θ_0)\) 应与 \texttt{N(0,1)} 吻合；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 直方图均值≈2，标准差≈\(\sqrt{3/n}\)（n=100: 0.1732；n=500: 0.0775；n=1000: 0.0548）；\par
+\par\noindent\hspace*{0.6em}\textbullet\ 说明 MLE 渐近无偏、渐近正态且达到 CRLB（渐近有效）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若用 R：\(theta_{\mathrm{hat}}=function(x)\{...\}\)、\texttt{optimize}/\allowbreak{}\texttt{uniroot} 可与 Newton 对照；\texttt{hist} + \(curve(dnorm(..., sd=sqrt(3/n)))\)。\par
+\subsection{8.3 常见题型}
+\par\noindent\hspace*{0.0em}\textbullet\ 写 Logistic 密度/\allowbreak{}CDF、模拟生成、MLE 方程、Fisher 信息 1/\allowbreak{}3、渐近区间 \({\hat{θ}}±z\sqrt{3/n}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Newton 迭代公式与收敛性。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 模拟验证一致性/\allowbreak{}渐近正态/\allowbreak{}渐近有效性。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{9. 高频公式速查与易混对照}
+\subsection{9.1 公式清单}
+\par\noindent\hspace*{0.0em}\textbullet\ \(χ^{2},t,F\) 定义；正态样本：\({\bar{X}}\sim N(μ,σ^{2}/n)\)，\((n-1)S^{2}/σ^{2}\sim χ^{2}(n-1)\)，\({\bar{X}}⊥S^{2}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 置信区间：\({\bar{X}}±zσ/\sqrt{n}\)（σ 已知），\({\bar{X}}±t_{n-1}S/\sqrt{n}\)（σ 未知）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 检验：\(Z=({\bar{X}}-μ_{0})/(σ/\sqrt{n})\)，\(T=({\bar{X}}-μ_{0})/(S/\sqrt{n})\)；p 值；两类错误；功效 \(γ(θ)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Pearson：\(Q=Σ(O-E)^{2}/E \sim \quad χ^{2}(k-1-r)\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 逆变换：\(X=F^{-1}(U)\)；Box–Muller；接受拒绝。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 贝叶斯：后验∝先验×似然；Beta-Bernoulli；Gamma-Poisson；Normal-Normal 精度加权；平方损失→后验均值；绝对→中位数；0–1→MAP；可信区间；后验预测。\par
+\par\noindent\hspace*{0.0em}\textbullet\ KDE：\({\hat{f}}_h\)、Bias、Var、MSE、\(h∝n^{-1/5}\)；NW 核回归；CV 两公式。\par
+\par\noindent\hspace*{0.0em}\textbullet\ MLE：\(ℓ=\log L\)，\(Z=ℓ′=0\)；\(I(θ)=E[s^{2}]=-E[ℓ″]\)；CRLB \texttt{1/\allowbreak{}(nI)}；\(\sqrt{n}({\hat{θ}}-θ)→N(0,1/I)\)；Delta。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 多参数：\(I=E[SS^{T}]\)；\(\operatorname{Cov}(T)≽(1/n)I^{-1}\)；\(\sqrt{n}({\hat{θ}}-θ)→N_p(0,I^{-1})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 区间检验：\(T_{\mathrm{LR}}=2(ℓ({\hat{θ}})-ℓ({\tilde{θ}}))\)；边界极限 \(\tfrac{1}{2}χ^{2}\)；临界 \(z_{1-α}^{2}\)；Wald/\allowbreak{}Score；渐近等价。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 充分性：因子分解；Rao-Blackwell；Lehmann-Scheffé；\(U(0,θ)\) 的 UMVUE \((n+1)X_{n}/n\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 回归：\({\hat{β}}=S_{\mathrm{xy}}/S_{\mathrm{xx}}\)，\({\hat{α}}={\bar{Y}}-{\hat{β}}{\bar{x}}\)；\({\hat{β}}\sim N(β,σ^{2}/S_{\mathrm{xx}})\)；\(RSS/σ^{2}\sim χ^{2}(n-2)\)；\(T\sim t(n-2)\)；多元 \({\hat{β}}=(X^{T}X)^{-1}X^{T}Y\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ Logistic：\(ℓ=nt-Σx-2Σ\log(1+e^{t-x})\)；\(Z=Σ(2p_i-1)\)；\(I=1/3\)；\({\hat{θ}}\sim N(θ,3/n)\)。\par
+\subsection{9.2 易混对照}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax}}
+\hline
+A & B & 关键区别 &  \\
+\hline
+\endhead
+置信区间 & 可信区间 & 前者靠重复抽样覆盖频率；后者是给定数据下后验概率 &  \\
+后验均值 & 后验中位数 /\allowbreak{} MAP & 分别对应平方损失 /\allowbreak{} 绝对损失 /\allowbreak{} 0–1 损失 &  \\
+共轭先验 & 非共轭 & 后验是否同族；非共轭需数值积分 &  \\
+核密度估计 & 核回归 & 估计 f(x) vs m(x)=E(Y & X=x)；偏差/\allowbreak{}方差公式不同，最优带宽同阶 \\
+密度 CV & 回归 CV & 留出 \(X_i\) vs (\(X_i\),\(Y_i\))；准则不同，均“越小越好” &  \\
+Fisher 信息 \(I(θ)\) & 样本信息 \(nI(θ)\) & 单个观测 vs n 个 i.i.d. 观测 &  \\
+CRLB & 实际方差 & CRLB 是无偏估计的下界；MLE 有限样本未必无偏，但渐近达到 &  \\
+一维 CRLB \texttt{1/\allowbreak{}(nI)} & 多维 \((I^{-1})_{jj}/n\) & 多维下界不是 \(1/(nI_{jj})\) &  \\
+点原假设 LR & 区间原假设 LR & 后者边界极限是 \(\tfrac{1}{2}χ^{2}\) 型，不是标准 χ² &  \\
+充分性 & 完备性 & 充分=保留全部信息（因子分解）；完备=期望为 0 推出几乎处处为 0（唯一性） &  \\
+Rao-Blackwell & Lehmann-Scheffé & RB 只需充分性；L-S 需要完备充分统计量才能断言 MVUE/\allowbreak{}唯一 &  \\
+\({\hat{σ}}^{2}_{\mathrm{ML}}=RSS/n\) & \(s^{2}=RSS/(n-2)\) & MLE 有偏；后者无偏（回归） &  \\
+线性回归 & 非参数回归 & 前者假定直线/\allowbreak{}参数形式；后者只假定光滑，用核加权局部平均 &  \\
+\hline
+\end{longtable}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{10. 期末复习顺序（建议）}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax} >{\raggedright\arraybackslash}p{\dimexpr(\linewidth-\tabcolsep*8)/4\relax}}
+\hline
+顺序 & 模块 & 对应文件 & 自测产出 \\
+\hline
+\endhead
+1 & 第 6 章 MLE + Fisher/\allowbreak{}CRLB + Delta & \texttt{chapter6\_\allowbreak{}mle\_\allowbreak{}beamer\_\allowbreak{}cs\_\allowbreak{}revised.pdf} & 默写 CRLB、渐近正态、Delta；做 Bernoulli/\allowbreak{}Poisson/\allowbreak{}正态/\allowbreak{}Logistic 的 \(I(θ)\) \\
+2 & 多参数 + 区间原假设检验 & \texttt{chapter6\_\allowbreak{}4\_\allowbreak{}multiparameter\_\allowbreak{}short.pdf}、\texttt{chapter6\_\allowbreak{}tests\_\allowbreak{}interval\_\allowbreak{}v10.pdf} & 正态模型 \texttt{I} 与 \(I^{-1}\)；写 LR/\allowbreak{}Wald/\allowbreak{}Score 与边界极限 \(\tfrac{1}{2}χ^{2}\) \\
+3 & 充分性、Rao-Blackwell、完备性、L-S & \texttt{chapter7\_\allowbreak{}*.pdf} & 因子分解判断充分；\(U(0,θ)\) 求 UMVUE 全过程 \\
+4 & 非参数 & \texttt{nonparametric\_\allowbreak{}...\_\allowbreak{}v26.pdf} & 推偏差/\allowbreak{}方差/\allowbreak{}MSE；写 CV 两公式及 E[CV] 关系 \\
+5 & 贝叶斯 & \texttt{bayes\_\allowbreak{}beamer\_\allowbreak{}zh.pdf} & 三个共轭模型后验；三种损失下的估计；可信区间/\allowbreak{}预测 \\
+6 & 回归 + Logistic（含作业） & \texttt{linear\_\allowbreak{}regression...pdf}、\texttt{logistic\_\allowbreak{}mle\_\allowbreak{}beamer.pdf}、黑板照片 & 推 \({\hat{β}}\) 分布/\allowbreak{}t 检验；完成 Logistic 模拟 5 问 \\
+7 & 早期基础查漏 & 概率6/\allowbreak{}7、4.1–4.10 & 只背：抽样分布、CI/\allowbreak{}检验步骤、χ²、Monte Carlo、bootstrap \\
+\hline
+\end{longtable}
+\begin{mdquote}
+\textbf{关于作业}：本文件夹里只发现一张黑板作业照片（Logistic MLE 模拟，见 §8.2）；其余是课件内的课堂练习/\allowbreak{}课后思考（如 6.4 课后思考 3 题、非参数 R 代码、第 7 章例 7.4.2 等）。如果还有另外布置的作业题，发我题号/\allowbreak{}照片，我可以补成“作业逐题解答版”。
+\end{mdquote}
+\end{document}

@@ -1,0 +1,574 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.90]
+\setmathfont{Cambria Math}
+\usepackage{newunicodechar}
+\newunicodechar{⟂}{\ensuremath{\perp}}
+\newunicodechar{⋮}{\ensuremath{\vdots}}
+\newunicodechar{⋱}{\ensuremath{\ddots}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{∎}{\text{□}}
+\newunicodechar{≪}{\ensuremath{\ll}}
+\newunicodechar{≫}{\ensuremath{\gg}}
+\newunicodechar{⑪}{(11)}
+\newunicodechar{⑫}{(12)}
+\newunicodechar{⑭}{(14)}
+\newunicodechar{⑯}{(16)}
+\usepackage{fvextra}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks,bookmarks=true]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\linespread{1.10}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\allowdisplaybreaks
+\DefineVerbatimEnvironment{mdcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=leftline,framesep=4pt,rulecolor=\color{gray!45},xleftmargin=0.4em}
+\newenvironment{mdquote}{\begin{quote}\small\color{black!75}}{\end{quote}}
+\newenvironment{mdpseudo}{\begin{quote}\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.18em}\color{black!82}}{\end{quote}}
+
+\title{信息论第 8、9 次作业详细题解}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\begin{mdquote}
+\textbf{范围}：第 8 次（exe8：8.1, 8.2, 8.8, 8.9）；第 9 次（exe9-1：12.14, 9.2, 9.3, 9.4）。\\
+\textbf{约定}：\texttt{ln} 为自然对数（答案用 nat）；若用比特，除以 \texttt{ln 2}。高斯变量的微分熵：\(h(N(μ,σ^{2})) = \tfrac{1}{2} \ln(2πeσ^{2})\)（一维），\(h(N(0,K)) = \tfrac{1}{2} \ln((2πe)^{n}·\det K)\)（n 维）。\\
+\textbf{记号}：本文件公式全部写成纯文本 /\allowbreak{} Unicode 形式，不依赖 LaTeX 渲染；\(|K|\) 表示矩阵 \texttt{K} 的行列式，\texttt{Bᵀ} 表示转置，\(A ≽ 0\) 表示半正定。\\
+\textbf{写法}：每题先列 2–3 条候选思路，按「只用已学知识 + 步骤最少」定主解并写全；其余思路只在「另解 /\allowbreak{} 校验」里点到为止，最后附一条自检。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{主解工具速查（先看这里）}
+\begin{mdquote}
+下表给出每题选定的主解工具（均来自课件/\allowbreak{}教材已学内容），完整推导见对应小题。
+\end{mdquote}
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{8.1}：常见微分熵表 \(h(Exp(λ))=1-\lnλ\)，\(h(Laplace(λ))=1+\ln(2/λ)\)，\(h(N(μ,σ^{2}))=\tfrac{1}{2}\ln(2πeσ^{2})\)；独立高斯和的方差相加。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{8.2}：\(h(Z)≥h(Z|θ)\)（条件降熵）+ \(h(Z)≤\tfrac{1}{2}\ln((2πe)^{n}|\operatorname{Cov} Z|)\)（高斯最大熵）；两式消去 \(\tfrac{1}{2}\ln((2πe)^{n})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{8.8}：有界支撑最大熵 \(h(Y)≤\ln 6\)；\(I=h(Y)-h(Y|X)≤\ln6-\ln2=\ln3\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{8.9}：二维高斯 \(I=-\tfrac{1}{2}\ln(1-ρ^{2})\)；联合高斯 Markov ⇒ \(ρ_{\mathrm{XZ}}=ρ_{1}ρ_{2}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{12.14}：最大熵指数族 \(f*=(1/Z)\exp(Σλ_i r_i(x))\)；约束是哪些函数，指数上就出现哪些函数。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{9.2}：旋转坐标 \(U=(Y_1+Y_2)/\sqrt{2}\)、\(V=(Y_1-Y_2)/\sqrt{2}\) 后只剩一个标量高斯信道：信号功率 \texttt{2P}、噪声 \(N(1+ρ)\)，故 \(C=\tfrac{1}{2}\ln(1+2P/(N(1+ρ)))\)；\(ρ=-1\) 为无噪 \(+∞\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{9.3}：标准式 \(C=\tfrac{1}{2}\ln(1+S/N)\)，先由输出约束得 \(S=P-σ^{2}\)，\(N=σ^{2}\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{9.4}：非负变量最大熵 \(h(Y)≤\ln(eE[Y])\)；\(I=h(Y)-h(Z)≤\ln(e(λ+μ))-\ln(eμ)=\ln(1+λ/μ)\)。\par
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{第 8 次作业（exe8）}
+\subsection{8.1 微分熵的计算}
+\textbf{题目}：计算下列各密度函数的微分熵 \(h(X) = -∫ f \ln f\)：
+\par\noindent\hspace*{0.0em}\textbullet\ (a) 指数密度 \(f(x) = λe^{-λx}\)，\(x ≥ 0\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ (b) 拉普拉斯密度 \(f(x) = \tfrac{1}{2}·λ·e^{-λ|x|}\)；\par
+\par\noindent\hspace*{0.0em}\textbullet\ (c) \(X_1\) 与 \(X_2\) 的和的密度函数，其中 \(X_1, X_2\) 独立正态，均值为 \(μ_i\)，方差为 \(σ_i^{2}\)（i = 1, 2）。\par
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：按定义 \(h(X) = -E[\ln f(X)]\) 直接算；(a)(b) 分别只需 \texttt{E[X]}、\(E|X|\)，(c) 先用正态可加性再套高斯熵公式。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：直接查常见微分熵表 \(h(Exp(λ))=1-\lnλ\)、\(h(Laplace(λ))=1+\ln(2/λ)\)、\(h(N(μ,σ^{2}))=\tfrac{1}{2}\ln(2πeσ^{2})\)（课件已证）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 3：(b) 把 \texttt{X} 视为某变量绝对值的二对一变换，用变量代换求熵，要额外处理重数。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1，只用定义与期望，三小问一路贯通；思路 2 留作自检，思路 3 不必展开。\par
+\textbf{主解}
+\textbf{(a) 指数分布}
+\(\ln f(x) = \ln λ - λx\)。故
+\[
+\begin{gathered}
+h(X) = -∫_{0}^∞ λe^{-λx} (\ln λ - λx) dx \\
+= -\ln λ + λ·E[X] \\
+= -\ln λ + λ·(1/λ) \\
+= 1 - \ln λ \quad (\,\text{nat})
+\end{gathered}
+\]
+即 \(h(X) = \ln(e/λ) = \log_{2}(e/λ)\) bit。若用均值 \(μ = 1/λ\) 参数化，则 \(h = 1 + \ln μ\)。
+\textbf{(b) 拉普拉斯分布}
+\(\ln f(x) = \ln(λ/2) - λ|x|\)，且 \(E|X| = 1/λ\)。理由：密度关于 0 对称，
+\[
+E|X| = 2∫_{0}^∞ x·(λ/2)e^{-λx} dx = 1/λ
+\]
+故
+\[
+\begin{gathered}
+h(X) = -\ln(λ/2) + λE|X| \\
+= -\ln(λ/2) + 1 \\
+= 1 + \ln(2/λ) \\
+= \ln(2e/λ) \quad (\,\text{nat})
+\end{gathered}
+\]
+（与同方差高斯比较：\(\operatorname{Var}(X) = 2/λ^{2}\)，高斯熵 \(\tfrac{1}{2}\ln(2πe·2/λ^{2}) = \ln(2\sqrt{πe}/λ)\)，略大于拉普拉斯熵 \(\ln(2e/λ)\)。）
+\textbf{(c) 独立正态之和}
+独立正态之和仍正态：\(X_1 + X_2 \sim \quad N(μ_1 + μ_2, σ_1^{2} + σ_2^{2})\)。故
+\[
+h(X_1 + X_2) = \tfrac{1}{2} \ln(2πe(σ_1^{2} + σ_2^{2})) \quad (\,\text{nat})
+\]
+（若写成比特：\(\tfrac{1}{2} \log_{2}(2πe(σ_1^{2} + σ_2^{2}))\)。）
+\begin{mdquote}
+\textbf{自检}：与熵表对照，三问分别得 \(1-\lnλ\)、\(1+\ln(2/λ)\)、\(\tfrac{1}{2}\ln(2πe(σ_1^{2}+σ_2^{2}))\)，一致；令 \(σ_2→0\)，(c) 退化为 \(h(N(μ_1,σ_1^{2}))\)；令 \(λ=1\)，(a) 得 \(h=1\) nat，与 \texttt{Exp(1)} 的标准值一致。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{8.2 行列式的凹性（Ky Fan 不等式）}
+\textbf{题目}：设 \(K_1, K_2\) 为 \(n×n\) 对称非负定矩阵。证明
+\[
+\begin{gathered}
+|λK_1 + (1-λ)K_2| ≥ |K_1|^λ · |K_2|^{1-λ}, \\
+0 ≤ λ ≤ 1 .
+\end{gathered}
+\]
+其中 \(|K|\) 表示 \texttt{K} 的行列式。
+\textbf{提示}：先假设 \(X_1 \sim \quad N(0,K_1)\)，\(X_2 \sim \quad N(0,K_2)\)，\(θ \sim \quad Bernoulli(λ)\)，令 \(Z = X_θ\)，然后利用 \(h(Z|θ) ≤ h(Z)\)。
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：按提示造高斯混合 \(Z = X_θ\)，用「条件降熵」给出下界、用「固定协方差高斯熵最大」给出上界，两式消去 \(\tfrac{1}{2}\ln((2πe)^{n})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：纯矩阵路线，用 log-det 凹性或 Minkowski/\allowbreak{}Hadamard 行列式不等式直接证明（需未复习的矩阵分析工具）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1，只用课件已学的两条熵不等式，三步即出；思路 2 属于「高射炮」，不展开。\par
+\textbf{主解（三行骨架）}
+\[
+\begin{gathered}
+\text{下界：}h(Z) ≥ h(Z|θ) = λ·h(N(0,K_{1})) + (1-λ)·h(N(0,K_{2})) \\
+\text{上界：}h(Z) ≤ \tfrac{1}{2}\ln( (2πe)^{n}·|\operatorname{Cov} Z| ) \text{，}\operatorname{Cov} Z = λK_{1}+(1-λ)K_{2} \\
+\text{消去} \tfrac{1}{2}\ln((2πe)^{n}) \text{：}|λK_{1}+(1-λ)K_{2}| ≥ |K_{1}|^λ·|K_{2}|^{1-λ} .
+\end{gathered}
+\]
+\textbf{证明}：
+\textbf{第一步：先设 \(K_1, K_2\) 均正定。}
+取 \(X_1 \sim \quad N(0,K_1)\)，\(X_2 \sim \quad N(0,K_2)\)，\(θ \sim \quad Bernoulli(λ)\)（即 \(P(θ=1) = λ\)），且三者相互独立。定义
+\[
+\begin{gathered}
+Z = X_1 \quad \text{（}θ = 1\text{）} \\
+Z = X_2 \quad \text{（}θ = 0\text{）}
+\end{gathered}
+\]
+则 \texttt{Z} 是高斯混合向量，其均值 \(E[Z] = 0\)，协方差
+\[
+\begin{gathered}
+\operatorname{Cov}(Z) = E[\operatorname{Cov}(Z|θ)] + \operatorname{Cov}(E[Z|θ]) \\
+= λK_1 + (1-λ)K_2 .
+\end{gathered}
+\]
+\par\noindent\hspace*{0.0em}1.\ \textbf{下界（用条件作用降熵）}：给定 \(θ\) 后 \texttt{Z} 的条件分布为 \(N(0,K_1)\) 或 \(N(0,K_2)\)，故\par
+\[
+\begin{gathered}
+h(Z) ≥ h(Z|θ) \\
+= λ·h(N(0,K_1)) + (1-λ)·h(N(0,K_2)) .
+\end{gathered}
+\]
+而 \(h(N(0,K)) = \tfrac{1}{2} \ln((2πe)^{n}|K|)\)，于是
+\[
+h(Z) ≥ \tfrac{1}{2} \ln( (2πe)^{n}·|K_1|^λ·|K_2|^{1-λ} ) \quad … (1)
+\]
+\par\noindent\hspace*{0.0em}2.\ \textbf{上界（固定协方差时高斯熵最大）}：协方差为 \texttt{C} 的 \texttt{n} 维随机向量满足\par
+\[
+h(Z) ≤ \tfrac{1}{2} \ln( (2πe)^{n}·|C| ) ,
+\]
+等号当且仅当 \texttt{Z} 为高斯。取 \(C = \operatorname{Cov}(Z) = λK_1 + (1-λ)K_2\)，得
+\[
+h(Z) ≤ \tfrac{1}{2} \ln( (2πe)^{n}·|λK_1 + (1-λ)K_2| ) \quad … (2)
+\]
+\par\noindent\hspace*{0.0em}3.\ 由 (1)(2)：\par
+\[
+|λK_1 + (1-λ)K_2| ≥ |K_1|^λ · |K_2|^{1-λ} .
+\]
+\textbf{第二步：处理半正定（可能奇异）情形。}
+对 \(ε > 0\)，令 \(K_i^ε = K_i + εI\)，则 \(K_i^ε\) 正定。由第一步
+\[
+|λK_1^ε + (1-λ)K_2^ε| ≥ |K_1^ε|^λ · |K_2^ε|^{1-λ} .
+\]
+令 \(ε → 0^{+}\)，由行列式对矩阵元素的连续性即得原不等式。端点 \(λ = 0, 1\) 时不等式为等式，显然成立。∎
+\begin{mdquote}
+\textbf{自检}：\(λ=0\) 或 \texttt{1}、以及 \(K_{1}=K_{2}\) 时两边取等；\(K_{2}=0\)（秩亏）时右端为 0，左端 \(|λK_{1}| ≥ 0\) 成立，与 \(K_i+εI\) 的极限一致；量纲上两边都是 \(|K|\) 的一次方，正确。\\
+注：该证明是“条件作用降熵 + 固定协方差时高斯最大熵”的标准联合应用；习题课 1 的预处理不等式、8.2 都是同一套工具。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{8.8 有均匀干扰噪声的信道}
+\textbf{题目}：设可加信道的输入字母表 \(X = \{0, ±1, ±2\}\)，输出 \(Y = X + Z\)，其中 \texttt{Z} 在区间 \([-1,1]\) 上均匀分布。输入为离散随机变量，输出为连续型随机变量。求该信道的容量 \(C = \max_{p(x)} I(X;Y)\)。
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：用「有界支撑上均匀分布微分熵最大」直接给 \texttt{h(Y)} 上界，再减 \(h(Y|X)=\ln2\)，最后构造达到等号的输入分布。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：把 \texttt{Y} 的密度写成 6 段常数，用 \(∑s_j \ln s_j\) 的凸性（Jensen）做有限维优化。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 3：对输入概率 \((p_{-2},…,p_{2})\) 做拉格朗日乘子求驻点，计算量最大。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1，只用已学的「有界支撑最大熵」与 \(I=h(Y)-h(Y|X)\)，三行得上下界；思路 2 留作「另解 /\allowbreak{} 校验」，思路 3 不需要。\par
+\textbf{主解}
+\(Y|X=x\) 在 \([x-1,x+1]\) 上均匀，故 \(h(Y|X) = h(Z) = \ln 2\)。又 \(X ∈ \{0,±1,±2\}\)、\(Z ∈ [-1,1]\) ⇒ \(Y ∈ [-3,3]\)（长度 6），由有界支撑最大熵
+\[
+\begin{gathered}
+h(Y) ≤ \ln 6 \quad \text{（}Y \sim \quad Unif[-3,3] \text{时取等）} \\
+I(X;Y) = h(Y) - h(Y|X) ≤ \ln 6 - \ln 2 = \ln 3 .
+\end{gathered}
+\]
+取 \texttt{X} 在 \(\{-2, 0, 2\}\) 上等概率（\(±1\) 概率 0）：三个长度 2 的区间 \([-3,-1]\)、\([-1,1]\)、\texttt{[1,3]} 各以 \texttt{1/\allowbreak{}3} 权重铺满，恰使 \(Y \sim \quad Unif[-3,3]\)，上界达到。故
+\[
+C = \ln 3 \,\text{nat}/\text{次使用} = \log_{2} 3 \,\text{bit}/\text{次使用} ≈ 1.585 \,\text{bit} .
+\]
+\textbf{另解 /\allowbreak{} 校验（6 段密度 + Jensen，点到为止）}
+记 \(a=p_{-2}, b=p_{-1}, c=p_{0}, d=p_{1}, e=p_{2}\)，\(f_Y\) 在 6 个整数区间上分别是 \texttt{a/\allowbreak{}2, (a+b)/\allowbreak{}2, (b+c)/\allowbreak{}2, (c+d)/\allowbreak{}2, (d+e)/\allowbreak{}2, e/\allowbreak{}2}。令 \(s=(a, a+b, b+c, c+d, d+e, e)\)，则 \(∑s_j=2\)，直接算得
+\[
+I(X;Y) = h(Y) - \ln 2 = -\tfrac{1}{2}∑_{j=1}^6 s_j \ln s_j .
+\]
+由 \texttt{t ln t} 的凸性（Jensen），\(∑s_j \ln s_j ≥ 6·(1/3)\ln(1/3) = -2\ln3\)，故 \(I ≤ \ln3\)；等号要求 \(s_j ≡ 1/3\)，逐项回代得 \(a=c=e=1/3, b=d=0\)，与主解构造的输入分布一致。
+\textbf{自检}：\(I ≤ \ln|X| = \ln5\) 且 \(I ≤ \ln3\) 均满足；把最优输入代回得 \(h(Y)=\ln6\)、\(h(Y|X)=\ln2\)，差值正好 \texttt{ln3}。
+\[
+\begin{gathered}
+C = \ln 3 \,\text{nat}/\text{次使用} \\
+= \log_{2}3 \,\text{bit}/\text{次使用} \\
+≈ 1.585 \,\text{bit}/\text{次使用}
+\end{gathered}
+\]
+最优输入为 \(\{-2, 0, 2\}\) 上等概率分布（\(±1\) 不用）。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{8.9 高斯互信息}
+\textbf{题目}：设 \texttt{(X,Y,Z)} 联合高斯，且 \(X → Y → Z\) 构成马尔可夫链。令 \texttt{(X,Y)} 与 \texttt{(Y,Z)} 的相关系数分别为 \(ρ_1, ρ_2\)。求 \texttt{I(X;Z)}。
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：联合高斯下 Markov ⇔ 条件协方差为零 ⇒ \(ρ_{\mathrm{XZ}} = ρ_{1}ρ_{2}\)，再套二维高斯互信息闭式 \(I=-\tfrac{1}{2}\ln(1-ρ^{2})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：把 \(X → Y → Z\) 写成线性高斯模型 \(X=aY+ε\)、\(Z=bY+η\)，用 \(I(X;Z)=-\tfrac{1}{2}\ln(1-a^{2}b^{2})\) 计算。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1，只用条件协方差公式与已学高斯互信息闭式，不必另设噪声变量；思路 2 可作直观理解。\par
+\textbf{主解}：
+平移不改变互信息与相关系数，不妨设均值为 0。记方差 \(σ_X^{2}, σ_Y^{2}, σ_Z^{2}\)，\(ρ_{\mathrm{XZ}} = Corr(X,Z)\)。对联合高斯向量，\(X → Y → Z\) 的马尔可夫性等价于
+\[
+X ⟂ Z | Y .
+\]
+而联合高斯下条件独立等价于条件协方差为零：
+\[
+\operatorname{Cov}(X,Z|Y) = \operatorname{Cov}(X,Z) - \operatorname{Cov}(X,Y)·\operatorname{Cov}(Y,Z)/\operatorname{Var}(Y) = 0 .
+\]
+由 \(\operatorname{Cov}(X,Y) = ρ_1σ_Xσ_Y\)，\(\operatorname{Cov}(Y,Z) = ρ_2σ_Yσ_Z\)，\(\operatorname{Cov}(X,Z) = ρ_{\mathrm{XZ}}·σ_Xσ_Z\)，得
+\[
+\begin{gathered}
+ρ_{\mathrm{XZ}}·σ_Xσ_Z - (ρ_1σ_Xσ_Y)(ρ_2σ_Yσ_Z)/σ_Y^{2} = 0 \\
+⇒ \quad ρ_{\mathrm{XZ}} = ρ_1ρ_2 . \quad … (6)
+\end{gathered}
+\]
+对联合高斯的二维变量 \texttt{(X,Z)}，互信息只依赖相关系数：
+\[
+\begin{gathered}
+I(X;Z) = h(X) - h(X|Z) \\
+= \tfrac{1}{2}\ln(2πeσ_X^{2}) - \tfrac{1}{2}\ln(2πeσ_X^{2}(1-ρ_{\mathrm{XZ}}^{2})) \\
+= -\tfrac{1}{2} \ln(1 - ρ_{\mathrm{XZ}}^{2}) .
+\end{gathered}
+\]
+代入 (6)：
+\[
+\begin{gathered}
+I(X;Z) = -\tfrac{1}{2} \ln(1 - ρ_1^{2}ρ_2^{2}) \quad \,\text{nat} \\
+= -\tfrac{1}{2} \log_{2}(1 - ρ_1^{2}ρ_2^{2}) \quad \,\text{bit} .
+\end{gathered}
+\]
+（也可写成 \(I(X;Z) = -\tfrac{1}{2}\ln(1 - (ρ_1ρ_2)^{2})\)，注意是 \(ρ_1ρ_2\) 的平方。）
+\begin{mdquote}
+\textbf{自检}：\(ρ_{2}=0\) 时 \texttt{Y} 与 \texttt{Z} 独立 ⇒ \(I(X;Z)=0\)，公式给出 \(-\tfrac{1}{2}\ln1=0\)；\(|ρ_{1}|=|ρ_{2}|=1\) 时三者完全线性相关，\(I→∞\)，与分母 \(1-ρ_{1}^{2}ρ_{2}^{2}→0\) 一致；由 DPI 应有 \(I(X;Z) ≤ \min\{-\tfrac{1}{2}\ln(1-ρ_{1}^{2}), -\tfrac{1}{2}\ln(1-ρ_{2}^{2})\}\)，因 \(ρ_{1}^{2}ρ_{2}^{2} ≤ ρ_{1}^{2}, ρ_{2}^{2}\)，成立。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{第 9 次作业（exe9-1）}
+\subsection{12.14 最大熵}
+\textbf{题目}（教材第 12 章习题，p242）：
+\par\noindent\hspace*{0.0em}\textbullet\ (a) 满足下面两个条件：\(E[X^8] = a\)，\(E[X^{16}] = b\) 的最大熵密度 \texttt{f(x)} 的参数形式是什么？\par
+\par\noindent\hspace*{0.0em}\textbullet\ (b) 满足条件 \(E[X^8 + X^{16}] = a + b\) 的最大熵密度 \texttt{f(x)} 的参数形式又是什么？\par
+\par\noindent\hspace*{0.0em}\textbullet\ (c) 哪个熵更大？\par
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：(a)(b) 直接套最大熵指数族定理（第 13 讲 定理 7.1 /\allowbreak{} 式 (7.2)）；(c) 用「约束少 ⇒ 可行集大 ⇒ 最大熵不小」的集合包含关系。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：(a)(b) 用拉格朗日乘子直接变分求泛函极值；(c) 用相对熵 \(D(f_A‖f_B)=h_B-h_A\) 验算严格性。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1，定理是课件已学工具，两个参数形式一步写出；(c) 的集合包含最简，思路 2 的相对熵留作「另解 /\allowbreak{} 校验」。\par
+\textbf{主解工具（最大熵定理）}：在约束 \(∫f = 1\)、\(∫f(x)r_i(x)dx = α_i\)（i = 1,…,m）下，最大熵密度必为指数族
+\[
+\begin{gathered}
+f*(x) = \exp(λ_0 + λ_1 r_1(x) + … + λ_m r_m(x)) \\
+= (1/Z)·\exp(∑_i λ_i r_i(x)) ,
+\end{gathered}
+\]
+\[
+Z = ∫ \exp(∑_i λ_i r_i(x)) dx .
+\]
+其中待定系数 \(λ_i\) 使各约束成立。理由：对任何满足同样约束的密度 \texttt{g}，
+\[
+\begin{gathered}
+0 ≤ D(g‖f*) = ∫g \ln(g/f*) = -h(g) - ∫g \ln f* \\
+= -h(g) + h(f*) ,
+\end{gathered}
+\]
+所以 \(h(g) ≤ h(f*)\)，等号仅在 \(g = f*\) 时成立。
+\textbf{(a) 两个矩约束：\(r_1(x) = x^8\)，\(r_2(x) = x^{16}\)，\(α_1 = a\)，\(α_2 = b\)}
+直接套公式：
+\[
+\begin{gathered}
+f(x) = \exp(λ_0 + λ_8 x^8 + λ_{16} x^{16}) \\
+= (1/Z)·\exp(λ_8 x^8 + λ_{16} x^{16}) ,
+\end{gathered}
+\]
+\[
+Z = Z(λ_8, λ_{16}) = ∫_{-∞}^{∞} \exp(λ_8 x^8 + λ_{16} x^{16}) dx .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{可积性要求 \(λ_{16} < 0\)}：\(x^{16}\) 在 \(|x| → ∞\) 时占主导，若 \(λ_{16} ≥ 0\) 积分发散；\(λ_{16} < 0\) 时无论 \(λ_8\) 正负，指数都趋于 \(-∞\)，积分收敛。\textbf{\(λ_8\) 可取任意实数}（可正可负；为正时密度是双峰的）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \(λ_8, λ_{16}\) 由两条矩方程决定：\par
+\[
+E[X^8] \quad = ∂\ln Z/∂λ_8 \quad = a ,
+\]
+\[
+E[X^{16}] = ∂\ln Z/∂λ_{16} = b .
+\]
+\par\noindent\hspace*{0.0em}\textbullet\ 两个约束都是偶函数，最大熵密度自动为偶函数（公式中也不出现奇次项）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 可行性：\(a > 0\)，且 \(\operatorname{Var}(X^8) = E[X^{16}] - (E[X^8])^{2} = b - a^{2} ≥ 0\)，即 \(b ≥ a^{2}\)（要有密度且非常数则 \(b > a^{2}\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若记 \(β_8 = -λ_8\)、\(β_{16} = -λ_{16} > 0\)，也可写成 \(f(x) = (1/Z)\exp(-β_8 x^8 - β_{16} x^{16})\)；只是符号约定不同，\(β_8\) 仍可正可负。\par
+最大熵为
+\[
+h_A = -E[\ln f] = \ln Z - λ_8 a - λ_{16} b .
+\]
+\textbf{(b) 一个约束：\(r(x) = x^8 + x^{16}\)，\(α = a + b\)}
+同样套公式：
+\[
+\begin{gathered}
+f(x) = \exp(λ_0 + λ(x^8 + x^{16})) \\
+= (1/Z)·\exp(-β(x^8 + x^{16})) , \quad β = -λ > 0 ,
+\end{gathered}
+\]
+\[
+Z = Z(β) = ∫_{-∞}^{∞} \exp(-β(x^8 + x^{16})) dx .
+\]
+整个指数族只有一个参数 \(β > 0\)（因为只有一个矩约束），由下面一条方程唯一确定：
+\[
+E[X^8 + X^{16}] = -d \ln Z/dβ = a + b .
+\]
+注意：(b) 的解一般并\textbf{不}满足 \(E[X^8] = a\)、\(E[X^{16}] = b\)，只保证两者之和为 \texttt{a + b}。
+最大熵为
+\[
+h_B = \ln Z(β) + β(a + b) .
+\]
+\textbf{(c) 哪个熵更大？}
+记 (a)、(b) 的可行密度族分别为 \(F_A\)、\(F_B\)。若 \(f ∈ F_A\)（即 \(E_f[X^8] = a\)、\(E_f[X^{16}] = b\)），则自然有 \(E_f[X^8 + X^{16}] = a + b\)，故 \(f ∈ F_B\)，即 \(F_A ⊆ F_B\)。(b) 是在更大的集合上求最大值，所以
+\[
+h_B ≥ h_A .
+\]
+\textbf{另解 /\allowbreak{} 校验（相对熵给出严格性）}：设 \(f_A\) 为 (a) 的解，\(f_B\) 为 (b) 的解（对应乘子 \(λ\)、配分函数 \(Z_B\)）。则
+\[
+\begin{gathered}
+0 ≤ D(f_A‖f_B) \\
+= -h(f_A) - ∫ f_A \ln f_B \\
+= -h_A - [λ·E_A(X^8+X^{16}) - \ln Z_B] \\
+= -h_A - λ(a+b) + \ln Z_B \\
+= h_B - h_A .
+\end{gathered}
+\]
+（最后一步用了 \(h_B = \ln Z_B - λ(a+b)\)。）故 \(h_B ≥ h_A\)，等号当且仅当 \(f_A = f_B\) a.e.。
+何时相等？\(f_B\) 中 \(x^8\) 与 \(x^{16}\) 的系数必须相等（同为 \(λ\)）；而 \(f_A\) 的一般系数为 \(λ_8, λ_{16}\)。只有 \texttt{(a,b)} 恰好取成一参数族 \(f_β ∝ \exp(-β(x^8+x^{16}))\) 的矩 \((E_β X^8, E_β X^{16})\) 时，才有 \(f_A = f_B\)；对一般的 \texttt{(a,b)}（不在该曲线上），\(f_A ≠ f_B\)，于是
+\[
+h_B > h_A \quad \text{（严格大于）}.
+\]
+\begin{mdquote}
+\textbf{自检}：(a) 的可行性要求 \(b ≥ a^{2}\)（由 \(\operatorname{Var}(X^8)=b-a^{2} ≥ 0\)），与 \(λ_{16}<0\) 的可积性一致；\(h_A = \ln Z - λ_8 a - λ_{16} b\)、\(h_B = \ln Z(β) + β(a+b)\) 均与各自指数族的 \(h = -E[\ln f]\) 相符；当 \texttt{(a,b)} 落在一参数族 \(f_β ∝ \exp(-β(x^8+x^{16}))\) 的矩曲线上时 \(f_A=f_B\)，此时 \(h_B=h_A\)，与包含关系自洽。
+\end{mdquote}
+\textbf{考试作答要点}：(b) 的约束是由 (a) 的两条约束相加得到的，条件更弱、可行集更大，故 (b) 的最大熵不小于 (a)，且一般严格更大。
+\textbf{直观理解}：最大熵就是“只按给定信息，能多随机就多随机”。(a) 同时固定 8 次矩与 16 次矩，(b) 只固定两者之和，后者限制更少、可选择的范围更大，所以熵更大。换一个角度：计算最大熵时，每个独立的等式约束配一个拉格朗日乘子。(a) 有两个乘子 \(λ_8, λ_{16}\)，可以分别把两个矩调到给定的 \texttt{a} 和 \texttt{b}；(b) 只有一个乘子 \(λ\)，它只能控制 \(x^8 + x^{16}\) 的期望，无法再分别控制 \(E X^8\) 与 \(E X^{16}\)。
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{9.2 双输出的高斯信道}
+\textbf{题目}：\(Y = (Y_1, Y_2)\)，\(Y_1 = X + Z_1\)，\(Y_2 = X + Z_2\)，\((Z_1, Z_2) \sim \quad N_{2}(0,K)\)，
+\[
+\begin{gathered}
+⎡ N \quad ρN ⎤ \\
+K \quad = \quad ⎣ ρN \quad N \quad ⎦
+\end{gathered}
+\]
+且 \(E[X^{2}] ≤ P\)。分别求 (a) \(ρ = 1\)、(b) \(ρ = 0\)、(c) \(ρ = -1\) 时的容量 \texttt{C}。
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：作正交变换 \(U=(Y_1+Y_2)/\sqrt{2}\)、\(V=(Y_1-Y_2)/\sqrt{2}\)，把相关噪声对角化，化成一个标量高斯信道。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：写向量形式 \(Y=AX+Z\) 并用 \(C=\tfrac{1}{2}\ln(1+P·A^{T}K^{-1}A)\)（要算 \(K^{-1}\) 和行列式）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：思路 1。三种 \(ρ\) 由同一个公式直接给出，不需要求逆矩阵，也不需要分别讨论。\par
+\textbf{解}：
+令
+\[
+U = (Y_1 + Y_2)/\sqrt{2} , \quad V = (Y_1 - Y_2)/\sqrt{2} .
+\]
+代入 \(Y_1 = X+Z_1\)、\(Y_2 = X+Z_2\)：
+\[
+\begin{gathered}
+U = \sqrt{2} X + Z_U , \quad Z_U = (Z_1+Z_2)/\sqrt{2} ; \\
+V = Z_V , \quad Z_V = (Z_1-Z_2)/\sqrt{2} .
+\end{gathered}
+\]
+由 \(K = N[[1,ρ],[ρ,1]]\) 得
+\[
+\begin{gathered}
+\operatorname{Var}(Z_U) = N(1+ρ) , \quad \operatorname{Var}(Z_V) = N(1-ρ) , \\
+\operatorname{Cov}(Z_U, Z_V) = (\operatorname{Var} Z_1 - \operatorname{Var} Z_2)/2 = 0 .
+\end{gathered}
+\]
+\((Z_U,Z_V)\) 联合高斯且不相关，故相互独立。于是 \(Z_V\)（即 \texttt{V}）与 \((X,Z_U)\) 独立，从而与 \texttt{(X,U)} 独立：
+\[
+I(X; V | U) = 0 .
+\]
+又 \texttt{(U,V)} 是 \((Y_1,Y_2)\) 的可逆正交变换，互信息在这种可逆变换下不变：
+\[
+I(X; Y_1,Y_2) = I(X; U,V) = I(X;U) + I(X;V|U) = I(X;U) .
+\]
+因此原信道等价于一个标量高斯信道：
+\[
+U = \sqrt{2} X + Z_U , \quad E[(\sqrt{2} X)^{2}] = 2P , \quad \operatorname{Var}(Z_U) = N(1+ρ) .
+\]
+它的容量为（\(|ρ|<1\) 时噪声方差为正）
+\[
+C = \tfrac{1}{2} \ln( 1 + 2P/(N(1+ρ)) ) .
+\]
+逐项代入：
+\textbf{(a) \(ρ = 1\)}：\(Z_1 = Z_2\)，两个观测完全相同，等效为单次观测：
+\[
+C = \tfrac{1}{2} \ln(1 + 2P/(2N)) = \tfrac{1}{2} \ln(1 + P/N) .
+\]
+\textbf{(b) \(ρ = 0\)}：两次独立观测，信号合成后功率为 \texttt{2P}：
+\[
+C = \tfrac{1}{2} \ln(1 + 2P/N) .
+\]
+\textbf{(c) \(ρ = -1\)}：此时 \(1+ρ = 0\)，\(Z_U = 0\)，信道无噪声：
+\[
+U = \sqrt{2} X , \quad Y_1 + Y_2 = 2X ,
+\]
+接收端由 \(Y_1+Y_2\) 精确恢复 \texttt{X}，故
+\[
+C = +∞ .
+\]
+\begin{mdquote}
+\textbf{自检}：\(ρ=1\) 由一般式得 \(\tfrac{1}{2}\ln(1+P/N)\)，与“两次观测相同”一致；\(ρ=0\) 得 \(\tfrac{1}{2}\ln(1+2P/N)\)，与两次独立观测的等效 SNR \texttt{2P/\allowbreak{}N} 一致；\(ρ→-1^{+}\) 时 \(N(1+ρ)→0\)，容量发散，与 \(Y_1+Y_2=2X\) 的无噪恢复一致。公式不需要 \(K^{-1}\)，在 \(ρ=±1\) 处用极限/\allowbreak{}直接代入也成立。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{9.3 输出功率约束}
+\textbf{题目}：可加高斯白噪声信道 \(Y = X + Z\)，\(Z \sim \quad N(0,σ^{2})\)，\texttt{X} 与 \texttt{Z} 独立，且输出功率约束 \(E[Y^{2}] ≤ P\)。求信道容量。
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：由 \(X ⟂ Z\) 把输出约束换成输入约束 \(E[X^{2}] ≤ P-σ^{2}\)，直接套标准高斯信道容量 \(\tfrac{1}{2}\ln(1+S/σ^{2})\)。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：直接对 \(h(Y) ≤ \tfrac{1}{2}\ln(2πe·E[Y^{2}]) ≤ \tfrac{1}{2}\ln(2πeP)\) 求上界，再取 \(X \sim \quad N(0,P-σ^{2})\) 验证可达。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1（最简单，一步化归为已学公式），思路 2 正好补上「可达性」并作校验。\par
+\textbf{主解}：
+由独立性，
+\[
+E[Y^{2}] = E[(X+Z)^{2}] = E[X^{2}] + E[Z^{2}] = E[X^{2}] + σ^{2} .
+\]
+因此 \(E[Y^{2}] ≤ P ⇔ E[X^{2}] ≤ P - σ^{2}\)。
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \(P < σ^{2}\)：约束 \(E[X^{2}] ≤ P - σ^{2} < 0\) 不可行（噪声本身功率已超过 P），容量定义为 \texttt{0}（只有 \texttt{X ≡ 0} 可行当 \(P = σ^{2}\)）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 若 \(P ≥ σ^{2}\)：问题化为标准高斯信道（输入功率 \(P - σ^{2}\)）：\par
+\[
+C = \max_{E[X^{2}] ≤ P-σ^{2}} [ h(Y) - h(Z) ] .
+\]
+上界：\(h(Y) ≤ \tfrac{1}{2}\ln(2πe·E[Y^{2}]) ≤ \tfrac{1}{2}\ln(2πeP)\)，\(h(Z) = \tfrac{1}{2}\ln(2πeσ^{2})\)，故
+\[
+I(X;Y) = h(Y) - h(Z) ≤ \tfrac{1}{2} \ln(P/σ^{2}) .
+\]
+取 \(X \sim \quad N(0, P-σ^{2})\)（\(P > σ^{2}\)），则 \texttt{Y \textasciitilde{} N(0,P)}，等号成立。因此
+\[
+\begin{gathered}
+⎧ \tfrac{1}{2} \ln(P/σ^{2}), \quad P ≥ σ^{2} \\
+C \quad = \quad ⎨ \\
+⎩ 0, \quad P ≤ σ^{2}
+\end{gathered}
+\]
+（比特形式：\(\tfrac{1}{2} \log_{2}(P/σ^{2})\)。）
+\begin{mdquote}
+\textbf{自检}：\(P=σ^{2}\) 时不允许任何非零输入，\(C=0\) 与公式 \(\tfrac{1}{2}\ln1=0\) 一致；最优输入 \(X\sim N(0,P-σ^{2})\) 使 \texttt{Y\textasciitilde{}N(0,P)} 恰好用满输出功率，代回 \(h(Y)-h(Z)=\tfrac{1}{2}\ln(P/σ^{2})\) 无误；当 \(P≫σ^{2}\) 时 \(\tfrac{1}{2}\ln(P/σ^{2})\) 与标准式 \(\tfrac{1}{2}\ln(1+(P-σ^{2})/σ^{2})\) 完全相等。
+\end{mdquote}
+\begin{mdquote}
+与标准输入功率约束的区别：标准信道约束 \(E[X^{2}] ≤ P\) 给 \(C = \tfrac{1}{2}\ln(1 + P/σ^{2})\)；这里约束在输出，噪声功率占用了 \(σ^{2}\)，所以要把 \texttt{P} 换成 \(P - σ^{2}\)，化简成 \(\tfrac{1}{2}\ln(P/σ^{2})\)。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\subsection{9.4 指数噪声信道}
+\textbf{题目}：\(Y_i = X_i + Z_i\)，其中 \(Z_i\) 独立同分布，服从均值为 \(μ\) 的指数分布。假设信号有平均约束 \(E[X_i] ≤ λ\)。证明信道容量
+\[
+C = \log(1 + λ/μ) .
+\]
+\textbf{说明}：指数噪声 \(Z ≥ 0\)。若允许 \texttt{X} 取任意实数而只约束 \(E[X] ≤ λ\)，可取 \texttt{X \textasciitilde{} N(0,P)}（均值 0）令 \(P → ∞\)，\texttt{Y} 的方差无界，互信息 → ∞，容量无穷。因此本题按标准理解需\textbf{输入非负 \(X ≥ 0\)}（教材该题隐含此条件；见下方注）。以下在 \(X ≥ 0\) 下证明。
+\textbf{候选思路与选法}
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 1：上界用「非负变量给定均值下指数分布最大熵」，可达性构造零膨胀指数混合输入使 \texttt{Y} 恰为指数。\par
+\par\noindent\hspace*{0.0em}\textbullet\ 思路 2：对输入密度做变分优化，从 \texttt{I(X;X+Z)} 的一阶条件解最优 \texttt{p(x)}（超出课件口径，计算繁琐）。\par
+\par\noindent\hspace*{0.0em}\textbullet\ \textbf{选法}：主解用思路 1，只用已学的非负最大熵与相对熵，上界 + 构造各一步；不必做泛函变分。\par
+\textbf{主解工具（非负变量最大熵公式）}
+\[
+\begin{gathered}
+\text{指数分布} Z\sim Exp(\text{均值} μ): \quad h(Z) = \ln(eμ) . \\
+\text{非负} Y \text{且} E[Y]=ν: \quad h(Y) ≤ \ln(eν) \quad \text{（指数分布取等）}.
+\end{gathered}
+\]
+\(Y = X + Z ≥ 0\) 且 \(E[Y] = E[X]+μ ≤ λ+μ\)，故
+\[
+I(X;Y) = h(Y) - h(Z) ≤ \ln(e(λ+μ)) - \ln(eμ) = \ln(1+λ/μ) .
+\]
+可达性：取 \texttt{Y} 为均值 \(λ+μ\) 的指数分布，反解出 \texttt{X} 的零膨胀指数混合（见下文构造），即取等。故 \(C = \ln(1+λ/μ)\)。
+\textbf{证明}：
+噪声密度 \(f_Z(z) = (1/μ)e^{-z/μ}\)，\(z ≥ 0\)，微分熵
+\[
+h(Z) = \ln(eμ) = 1 + \ln μ \quad (\,\text{nat}) .
+\]
+由于 \(X ≥ 0, Z ≥ 0\)，有 \(Y = X + Z ≥ 0\)，且
+\[
+E[Y] = E[X] + E[Z] ≤ λ + μ .
+\]
+对任意非负随机变量 \texttt{Y}，在给定均值 \(E[Y] = ν\) 下，指数分布 \texttt{Exp(均值 ν)} 使微分熵最大：
+\[
+h(Y) ≤ \ln(eν) .
+\]
+（证明：设 \texttt{g} 为均值 \(ν\) 的指数密度，\(0 ≤ D(f_Y‖g) = -h(Y) - E[\ln g(Y)] = -h(Y) + \ln(eν)\)。）
+取 \(ν = λ + μ\)，得
+\[
+h(Y) ≤ \ln(e(λ+μ)) .
+\]
+所以
+\[
+\begin{gathered}
+I(X;Y) = h(Y) - h(Z) \\
+≤ \ln(e(λ+μ)) - \ln(eμ) \\
+= \ln((λ+μ)/μ) \\
+= \ln(1 + λ/μ) . \quad … (7)
+\end{gathered}
+\]
+\textbf{可达性（构造输入）}：令 \texttt{X} 与 \texttt{Z} 独立，且 \texttt{X} 的分布为
+\[
+\begin{gathered}
+X = 0 \quad \text{以概率} μ/(λ+μ) ; \\
+X = {\tilde{X}} \sim \quad Exp(\text{均值} λ+μ) \quad \text{以概率} λ/(λ+μ) .
+\end{gathered}
+\]
+则 \(X ≥ 0\)，且
+\[
+E[X] = λ/(λ+μ) · (λ+μ) = λ ,
+\]
+满足平均约束。下面验证 \texttt{Y = X + Z \textasciitilde{} Exp(均值 λ+μ)}。用拉普拉斯变换：对 \(s ≥ 0\)，
+\[
+\begin{gathered}
+E[e^{-sX}] = μ/(λ+μ) + λ/(λ+μ) · 1/(1 + s(λ+μ)) \\
+= (1 + sμ)/(1 + s(λ+μ)) ,
+\end{gathered}
+\]
+\[
+E[e^{-sZ}] = 1/(1 + sμ) ,
+\]
+由独立性
+\[
+\begin{gathered}
+E[e^{-sY}] = E[e^{-sX}]·E[e^{-sZ}] \\
+= 1/(1 + s(λ+μ)) ,
+\end{gathered}
+\]
+这正是均值 \(λ+μ\) 的指数分布的拉普拉斯变换。故 \texttt{Y \textasciitilde{} Exp(均值 λ+μ)}，从而 \(h(Y) = \ln(e(λ+μ))\)，代入得
+\[
+I(X;Y) = \ln((λ+μ)/μ) = \ln(1 + λ/μ) ,
+\]
+达到上界 (7)。
+因此
+\[
+\begin{gathered}
+C = \ln(1 + λ/μ) \quad \,\text{nat}/\text{次使用} \\
+= \log_{2}(1 + λ/μ) \,\text{bit} .
+\end{gathered}
+\]
+\begin{mdquote}
+\textbf{自检}：\(λ=0\) 时只允许 \(X=0\)，公式给 \(C=\ln1=0\)；\(E[X]=λ\) 与 \(E[Y]=λ+μ\) 由构造直接核对；拉普拉斯变换在 \(s=0\) 处两边均为 1，且 \(-d/ds|_{s=0}\) 分别为 \(λ+μ\) 与 \(λ+μ\)，与 \texttt{Y} 的均值一致。
+\end{mdquote}
+\begin{mdquote}
+\textbf{注（条件说明）}：若题目未写 \(X ≥ 0\)，则如上所述容量为无穷；标准答案 \(\log(1 + λ/μ)\) 对应非负输入。另外，最优输入不是单纯的指数分布，而是“在 0 处有质量 \(μ/(λ+μ)\)、其余 \(λ/(λ+μ)\) 为均值 \(λ+μ\) 的指数”的混合分布——这样才能卷积出指数输出 \texttt{Y}。
+\end{mdquote}
+\par\noindent\rule{\linewidth}{0.35pt}\par
+\section{自测与易错点}
+\par\noindent\hspace*{0.0em}1.\ \textbf{8.1}：指数和拉普拉斯的熵都可用 \(h = -E[\ln f]\) 一步算出；注意拉普拉斯 \(E|X| = 1/λ\)，正态和方差相加。\par
+\par\noindent\hspace*{0.0em}2.\ \textbf{8.2}：必须说明“\(h(Z) ≤ \tfrac{1}{2}\ln((2πe)^{n}|\operatorname{Cov} Z|)\) 来自高斯最大熵”，以及奇异矩阵用 \(K + εI\) 逼近。\par
+\par\noindent\hspace*{0.0em}3.\ \textbf{8.8}：混合离散-连续信道仍用 \(I = h(Y) - h(Y|X)\)；关键是按区间写出 \(f_Y\) 的 6 段常数，再用 \(∑ s \ln s\) 的凸性。答案是 \(\log_{2}3\)，最优输入只取 \(\{-2, 0, 2\}\)。\par
+\par\noindent\hspace*{0.0em}4.\ \textbf{8.9}：联合高斯 Markov ⇒ \(ρ_{\mathrm{XZ}} = ρ_1ρ_2\)；互信息 \(-\tfrac{1}{2}\ln(1 - ρ^{2})\)。\par
+\par\noindent\hspace*{0.0em}5.\ \textbf{9.2}：正交变换 \(U=(Y_1+Y_2)/\sqrt{2}\)、\(V=(Y_1-Y_2)/\sqrt{2}\) 后 \texttt{V} 不含信号且与 \texttt{(X,U)} 独立，故等价于单标量高斯信道，信号功率 \texttt{2P}、噪声方差 \(N(1+ρ)\)，\(C=\tfrac{1}{2}\ln(1+2P/(N(1+ρ)))\)；\(ρ=1\) 得 \(\tfrac{1}{2}\ln(1+P/N)\)，\(ρ=0\) 得 \(\tfrac{1}{2}\ln(1+2P/N)\)，\(ρ=-1\) 无噪 \(C=∞\)。\par
+\par\noindent\hspace*{0.0em}6.\ \textbf{9.3}：输出约束先改成输入约束 \(E[X^{2}] ≤ P - σ^{2}\)；答案 \(\tfrac{1}{2}\ln(P/σ^{2})\)（\(P ≥ σ^{2}\)），不是 \(\tfrac{1}{2}\ln(1 + P/σ^{2})\)。\par
+\par\noindent\hspace*{0.0em}7.\ \textbf{9.4}：输入非负；上界用“给定均值下指数分布最大熵”，可达性用零膨胀指数混合使 \texttt{Y} 恰为指数。\par
+\par\noindent\hspace*{0.0em}8.\ \textbf{12.14}：约束是 \(E[X^8]=a, E[X^{16}]=b\)；(a) \(f ∝ \exp(λ_8 x^8 + λ_{16} x^{16})\)，\(λ_{16} < 0\)，\(λ_8\) 任意；(b) \(f ∝ \exp(-β(x^8+x^{16}))\)，\(β > 0\) 由 \(E[X^8+X^{16}]=a+b\) 定；(c) \(h_B ≥ h_A\)，一般严格大于（等号仅当 \texttt{(a,b)} 恰好落在一参数族的矩曲线上）。\par
+\end{document}

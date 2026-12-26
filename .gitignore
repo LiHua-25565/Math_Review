@@ -1,0 +1,15 @@
+# 仅同步笔记与源码文本，不上传 PDF/PPT/图片等二进制资料
+*
+!*/
+!*.md
+!*.tex
+!*.py
+!*.txt
+!*.bat
+!*.m
+!.gitignore
+
+# 内部配置与项目记忆
+.workbuddy/
+.vscode/
+AGENTS.md
