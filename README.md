@@ -61,6 +61,6 @@
 
 ## 仓库结构
 
-- `GitHub公式版/<科目>/`：36 份笔记的网页阅读版（Markdown，数学公式由 GitHub 的 MathJax 渲染）。
-- `LaTeX版/<科目>/`：36 份笔记的 LaTeX 排版 PDF。
+- `GitHub公式版/<科目>/`：37 份笔记的网页阅读版（Markdown，数学公式由 GitHub 的 MathJax 渲染）。
+- `LaTeX版/<科目>/`：37 份笔记的 LaTeX 排版 PDF。
 - `00_全部笔记目录.pdf`：本目录的打印版；下载仓库后在本地打开，条目可点击跳转到对应 PDF。
