@@ -4,6 +4,7 @@
 > **与期中资料的关系**：期中资料按 4 道固定大题组织（随机变量模拟、MLE/矩估计、密度估计、检验+Bootstrap），并限定“只用 rand、不考 t/χ²/F 分布”。这些是**期中口径**；老师说期末不按这种方式考，所以本文件不押题型，只保留其中可迁移的 MATLAB 模拟能力，并按期末内容重新归类。
 > **两种写法**：每类操作尽量同时给“原理版（只用 rand，能手写）”和“常用版（randn、poissrnd 等内置函数）”。是否允许用内置函数/统计工具箱，以期末老师说明为准；**内置函数省时间，原理版防限制**。
 > **记号**：`n` 为每组样本量，`R` 为重复次数（Monte Carlo 组数或 Bootstrap 重抽样次数，有些书写 B），`theta0` 为真参数。
+> **12.30 补充**：老师最后一节课明确**期末 30 分程序设计**，板书 5 个板块（1 概率论 / 2 估计、假设检验 / 3 贝叶斯估计与接受拒绝法 / 4 密度估计 / 5 充分完全统计量与 MVUE）。本文件末尾新增 **§8 程序题清单与模板**（含接受拒绝法模拟后验、逐点 MSE 与核密度画图、t 检验水平/功效模拟、条件期望验证、MVUE 验证，全部本机 R2026a 实跑）。
 
 ---
 
@@ -512,6 +513,8 @@ histogram(V, 40, 'Normalization', 'pdf');
 | Beta(A,B) 抽样 | $u=sort(rand(A+B-1,M),1); u(A,:)$ | 均值 `A/(A+B)`，方差 $AB/\lbrack (A+B)^{2}(A+B+1)\rbrack$ |
 | Bootstrap | $idx=floor(n\ast rand(n,R))+1$ | 取 T\* 分位数/比较偏差 |
 | 次序统计量 | `sort(X)` | `U(0,1)` 的 $X\_{k}\sim Beta(k,n-k+1)$ |
+| 后验接受拒绝法（§8.1） | $acc = \log(rand(m,1)) < logg - logM$ | 接受样本 = 后验；接受率 `Z/M` |
+| 逐点核密度（§8.2） | $mean(\exp(-0.5\ast ((xs-X')/h).^2),2)/(sqrt(2\ast pi)\ast h)$ | 每个网格点一个值，连线；按 $h\_{\mathrm{AMISE}}$ 或点态 $h\_{\mathrm{opt}}(x)$ 选 h |
 
 ### 7.2 上手自测（先遮住答案）
 
@@ -552,3 +555,210 @@ histogram(V, 40, 'Normalization', 'pdf');
 | 功效（μ1=0.5,n=25,R=4000） | 0.7053 | 正态近似约 0.70 |
 
 > 说明：模拟是“验证/探索”工具，不是证明；考试写结论时要先给解析结果，再用模拟数值对照。代码是否要求提交以老师/作业说明为准。
+
+---
+
+## 8. 12.30 板书对应的程序设计题（30 分）
+
+> 12.30 最后一节课：老师明确**期末 30 分程序设计**，板书按 5 个板块过了一遍算法步骤（照片见 `数理统计/` 下 12.30 新增 7 张 jpg）。本节把 5 个板块翻译成“题目可能怎么出 + 固定代码套路”，所有代码在 MATLAB R2026a 实跑过，种子写在代码里。
+
+### 8.0 板书 5 大板块 → 程序题清单
+
+| 板书板块 | 题目可能怎么出 | 固定套路 | 模板位置 |
+|---|---|---|---|
+| 1 概率论 | 逆变换生成分布；模拟验证条件期望性质 | 固定种子 → 生成 `(X,Y)` → 比较 `mean(X)` 与 $mean(E(X\vert Y))$ | §1.1、§8.4 |
+| 2 估计、假设检验 | 置信区间覆盖率； $\alpha=0.05$ 拒绝域、功效 $\sqrt{n}({\bar{X}}-\theta)/S$ | R 组样本 → 每组算统计量/区间 → 算覆盖率或拒绝率；分位用 `tinv`/`norminv` | §4.1–4.3、§8.3 |
+| 3 贝叶斯估计 | 按板书 5 步接受拒绝法模拟后验；后验均值、可信区间、直方图 | 写似然 → MLE 定 M → 先验抽样 → U 判据接受 → 汇总 | §8.1 |
+| 4 密度估计 | 给定 h 画核密度； $MSE=Bias^{2}+\mathrm{Var}$ 比较 h、选 h | 网格逐点 $1/(nh)\Sigma K$ → 叠真密度/直方图；AMISE 数值最小 | §3、§8.2 |
+| 5 充分完全统计量 | 模拟验证 MVUE/估计量无偏性与方差；MLE 数值解 | 每组算 ${\hat{\theta}}$ 或 MVUE → 均值、方差对照理论 | §2.2、§8.5 |
+
+**程序题评分高频点**：① 开头 `rng(seed)` 可复现；② 报告里写清 `n`、`R`、`m`、`seed`；③ 图有坐标轴、图例、标题；④ 每个模拟量配一个理论值并写一句结论；⑤ 能向量化就拼 $R\times n$ 矩阵按行算（`mean(X,2)`）。
+
+### 8.1 接受拒绝法模拟后验（板书 5 步，必背模板）
+
+**板书原文（整理）**：
+
+$$\begin{gathered}
+(1) \quad f(x_1,\ldots,x_n|\theta) = \prod_{i=1}^n f(x_i,\theta) \quad \text{写联合似然} \\
+(2) \quad \text{由} (1) \quad \text{找} {\hat{\theta}}_{\mathrm{mle}}\text{，算} M = \prod_{i=1}^n f(x_i,{\hat{\theta}}_{\mathrm{mle}}) \quad M \text{是} \prod f(x_i,\theta) \text{的最大值} \\
+(3) \quad \text{根据先验分布} \pi(\theta) \text{模拟} \theta_1,\ldots,\theta_m \\
+(4) \quad \text{模拟独立} m \text{个} U_1,\ldots,U_m \sim \quad U(0,1) \\
+(5) \quad \text{若} U_j \le \prod_i f(x_i,\theta_j)/M\text{，则接受} \theta_j
+\end{gathered}$$
+
+
+**原理（两行说明）**：给定候选 $\theta\_j$，接受概率是 $p(\theta\_j)=\prod\_i f(x\_i,\theta\_j)/M$（ $\le1$）；候选 $\theta\_j \sim \quad \pi(\theta)$，所以接受样本的密度
+
+$$∝ \pi(\theta)\cdot\prod_i f(x_i,\theta) / M ∝ \pi(\theta)\cdot\prod_i f(x_i,\theta) = \text{后验} \pi(\theta|x)$$
+
+
+即接受样本就是后验样本。接受率 = `Z/M`，其中 $Z=\int\pi(\theta)\prod f(x\_i|\theta)d\theta$ 是后验归一化常数（边缘似然）；`M` 越大接受率越低但都正确。`M` 若 ${\hat{\theta}}\_{\mathrm{mle}}$ 不在先验支撑内（如先验 `U(a,b)`），就用支撑内使 $\prod f$ 最大的点代替。
+
+**例题（非共轭，必须用拒绝法）**： $X\_1,\ldots,X\_{20} \sim \quad Poisson(\theta)$（观测和 $s=79$，即 ${\hat{\theta}}=3.95$），先验 $\theta \sim \quad U(0,10)$。后验没有共轭公式， $∝ e^{-n\theta}\theta^s$（截断在 `[0,10]`，理论上是截断 $Gamma(s+1, rate n)=Gamma(80,20)$）。按板书 5 步：
+
+```matlab
+rng(1230);
+n = 20;  X = poissrnd(4, n, 1);        % 一组观测（seed 1230 → s=79）
+s = sum(X);  c = sum(gammaln(X+1));
+thhat = s/n;                            % (2)  θ̂_mle = X̄ = 3.95
+logM = -n*thhat + s*log(thhat) - c;     % log M,  M = ∏ f(x_i; θ̂)
+m = 200000;
+th = 10*rand(m,1);                      % (3)  先验 θ_j ~ U(0,10)
+logg = -n*th + s.*log(th) - c;          % log ∏_i f(x_i; θ_j)
+acc = log(rand(m,1)) < logg - logM;     % (4) (5)  U_j ≤ g(θ_j)/M（取对数比较）
+ths = th(acc);                          % 接受的后验样本
+fprintf('accept=%.4f  mean=%.4f  var=%.4f\n', mean(acc), mean(ths), var(ths));
+```
+
+**本机实跑（seed=1230，n=20，s=79，θ̂=3.95，m=200000）**：
+
+| 量 | 模拟值 | 理论值（截断 Gamma(80,20)） |
+|---|---|---|
+| 接受率 | 0.1123 | 0.1115（ $Z/(M\times10)$ 数值积分） |
+| 后验均值 | 3.9972 | 4.0000 |
+| 后验方差 | 0.1993 | 0.2000 |
+| 95% 等尾区间 | [3.1616, 4.9221] | — |
+
+要点：
+
+- **用 $\log(rand) < logg - logM$ 判据**：与 $rand < \exp(logg-logM)$ 等价，且 $e^{150}$ 这种溢出不会出现；`-log(rand) ~ Exp(1)`。
+- 板书 ⑤ 的分子是 $\prod\_i f(x\_i,\theta\_j)$（联合似然，不是单个 $f(x\_i;\theta\_j)$）；`M` 是**联合似然**的最大值。
+- 先验是共轭族时（Beta–Bernoulli、Gamma–Poisson、Normal–Normal），可直接从后验分布抽样（`betarnd`/`gamrnd`/`normrnd`），见 §2.4；拒绝法是“先验任意、后验形状任意”的通用办法（也可能正是程序题的考点）。
+- 画直方图（叠后验密度时把理论密度归一化到 `[0,10]`）：
+
+```matlab
+histogram(ths, 40, 'Normalization','pdf'); hold on;
+g = linspace(0,10,400);
+d = exp(-n*g + s*log(g)); d = d / trapz(g,d);
+plot(g, d, 'r-', 'LineWidth', 1.5);  xlabel('\theta'); ylabel('后验密度');
+legend('后验模拟直方图','理论后验密度');
+```
+
+- 如果先验是离散的（如 $P(\theta=t\_k)=p\_k$），把 ③ 改成按 $p\_k$ 抽候选值，其余不变。
+
+### 8.2 核密度：逐点 MSE、AMISE 选 h 与画图
+
+**公式（板书： $MSE = Bias^{2} + \mathrm{Var}$）**：对高斯核 $K=\phi$（ $\mu\_2=1$， $R(K)=1/(2\sqrt{\pi})=0.2821$）：
+
+$$\begin{gathered}
+Bias({\hat{f}}_h(x)) \approx (h^{2}/2) f''(x) \quad \Rightarrow Bias^{2} \approx (h^{4}/4)\lbrack f''(x)\rbrack ^{2} \\
+\mathrm{Var}({\hat{f}}_h(x)) \approx f(x)R(K)/(nh) \\
+MSE(x;h) = Bias^{2} + \mathrm{Var}\, \approx (h^{4}/4)\lbrack f''(x)\rbrack ^{2} + f(x)R(K)/(nh) \quad \text{（点态）} \\
+AMISE(h) = (h^{4}/4)\int\lbrack f''(x)\rbrack ^{2}dx + R(K)/(nh) \quad \text{（积分平均）}
+\end{gathered}$$
+
+
+- 点态最优 $h\_{\mathrm{opt}}(x) = \lbrace  f(x)R(K)/\lbrack f''(x)\rbrack ^{2} \rbrace ^{1/5} n^{-1/5}$；AMISE 最优 $h\_{\mathrm{AMISE}} = \lbrace  R(K)/(n\int f''^{2}) \rbrace ^{1/5}$；对 `N(0,1)`： $\int f''^{2}=3/(8\sqrt{\pi})=0.2116$， $h\_{\mathrm{AMISE}}=(4/3)^{1/5}n^{-1/5}\approx1.06n^{-1/5}$。
+- 板书“给出合适的 h，画出核密度估计（每个点的估计值连起来）”：在网格 `xs` 上**逐点**算 ${\hat{f}}(x)$，再 `plot(xs,fhat)`；不要按样本顺序连线。
+- 如果按“每点各自的最优 h(x)”画（变带宽），尾部 `f(x)` 与 `f″(x)` 都小，比值不稳定，实用仍取一个全局 `h`。
+
+```matlab
+rng(1218);
+n = 200;  X = randn(n,1);
+phi  = @(x) exp(-x.^2/2)/sqrt(2*pi);
+phi2 = @(x) (x.^2-1).*phi(x);                 % φ″
+RK = 1/(2*sqrt(pi));  I2 = 3/(8*sqrt(pi));    % R(K), ∫(φ″)²dx
+AMISE = @(h) (I2/4)*h^4 + RK/(n*h);
+h = fminbnd(AMISE, 0.05, 2);                  % 0.3671
+xs = linspace(-4,4,401)';
+fhat = mean(exp(-0.5*((xs-X')/h).^2),2)/(sqrt(2*pi)*h);   % 每点一个估计值
+plot(xs, fhat, 'LineWidth', 1.4); hold on;
+plot(xs, phi(xs), 'k--', 'LineWidth', 1.6);
+xlabel('x'); ylabel('密度'); legend('核密度估计 h=0.367','真实 N(0,1)');
+```
+
+**本机实跑（seed=1218，n=200）**：
+
+| h | 点态 `MSE(0)`（Bias²+Var 理论） | `AMISE(h)` |
+|---|---|---|
+| 0.12 | 0.004697 | 0.011765 |
+| 0.20 | 0.002877 | 0.007137 |
+| 0.30 | 0.002198 | 0.005130 |
+| 0.367 | 0.002255 | 0.004803（最小） |
+| 0.50 | 0.003612 | 0.006127 |
+| 0.80 | 0.017001 | 0.023428 |
+
+- $h\_{\mathrm{AMISE}}=0.3671$（与 $1.06n^{-1/5}=0.3674$ 一致）；点态 $h\_{\mathrm{opt}}(0)=0.3234$（`f″(0)` 最大处要更小 h）⇒ **点态最优 ≠ 全局 AMISE 最优**，答题要写清按哪个准则。
+- 实跑 $trapz(xs,fhat)=1.0000$， ${\hat{f}}(0)=0.3946$（真值 $\phi(0)=0.3989$）。
+
+### 8.3 区间与检验：α、拒绝域、覆盖率与功效（√n(X̄−θ)/S）
+
+**板书**： $\alpha=0.05$， $P\_{\theta\_0}(\text{拒绝域}) \le \alpha$；钟形曲线两侧尾部 $-c\_\alpha, c\_\alpha$； $\sqrt{n}({\bar{X}}-\theta)/S \to N(0,1)$（可用 `t` 精确、`z` 近似）。
+
+- 单侧 $H\_0: \mu=0$ vs $H\_1: \mu>0$： $T=\sqrt{n} {\bar{X}}/S$，拒绝 $T > t\_{n-1,1-\alpha}$；
+- 双侧： $|T| > t\_{n-1,1-\alpha/2}$； $1-\alpha$ 置信区间 ${\bar{X}} \pm t\_{n-1,1-\alpha/2} S/\sqrt{n}$。
+
+```matlab
+rng(1230);
+n = 20;  R = 20000;  mu1 = 0.5;
+X0 = randn(R,n);                          % H0: μ=0
+X1 = mu1 + randn(R,n);                    % H1: μ=0.5
+T0 = sqrt(n)*mean(X0,2)./std(X0,0,2);
+T1 = sqrt(n)*mean(X1,2)./std(X1,0,2);
+crit = tinv(0.95, n-1);                   % 1.7291
+alpha_hat = mean(T0 > crit);              % 0.0532
+power_hat = mean(T1 > crit);              % 0.6944
+```
+
+```matlab
+% 双侧 95% CI 覆盖率
+Xc = 0.3 + randn(R,n);
+lo = mean(Xc,2) - tinv(0.975,n-1)*std(Xc,0,2)/sqrt(n);
+hi = mean(Xc,2) + tinv(0.975,n-1)*std(Xc,0,2)/sqrt(n);
+cov = mean(lo <= 0.3 & 0.3 <= hi);        % 0.9476
+```
+
+**本机实跑（seed=1230，n=20，R=20000）**： $crit=1.7291$， ${\hat{\alpha}}=0.0532$（名义 0.05；MC 标准误约 0.0015，这次偏高约 2 个 SE，换种子在 0.05 附近）， $\text{功效}=0.6944$（非中心 t 理论 0.6951）， $t-CI 95\% \text{覆盖率}=0.9476$。
+
+- 若老师按板书用正态近似：把 $tinv(0.95,19)=1.7291$ 换成 $norminv(0.95)=1.6449$，此时功效约 $\Phi(2.236-1.6449)=\Phi(0.591)\approx0.72$；大样本两者几乎一样。
+- 功效 $=1-\beta=P\_{H\_{1}}(\text{拒绝} H\_{0})$；把 $mu1=0$ 代入 `X1` 时拒绝率就是 α。
+
+### 8.4 条件期望四条性质的模拟验证（板书板块 1）
+
+**板书 4 条**： $E\lbrack E(X|Y)\rbrack =E(X)$； $E\lbrack \phi(Y)|Y\rbrack =\phi(Y)$； $X\perp Y \Rightarrow E(X|Y)=EX$； $E\lbrack X\phi(Y)|Y\rbrack =\phi(Y)E(X|Y)$。加逆变换 $F^{-1}(U)$（§1.1）。
+
+**例**：`Y~U(0,1)`，给定 $Y=y$ 时 $X|Y=y \sim \quad U(0,y)$ ⇒ 生成 $X=Y\cdot U$（`U~U(0,1)` 独立）。理论： $E(X|Y)=Y/2$， $E(X)=E(Y/2)=1/4$， $E(XY)=E\lbrack Y\cdot E(X|Y)\rbrack =E(Y^{2}/2)=1/6$。
+
+```matlab
+rng(1230);
+R = 200000;
+Y = rand(R,1);  X = Y.*rand(R,1);         % X|Y=y ~ U(0,y)
+mean(X)        % 0.2504   ← E(X) 的模拟
+mean(Y/2)      % 0.2503   ← E[E(X|Y)]：E(X|Y)=Y/2 再取平均
+mean(X.*Y)     % 0.1670   ← E(Xφ(Y))，φ(y)=y
+mean(Y.^2/2)   % 0.1669   ← E[φ(Y)E(X|Y)]
+```
+
+对应关系： $E\lbrack E(X|Y)\rbrack =E(X)$ 用前两行对； $E\lbrack X\phi(Y)|Y\rbrack =\phi(Y)E(X|Y)$ 取 $\phi(y)=y$ 后两边再取期望，即后两行对。（ $E\lbrack \phi(Y)|Y\rbrack =\phi(Y)$ 本身是恒等式：给定 Y 后 φ(Y) 是常数； $X\perp Y \Rightarrow E(X|Y)=EX$ 可在代码里把 `X` 换成独立正态再验证。）
+
+### 8.5 MVUE 的数值验证（U(0,θ) 模板，板书板块 5）
+
+$X\_1,\ldots,X\_n \sim \quad U(0,\theta)$： $M=X\_{n}$， $E(M)=n\theta/(n+1)$（有偏），MVUE $T=(n+1)M/n$； $\mathrm{Var}(T)=\theta^{2}/\lbrack n(n+2)\rbrack$。
+
+```matlab
+rng(1230);
+n = 10;  th = 2;  R = 20000;
+X = th*rand(R,n);
+M = max(X,[],2);
+T = (n+1)/n * M;
+fprintf('E(T)=%.4f (2)  Var(T)=%.5f (%.5f)\n', mean(T), var(T), th^2/(n*(n+2)));
+fprintf('E(MLE)=%.4f (%.4f 有偏)\n', mean(M), n*th/(n+1));
+```
+
+**实跑**： $E(T)=2.0019$（理论 2）， $\mathrm{Var}(T)=0.03315$（理论 $4/(10\times12)=0.03333$）， $E(M)=1.8185$（理论 $20/11=1.8182$，有偏）。答题写“理论推导 + 模拟对照”，模拟样本量 $R=20000$ 够看均值差 0.002 量级。
+
+### 8.6 按板书板块自测（先遮答案）
+
+1. 模拟验证 $E\lbrack E(X|Y)\rbrack =E(X)$：取 `Y~U(0,1)`、 $X|Y\sim U(0,Y)$，写代码并报告两个数；再验证 $E(XY)=E(Y^{2}/2)$。
+2. 单侧 t 检验： $n=16, \alpha=0.05, \mu\_0=0, \mu\_1=0.5, \sigma=1, R=20000$，模拟 ${\hat{\alpha}}$ 与功效，并与 `z` 近似比较。
+3. 接受拒绝法： $X\_1,\ldots,X\_{20} \sim \quad Poisson(\theta)$，先验 $\theta\sim U(0,10)$，按板书 5 步模拟后验，报告后验均值与 95% 等尾区间；说出理论后验是什么。
+4. 核密度： $N(0,1), n=200$，取 $h=0.12/0.30/0.80/0.367$ 画图；算 $x=0$ 的 `MSE(h)` 并解释为什么 $h\_{\mathrm{AMISE}}$ 与 $h\_{\mathrm{opt}}(0)$ 不同。
+5. $U(0,\theta)$、 $n=10$：模拟 MVUE 的均值与方差，对照 $\theta$ 与 $\theta^{2}/\lbrack n(n+2)\rbrack$；再算 MLE `M` 的均值说明有偏。
+
+**答案要点**：
+
+1. 代码同 §8.4；`mean(X)` 与 `mean(Y/2)` 都应 ≈ 0.25（MC 标准误 ≈ $sd(X)/\sqrt{R}$≈ 0.0005）；`mean(X.*Y)` 与 $mean(Y.^2/2)$ 都应 ≈ 0.1667。
+2. $crit=tinv(0.95,15)=1.7531$； ${\hat{\alpha}}\approx0.05$；功效≈0.598（正态近似 $\Phi(2-1.7531)$，非中心 t 精确值约 0.59–0.60）；若按 `z` 近似（ $crit=1.6449$）则功效≈ $\Phi(0.355)\approx0.64$。
+3. 同 §8.1 模板： $thhat=mean(X)$、 $logM=sum(\log f)$、`logg` 逐候选、 $\log(rand)<logg-logM$；理论后验是 trunc-Gamma(s+1, rate 20) on (0,10)，后验均值约 `(s+1)/20`（截断修正很小）。
+4. 图同 §8.2； $h=0.367$ 的 AMISE 最小（0.004803），但 $x=0$ 点态最优是 0.3234（`f″(0)` 最大）；`MSE(0)` 表见 §8.2。
+5. $E(T)\approx2$、 $\mathrm{Var}(T)\approx0.0333$； $E(M)\approx n\theta/(n+1)=1.818$ 有偏，乘 `(n+1)/n` 后无偏。
